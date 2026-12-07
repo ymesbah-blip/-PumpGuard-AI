@@ -1,0 +1,65 @@
+{
+  "synthetic": true,
+  "disclaimer": "Synthetic digital-twin run: invented well, invented pump curve, invented costs. Not a measurement, not calibrated to any real ESP, not for operational decisions.",
+  "n_units": 30,
+  "days": 1095,
+  "best_fixed_in_hindsight": "fixed_180d",
+  "comparison": [
+    {
+      "policy": "twin",
+      "cost_per_year": 786092.5044444446,
+      "failures_per_year": 0.0,
+      "saving_per_year": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    {
+      "policy": "run_to_failure",
+      "cost_per_year": 1464733.7034444446,
+      "failures_per_year": 0.4666666666666666,
+      "saving_per_year": 678641.1989999999,
+      "ci_low": 548784.2315472221,
+      "ci_high": 829852.3817722222
+    },
+    {
+      "policy": "fixed_180d",
+      "cost_per_year": 929142.2586666667,
+      "failures_per_year": 0.14444444444444446,
+      "saving_per_year": 143049.7542222222,
+      "ci_low": 88651.8491111111,
+      "ci_high": 205190.46571944444
+    },
+    {
+      "policy": "fixed_120d",
+      "cost_per_year": 1049766.023111111,
+      "failures_per_year": 0.044444444444444446,
+      "saving_per_year": 263673.5186666667,
+      "ci_low": 230905.46692500002,
+      "ci_high": 295269.06609166664
+    },
+    {
+      "policy": "fixed_270d",
+      "cost_per_year": 989159.8465555556,
+      "failures_per_year": 0.26666666666666666,
+      "saving_per_year": 203067.34211111112,
+      "ci_low": 159688.69144722223,
+      "ci_high": 246618.60726388884
+    },
+    {
+      "policy": "fixed_365d",
+      "cost_per_year": 1034218.4798888885,
+      "failures_per_year": 0.32222222222222224,
+      "saving_per_year": 248125.97544444443,
+      "ci_low": 187534.60416111108,
+      "ci_high": 306252.08982222225
+    },
+    {
+      "policy": "fixed_540d",
+      "cost_per_year": 1209124.0313333333,
+      "failures_per_year": 0.37777777777777777,
+      "saving_per_year": 423031.526888889,
+      "ci_low": 350006.9171111112,
+      "ci_high": 496249.25676388876
+    }
+  ]
+}

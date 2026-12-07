@@ -1,0 +1,66 @@
+{
+  "synthetic": true,
+  "disclaimer": "Synthetic digital-twin run: invented well, invented pump curve, invented costs. Not a measurement, not calibrated to any real ESP, not for operational decisions.",
+  "n_units": 30,
+  "days": 1095,
+  "best_fixed_in_hindsight": "fixed_180d",
+  "twin_prior_matches_truth": false,
+  "comparison": [
+    {
+      "policy": "twin",
+      "cost_per_year": 788473.8257777776,
+      "failures_per_year": 0.011111111111111112,
+      "saving_per_year": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    {
+      "policy": "run_to_failure",
+      "cost_per_year": 1464733.7034444446,
+      "failures_per_year": 0.4666666666666666,
+      "saving_per_year": 676259.8776666666,
+      "ci_low": 541695.334025,
+      "ci_high": 832264.04
+    },
+    {
+      "policy": "fixed_180d",
+      "cost_per_year": 929142.2586666667,
+      "failures_per_year": 0.14444444444444446,
+      "saving_per_year": 140668.4328888889,
+      "ci_low": 89066.96903333334,
+      "ci_high": 197598.3703305556
+    },
+    {
+      "policy": "fixed_120d",
+      "cost_per_year": 1049766.023111111,
+      "failures_per_year": 0.044444444444444446,
+      "saving_per_year": 261292.1973333334,
+      "ci_low": 227142.61339444446,
+      "ci_high": 294664.7205388888
+    },
+    {
+      "policy": "fixed_270d",
+      "cost_per_year": 989159.8465555556,
+      "failures_per_year": 0.26666666666666666,
+      "saving_per_year": 200686.0207777778,
+      "ci_low": 160092.25799722222,
+      "ci_high": 241611.18403611102
+    },
+    {
+      "policy": "fixed_365d",
+      "cost_per_year": 1034218.4798888885,
+      "failures_per_year": 0.32222222222222224,
+      "saving_per_year": 245744.65411111113,
+      "ci_low": 187139.75771388886,
+      "ci_high": 303385.3725805555
+    },
+    {
+      "policy": "fixed_540d",
+      "cost_per_year": 1209124.0313333333,
+      "failures_per_year": 0.37777777777777777,
+      "saving_per_year": 420650.2055555556,
+      "ci_low": 341478.9053694445,
+      "ci_high": 499058.0224944446
+    }
+  ]
+}

@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added: ESP digital twin (v0.6 research preview, synthetic)
+- `pumpguard.twin`: `plant` (stage wear + bearing damage truth model on the v0.3 hydraulics,
+  noisy sensors, sensor drift, vibration calibrated from the signal generator), `estimator`
+  (Kalman / extended Kalman filters, EWMA residual checks with directional fault isolation),
+  `advisor` (renewal-reward workover timing), `decisions` (approval log, JSON Lines),
+  `simulation` (policies on common random numbers, timeline export, figure) and `evaluation`
+  (paired fleet comparison with bootstrap intervals).
+- `pumpguard twin run` and `pumpguard twin evaluate [--mismatched-prior]`.
+- `web/`: Three.js 3D viewer of the wellsite and ESP string that replays the twin's timeline and
+  takes Approve / Reject decisions.
+- `docs/digital-twin.md`, results in `docs/results/twin-v0.6/`, figure `docs/images/twin_run.png`.
+- 28 tests (308 in total).
+
 First run on measured data (Paderborn `real3`) under the fixed protocol and amendment 1, plus
 archive verification for the Paderborn loader.
 
