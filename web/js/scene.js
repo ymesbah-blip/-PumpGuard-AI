@@ -7,6 +7,15 @@ import * as THREE from "../vendor/three.bundle.min.js";
 const { OrbitControls } = THREE;
 
 export const HEALTH_COLORS = { good: "#16a34a", watch: "#f59e0b", bad: "#dc2626" };
+/** Neutral colour for "no data / insufficient history": never a health colour. */
+export const NO_DATA_COLOR = "#7c8794";
+/** Discrete assembly colours, one per status, so the 3D colour always matches the text. */
+export const STATUS_COLORS = {
+  normal: "#3b8f5c",
+  watch: "#d08a1e",
+  alert: "#c03a2f",
+  none: NO_DATA_COLOR,
+};
 
 export function healthColor(h) {
   // 1 -> green, 0.6 -> amber, 0.25 -> red (smooth in between)
@@ -16,6 +25,38 @@ export function healthColor(h) {
   if (h >= 0.6) return a.clone().lerp(g, Math.min(1, (h - 0.6) / 0.3));
   return r.clone().lerp(a, Math.max(0, (h - 0.25) / 0.35));
 }
+
+/**
+ * Selection brackets: a ring at each end of a vertical cylinder plus short corner ticks,
+ * drawn on top of everything so the selected assembly is obvious from any angle.
+ */
+function selectionCage(radius, height) {
+  const pts = [];
+  const seg = 48;
+  for (const y of [-height / 2, height / 2]) {
+    for (let i = 0; i < seg; i++) {
+      const a0 = (i / seg) * Math.PI * 2;
+      const a1 = ((i + 1) / seg) * Math.PI * 2;
+      pts.push(Math.cos(a0) * radius, y, Math.sin(a0) * radius, Math.cos(a1) * radius, y, Math.sin(a1) * radius);
+    }
+    const tick = Math.min(height * 0.22, 0.6) * (y < 0 ? 1 : -1);
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+      pts.push(Math.cos(a) * radius, y, Math.sin(a) * radius, Math.cos(a) * radius, y + tick, Math.sin(a) * radius);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  const lines = new THREE.LineSegments(
+    geo,
+    new THREE.LineBasicMaterial({ color: "#a9dcf3", transparent: true, opacity: 0.9, depthTest: false })
+  );
+  lines.renderOrder = 5;
+  lines.raycast = () => {};
+  return lines;
+}
+
+const SEE_THROUGH = new Set(["casing"]);
 
 const BLOCK = { xMin: -42, xMax: 42, zMin: -34, zMax: 16, depth: 70, slot: 9 };
 const ESP = { top: -53.5 };
@@ -389,7 +430,42 @@ function buildWell(root, refs) {
 
   Object.assign(refs, {
     esp, pump, stageMat, motorMat, gaugeD, sensorMat, fluid, upPos, inflow, inPos, inSeed,
+    motorMesh: motor, sensorMesh: sensor,
   });
+  // halos: a soft outline around each selectable assembly (shown when selected)
+  const haloMat = () =>
+    new THREE.MeshBasicMaterial({
+      color: "#7cc4e8", transparent: true, opacity: 0.0, side: THREE.BackSide, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+  const halo = (geo, y, z = 0) => {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(geo, haloMat());
+    m.renderOrder = 2;
+    m.raycast = () => {}; // never intercept clicks
+    g.add(m);
+    const p = geo.parameters;
+    const r = p.radiusTop ?? Math.max(p.width, p.depth) * 0.75;
+    g.add(selectionCage(r + 0.08, (p.height ?? 1) + 0.1));
+    g.position.set(0, y, z);
+    g.visible = false;
+    esp.add(g);
+    return g;
+  };
+  const pumpTop = ESP.top - 0.7;
+  const pumpLen = nStages * stageH;
+  refs.halos = {
+    pump: halo(new THREE.CylinderGeometry(0.86, 0.86, pumpLen + 0.3, 32, 1, true), pumpTop - pumpLen / 2),
+    motor: halo(new THREE.CylinderGeometry(0.8, 0.8, 4.4 + 1.6, 32, 1, true), motor.position.y + 0.8),
+    discharge_gauge: halo(new THREE.BoxGeometry(0.55, 0.7, 0.5), dischargeHead.position.y, 0.62),
+    intake_gauge: halo(new THREE.CylinderGeometry(0.66, 0.66, 1.3, 28, 1, true), sensor.position.y - 0.15),
+  };
+  refs.focus = {
+    pump: { target: [0, pumpTop - pumpLen / 2, 0], pos: [6.5, pumpTop - pumpLen / 2 + 2.2, 12.5] },
+    motor: { target: [0, motor.position.y + 0.6, 0], pos: [6.5, motor.position.y + 2.4, 12.5] },
+    discharge_gauge: { target: [0, dischargeHead.position.y - 0.4, 0.5], pos: [3.6, dischargeHead.position.y + 1.4, 6.8] },
+    intake_gauge: { target: [0, sensor.position.y + 0.2, 0.3], pos: [3.6, sensor.position.y + 1.6, 6.8] },
+  };
   refs.anchors = {
     pump: new THREE.Vector3(0.7, ESP.top - 3.5, 0.5),
     motor: new THREE.Vector3(0.7, ESP.top - 11.5, 0.5),
@@ -449,12 +525,54 @@ function buildSurface(root, refs) {
     new THREE.Vector3(12, 0.8, -6),
     new THREE.Vector3(18, 1.6, -12),
   ];
-  const flowline = mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(flowPts), 60, 0.22, 10),
-    steel,
-    { part: "flowline" }
-  );
+  const flowCurve = new THREE.CatmullRomCurve3(flowPts);
+  const flowline = mesh(new THREE.TubeGeometry(flowCurve, 60, 0.22, 10), steel, { part: "flowline" });
   root.add(flowline);
+
+  // Coriolis-style flowmeter spool with flanges and a transmitter head (the surface
+  // flowmeter whose daily liquid rate the twin uses)
+  const meter = new THREE.Group();
+  meter.userData.part = "flowmeter";
+  const mp = flowCurve.getPointAt(0.66);
+  const tangent = flowCurve.getTangentAt(0.66);
+  meter.position.copy(mp);
+  meter.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent.clone().normalize());
+  const meterBlue = mat("#2b5d8a", { metalness: 0.3, roughness: 0.5 });
+  const spool = cyl(0.42, 1.6, meterBlue, { part: "flowmeter" });
+  meter.add(spool);
+  for (const y of [-0.85, 0.85]) {
+    const flange = cyl(0.5, 0.12, mat("#8a949d", { metalness: 0.6 }), { part: "flowmeter" });
+    flange.position.y = y;
+    meter.add(flange);
+  }
+  root.add(meter);
+  const head = new THREE.Group();
+  head.position.copy(mp).add(new THREE.Vector3(0, 0.75, 0));
+  const headBox = box(0.55, 0.45, 0.45, mat("#d9dde1"), { part: "flowmeter" });
+  head.add(headBox);
+  const meterScreenMat = new THREE.MeshBasicMaterial({ color: "#1f2937" });
+  const meterScreen = box(0.32, 0.2, 0.02, meterScreenMat, { cast: false, part: "flowmeter" });
+  meterScreen.position.set(0, 0.04, 0.235);
+  head.add(meterScreen);
+  const neck = cyl(0.08, 0.35, mat("#9ca3af"), { part: "flowmeter" });
+  neck.position.y = -0.38;
+  head.add(neck);
+  head.userData.part = "flowmeter";
+  root.add(head);
+  const meterHalo = new THREE.Group();
+  const meterShell = new THREE.Mesh(
+    new THREE.SphereGeometry(1.25, 24, 16),
+    new THREE.MeshBasicMaterial({ color: "#7cc4e8", transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  meterShell.raycast = () => {};
+  meterHalo.add(meterShell);
+  const meterCage = selectionCage(0.72, 2.1);
+  meterCage.quaternion.copy(meter.quaternion);
+  meterHalo.add(meterCage);
+  meterHalo.position.copy(mp).add(new THREE.Vector3(0, 0.25, 0));
+  meterCage.position.y = -0.25;
+  meterHalo.visible = false;
+  root.add(meterHalo);
   const sep = cyl(1.2, 6, white, { part: "separator" });
   sep.rotation.z = Math.PI / 2;
   sep.position.set(21, 2.1, -13);
@@ -592,8 +710,14 @@ function buildSurface(root, refs) {
   rig.visible = false;
   root.add(rig);
 
-  Object.assign(refs, { screenMat, flame, rig, tree });
+  Object.assign(refs, { screenMat, flame, rig, tree, meterScreenMat, headBox, meter });
+  refs.halos.flowmeter = meterHalo;
+  refs.focus.flowmeter = {
+    target: [mp.x, mp.y + 0.3, mp.z],
+    pos: [mp.x + 5.5, mp.y + 3.6, mp.z + 7.5],
+  };
   Object.assign(refs.anchors, {
+    flowmeter: mp.clone().add(new THREE.Vector3(0, 1.45, 0)),
     wellhead: new THREE.Vector3(0, 4.6, 0),
     vsd: new THREE.Vector3(-13, 4.2, -9),
     transformer: new THREE.Vector3(-20, 3.6, -1.5),
@@ -739,22 +863,40 @@ export function createScene(container) {
   }
   setView("site", true);
 
+  // Assembly states are status keys (normal / watch / alert / none). "none" = no data
+  // or insufficient history: drawn neutral grey, never green.
   const state = {
     running: true,
     flowFrac: 1,
-    stageHealth: 1,
-    bearingHealth: 1,
+    stage: "none",
+    motor: "none",
+    overall: "none",
     gaugeFlag: null,
+    flowFlag: false,
     status: "running",
+    selected: null,
   };
+  const colorFor = (k) => new THREE.Color(STATUS_COLORS[k] || NO_DATA_COLOR);
   function setState(s) {
     Object.assign(state, s);
-    refs.stageMat.color.copy(healthColor(state.stageHealth));
-    refs.motorMat.color.copy(healthColor(state.bearingHealth));
-    const overall = Math.min(state.stageHealth, state.bearingHealth);
-    refs.screenMat.color.copy(state.running ? healthColor(overall) : new THREE.Color("#64748b"));
+    refs.stageMat.color.copy(colorFor(state.stage));
+    refs.motorMat.color.copy(colorFor(state.motor));
+    refs.screenMat.color.copy(state.running ? colorFor(state.overall) : new THREE.Color("#64748b"));
     refs.rig.visible = state.status === "workover" || state.status === "pulled" || state.status === "failed";
     refs.esp.visible = !(state.status === "workover");
+    for (const [name, h] of Object.entries(refs.halos)) h.visible = state.selected === name;
+  }
+
+  function focus(name) {
+    const f = refs.focus[name];
+    if (!f) return false;
+    followWorker = false;
+    tween = {
+      t: 0,
+      from: { pos: camera.position.clone(), target: controls.target.clone() },
+      to: { pos: new THREE.Vector3(...f.pos), target: new THREE.Vector3(...f.target) },
+    };
+    return true;
   }
 
   const raycaster = new THREE.Raycaster();
@@ -766,13 +908,35 @@ export function createScene(container) {
     );
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(root.children, true);
+    // The casing is drawn see-through: a click passes through it to the parts inside
+    // and only selects the casing when nothing else is behind it.
+    let seeThrough = null;
     for (const h of hits) {
+      if (!h.object.visible) continue;
       let o = h.object;
       while (o && !o.userData.part) o = o.parent;
-      if (o && o.userData.part && o.userData.part !== "ground") return o.userData.part;
-      if (o && o.userData.part === "ground") return null;
+      if (!o || !o.userData.part) continue;
+      const part = o.userData.part;
+      if (part === "ground") return seeThrough;
+      if (SEE_THROUGH.has(part)) {
+        seeThrough ??= part;
+        continue;
+      }
+      return part;
     }
-    return null;
+    return seeThrough;
+  }
+
+  /** Screen position of a selectable component's centre (used by the replay tests). */
+  function screenOf(name) {
+    const obj = {
+      pump: refs.pump, motor: refs.motorMesh, discharge_gauge: refs.gaugeD,
+      intake_gauge: refs.sensorMesh, flowmeter: refs.meter,
+    }[name];
+    if (!obj) return null;
+    const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()).project(camera);
+    const r = renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height };
   }
 
   function project(anchorName) {
@@ -828,7 +992,16 @@ export function createScene(container) {
     const flagged = state.gaugeFlag;
     refs.gaugeD.material.emissive.set(flagged === "discharge" && blink ? "#f59e0b" : "#000000");
     refs.sensorMat.emissive.set(flagged === "intake" && blink ? "#f59e0b" : "#000000");
-    refs.motorMat.emissive.set(state.bearingHealth < 0.35 && blink ? "#7f1d1d" : "#000000");
+    refs.meterScreenMat.color.set(state.flowFlag && blink ? "#f59e0b" : "#1f2937");
+    refs.motorMat.emissive.set(state.motor === "alert" && blink ? "#7f1d1d" : "#000000");
+    const pulse = 0.45 + 0.2 * Math.sin(t * 3.2);
+    for (const h of Object.values(refs.halos)) {
+      if (!h.visible) continue;
+      h.traverse((o) => {
+        if (!o.material) return;
+        o.material.opacity = o.isLineSegments ? 0.75 + 0.25 * Math.sin(t * 3.2) : pulse;
+      });
+    }
 
     // flare flicker
     refs.flame.scale.set(1 + Math.sin(t * 13) * 0.08, 1 + Math.sin(t * 7.3) * 0.15, 1);
@@ -858,20 +1031,29 @@ export function createScene(container) {
   requestAnimationFrame(frame);
 
   function resize() {
-    camera.aspect = container.clientWidth / container.clientHeight;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    camera.aspect = w / h;
+    // On narrow screens the dashboard is a bottom sheet over the lower half of the view:
+    // move the optical centre up so the focused part stays in the visible strip.
+    if (w <= 760) camera.setViewOffset(w, h, 0, Math.round(h * 0.24), w, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(w, h);
   }
+  resize();
   window.addEventListener("resize", resize);
 
   return {
     setState,
+    focus,
     setView: (name) => {
       followWorker = name === "worker";
       if (!followWorker) setView(name);
     },
     pick,
     project,
+    screenOf,
     renderer,
   };
 }

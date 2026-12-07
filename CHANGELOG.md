@@ -6,6 +6,50 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added: PHDE, the twin's condition engine (synthetic)
+- `pumpguard.twin.phde`: Pump Health & Degradation Engine. Expected vs measured head (m), signed
+  head residual and relative head deficit at the measured flow; robust 90-day Theil–Sen trend
+  (minimum history 14 readings over 10 days, start-up days excluded, catalog flow range);
+  Stage Wear Index (0 new, 100 underload trip). Bearings: BPFO, RMS and kurtosis inverted through
+  the generator's calibration and fused by inverse variance (contributions reported), BPFI as a
+  cross-check, 3-of-5 detection, log-Theil–Sen growth, Bearing Damage Index; missing vibration
+  is projected, then unavailable, never healthy. Pump Health Index (0–100), limiting assembly,
+  status and range; incomplete pictures are upper bounds.
+- Shared `SensorCheck`: a flagged gauge is substituted by its well-model value (retroactively
+  over the trend window), a flagged flowmeter excludes the reading; used / substituted /
+  excluded is recorded per reading.
+- Advisor: `DegradationBelief` (with the bearing-onset window), RUL to the first modeled event
+  (median, 80 % prediction interval, limiting failure mode, explicit beyond-horizon), kept
+  separate from the economic pull date.
+- Evidence-linked recommendations with a `component`: sensor check, **hydraulic inspection**
+  (new decision kind; $5 k + 0.5 day, `Economics.inspection_usd`, `inspection_downtime_days`),
+  workover. Approve / reject workflow unchanged.
+- Kalman filters kept as a benchmark: `--estimator kalman`, policy `twin_kalman`, and a `kalman`
+  series in every PHDE timeline.
+- Timeline schema 2 (`schema_version`, `phde` per day, `phde_config`, `phde_reference`, `indices`,
+  `advice.rul`); older timelines still open in the viewer.
+- `pumpguard twin run --scenario {story,healthy,wear,bearing,drift} --estimator
+  --vibration-outage`; `pumpguard twin validate` (PHDE vs Kalman on reserved seeds 10000+, with a
+  no-sensor-check ablation).
+- Viewer: click the pump, motor, a gauge or the new flowline flowmeter for PHDE's evidence on the
+  playback day (camera focus, selection brackets, charts); dashboard with PHI, limiting assembly,
+  RUL range and recommendation; status symbols + text and a hatched "no data" state; run
+  selector (story, wear, drift, bearing cases); narrow-screen layout; legacy files labelled.
+  Fixed: clicks on parts inside the see-through casing selected the casing.
+- `tests/e2e/viewer_replay.cjs` (Playwright) and a `viewer-e2e` CI job: the two acceptance cases
+  through CLI → JSON → viewer, narrow screen, schema-1 file. `twin validate` CI smoke step.
+- `docs/phde.md`, results in `docs/results/phde/`, screenshots `docs/images/phde_pump_wear.jpg`,
+  `phde_sensor_drift.jpg`; `docs/images/twin_run.png` regenerated (workover days are gaps).
+- 25 PHDE tests and viewer-data checks for every committed run.
+
+### Results (synthetic)
+- Gauge drift, 20 wells: 0/20 false wear alerts with the sensor check (PHDE and Kalman), 20/20
+  without it. Bearing RUL 80 % interval coverage 76 % (PHDE) vs 71 % (Kalman), 220 assessments.
+  Kalman wear error is lower by 0.04 pp of head [0.03, 0.06].
+- Fleet (30 wells × 3 years): PHDE twin $811 k/well/year, $118 k [$61 k, $181 k] below the best
+  calendar, but $25 k [$20 k, $33 k] above the Kalman twin, the cost of 1.2 hydraulic
+  inspections per well-year that an exact simulator cannot reward.
+
 ### Added: ESP digital twin (v0.6 research preview, synthetic)
 - `pumpguard.twin`: `plant` (stage wear + bearing damage truth model on the v0.3 hydraulics,
   noisy sensors, sensor drift, vibration calibrated from the signal generator), `estimator`
@@ -17,7 +61,7 @@ All notable changes are documented here. The format follows
 - `web/`: Three.js 3D viewer of the wellsite and ESP string that replays the twin's timeline and
   takes Approve / Reject decisions.
 - `docs/digital-twin.md`, results in `docs/results/twin-v0.6/`, figure `docs/images/twin_run.png`.
-- `docs/images/twin_3d_viewer.png`, `.github/workflows/pages.yml` (optional GitHub Pages deploy of `web/`).
+- `docs/images/twin_3d_viewer.jpg`, `.github/workflows/pages.yml` (optional GitHub Pages deploy of `web/`).
 - 29 tests (309 in total).
 
 First run on measured data (Paderborn `real3`) under the fixed protocol and amendment 1, plus

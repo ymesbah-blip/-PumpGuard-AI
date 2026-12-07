@@ -304,7 +304,9 @@ def test_story_twin_pulls_before_failure_and_flags_gauge(story_runs):
     assert pull_day < fail_day
     assert any(e["event"] == "sensor_flag" and e["sensor"] == "discharge" for e in twin.events)
     kinds = [r.kind for r in twin.log.recommendations]
-    assert kinds == ["recalibrate", "workover"]
+    # gauge check first, then a hydraulic inspection on the first pump, then the pull
+    assert kinds[:3] == ["recalibrate", "hydraulic_inspection", "workover"]
+    assert twin.inspections >= 1
     assert twin.total_cost_usd < rtf.total_cost_usd
 
 
@@ -314,8 +316,10 @@ def test_cost_accounting_identity(story_runs):
     net = sc.economics.net_usd_per_liquid_bbl
     for r in runs.values():
         assert r.lost_production_usd == pytest.approx((q_new * sc.days - r.produced_bbl) * net)
-        expected = r.planned_workovers * sc.economics.planned_workover_usd + r.failures * (
-            sc.economics.planned_workover_usd + sc.economics.failure_extra_usd
+        expected = (
+            r.planned_workovers * sc.economics.planned_workover_usd
+            + r.failures * (sc.economics.planned_workover_usd + sc.economics.failure_extra_usd)
+            + r.inspections * sc.economics.inspection_usd
         )
         assert r.intervention_usd == pytest.approx(expected)
         assert len(r.timeline) == sc.days
@@ -335,7 +339,10 @@ def test_timeline_export_and_plot(story_runs, tmp_path):
     assert doc["synthetic"] is True
     assert "not for operational" in doc["disclaimer"]
     assert len(doc["days"]) == sc.days
-    assert {"truth", "measured", "estimate"} <= set(doc["days"][10])
+    assert doc["schema_version"] == 2
+    assert doc["estimator"] == "phde"
+    assert {"truth", "measured", "phde", "kalman"} <= set(doc["days"][10])
+    assert {"truth", "measured", "phde", "estimate"} <= set(doc["days"][40])
     assert doc["decisions"][0]["type"] == "recommendation"
     fig = plot_twin_run(runs["twin"])
     assert len(fig.axes) == 4
@@ -356,7 +363,7 @@ def test_signal_vibration_mode_runs():
 
 def test_evaluate_policies_small_fleet(tmp_path):
     res = evaluate_policies(n_units=3, days=200, intervals=(90,), n_boot=200)
-    assert set(res.comparison["policy"]) == {"twin", "run_to_failure", "fixed_90d"}
+    assert set(res.comparison["policy"]) == {"twin", "twin_kalman", "run_to_failure", "fixed_90d"}
     assert res.best_fixed == "fixed_90d"
     row = res.comparison.set_index("policy").loc["run_to_failure"]
     assert row["ci_low"] <= row["saving_per_year"] <= row["ci_high"]
@@ -403,13 +410,44 @@ def test_mismatched_prior_reaches_twin_only():
     assert TwinScenario().assumed_prior == FleetPrior()
 
 
-def test_web_viewer_data_matches_generator():
-    """The committed demo timeline for the 3D viewer must be what `twin run` produces."""
+# Each committed viewer file and the `pumpguard twin run` arguments that produce it.
+WEB_RUNS = [
+    ("twin_timeline.json", "story", 365, {}),
+    ("case_wear.json", "wear", 200, {}),
+    ("case_drift.json", "drift", 160, {}),
+    (
+        "case_bearing.json",
+        "bearing",
+        200,
+        {"vibration_mode": "signal", "vibration_outages": ((120, 134),)},
+    ),
+]
+
+
+@pytest.mark.parametrize(("filename", "scenario", "days", "kwargs"), WEB_RUNS)
+def test_web_viewer_data_matches_generator(filename, scenario, days, kwargs):
+    """The committed timelines for the 3D viewer must be what `twin run` produces."""
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[1] / "web" / "data" / "twin_timeline.json"
+    path = Path(__file__).resolve().parents[1] / "web" / "data" / filename
     doc = json.loads(path.read_text(encoding="utf-8"))
     assert doc["synthetic"] is True
-    fresh = run_unit(TwinScenario.story(), Policy("twin"), record=True)
+    assert doc["schema_version"] == 2
+    assert doc["scenario"]["name"] == scenario
+    sc = TwinScenario.named(scenario, days=days, **kwargs)
+    fresh = run_unit(sc, Policy("twin"), record=True)
     assert doc["summary"] == fresh.summary()
     assert doc["events"] == fresh.events
+    assert path.stat().st_size < 1024 * 1024  # pre-commit large-file limit
+
+
+def test_web_viewer_run_list_matches_committed_files():
+    """Every run in the viewer's selector exists, and every committed run is selectable."""
+    import re
+    from pathlib import Path
+
+    web = Path(__file__).resolve().parents[1] / "web"
+    main_js = (web / "js" / "main.js").read_text(encoding="utf-8")
+    listed = set(re.findall(r'file: "data/([\w.]+\.json)"', main_js))
+    assert listed == {f for f, *_ in WEB_RUNS}
+    assert all((web / "data" / f).is_file() for f in listed)

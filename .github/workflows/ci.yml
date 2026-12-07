@@ -59,6 +59,8 @@ jobs:
         run: python examples/esp_operating_regime.py --out outputs/ci_esp.png
       - name: ESP digital twin runs (synthetic)
         run: pumpguard twin run --days 120 --out outputs/ci_twin
+      - name: PHDE vs Kalman validation runs (small, synthetic)
+        run: pumpguard twin validate --wells 2 --days 120 --n-boot 100 --out outputs/ci_phde
       - name: Benchmark with learned models (synthetic)
         run: pumpguard benchmark --synthetic --learned --n-boot 200 --out outputs/ci_benchmark_ml
       - name: Leakage experiment (synthetic)
@@ -72,6 +74,37 @@ jobs:
         with:
           name: coverage-xml
           path: coverage.xml
+
+  viewer-e2e:
+    name: 3D viewer replay (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e .
+      - name: Fresh timelines from the CLI
+        run: |
+          pumpguard twin run --scenario wear --days 200 --out outputs/e2e/wear --no-plot
+          pumpguard twin run --scenario drift --days 160 --out outputs/e2e/drift --no-plot
+      - name: Install Playwright (Chromium)
+        run: |
+          npm install --no-save playwright@1.65
+          npx playwright install --with-deps chromium
+      - name: Two-case replay through the 3D viewer
+        run: >-
+          node tests/e2e/viewer_replay.cjs --scale 1
+          --wear outputs/e2e/wear/twin_timeline.json
+          --drift outputs/e2e/drift/twin_timeline.json
+          --out outputs/e2e/shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: viewer-e2e-screenshots
+          path: outputs/e2e/shots/
 
   core-only:
     name: Tests without the [ml] extra

@@ -6,19 +6,23 @@
     <title>PumpGuard AI · ESP digital twin (synthetic)</title>
     <meta
       name="description"
-      content="3D viewer for the PumpGuard AI ESP digital twin: a synthetic well replayed day by day, with Kalman estimates of pump health and workover recommendations."
+      content="3D viewer for the PumpGuard AI ESP digital twin: a synthetic well replayed day by day, with the PHDE condition engine's evidence per component, remaining-life ranges and recommendations."
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <div id="viewport" aria-label="3D view of the synthetic wellsite"></div>
-    <div id="labels" aria-hidden="true"></div>
+    <div id="labels"></div>
 
     <header class="panel header">
-      <div>
+      <div class="title">
         <h1>PumpGuard AI <span class="sep">·</span> ESP digital twin</h1>
-        <p class="sub">A synthetic well, replayed day by day. Drag to orbit, scroll to zoom, click a part.</p>
+        <p class="sub">Synthetic well replayed day by day. Click the pump, motor, a gauge or the flowmeter for its evidence.</p>
       </div>
+      <label class="run" title="Which synthetic run to replay">
+        <span class="muted">Run</span>
+        <select id="runSel" aria-label="Run"></select>
+      </label>
       <span class="badge" title="Invented well, invented pump curve, invented costs">SYNTHETIC DATA</span>
     </header>
 
@@ -34,60 +38,80 @@
     <aside class="panel side" aria-label="Twin dashboard">
       <div class="row between">
         <div>
-          <div class="date" id="date">-</div>
-          <div class="muted" id="dayinfo">-</div>
+          <div class="date" id="date">–</div>
+          <div class="muted" id="dayinfo">–</div>
         </div>
-        <span class="pill" id="status">-</span>
+        <span class="pill" id="status">–</span>
       </div>
 
-      <div class="health">
-        <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
-          <circle cx="60" cy="60" r="50" class="ring-bg" />
-          <circle cx="60" cy="60" r="50" class="ring-fg" id="ring" />
-        </svg>
-        <div class="ring-text">
-          <div class="big" id="healthPct">-</div>
-          <div class="muted">estimated health</div>
+      <section class="now" aria-label="Condition today">
+        <div class="phi">
+          <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" class="ring-bg" />
+            <circle cx="60" cy="60" r="50" class="ring-unc" id="ringUnc" />
+            <circle cx="60" cy="60" r="50" class="ring-fg" id="ring" />
+          </svg>
+          <div class="ring-text">
+            <div class="big" id="phiVal">–</div>
+            <div class="tiny">PHI / 100</div>
+          </div>
         </div>
-        <div class="bars">
-          <div class="bar-label"><span>Pump stages</span><span id="stageTxt">-</span></div>
-          <div class="bar"><div id="stageBar"></div></div>
-          <div class="bar-label"><span>Bearings</span><span id="bearTxt">-</span></div>
-          <div class="bar"><div id="bearBar"></div></div>
+        <dl class="facts">
+          <dt>Health</dt>
+          <dd id="phiStatus">–</dd>
+          <dt>Limiting</dt>
+          <dd id="limiting">–</dd>
+          <dt>Remaining life</dt>
+          <dd id="rul">–</dd>
+        </dl>
+        <div class="advisor" id="advisor">
+          <div class="adv-k" id="advKicker">Recommendation</div>
+          <div id="adviceText">–</div>
         </div>
-      </div>
+        <p class="phi-note" id="phiNote"></p>
+      </section>
 
-      <div class="kpis">
-        <div class="kpi"><div class="k">Liquid rate</div><div class="v" id="kFlow">-</div><div class="u">BPD measured</div></div>
-        <div class="kpi"><div class="k">Vibration</div><div class="v" id="kVib">-</div><div class="u">envelope BPFO ratio</div></div>
-        <div class="kpi" id="kpiIn"><div class="k">Intake</div><div class="v" id="kIn">-</div><div class="u">bar</div></div>
-        <div class="kpi" id="kpiOut"><div class="k">Discharge</div><div class="v" id="kOut">-</div><div class="u">bar</div></div>
-      </div>
+      <h2>Assemblies &amp; sensors</h2>
+      <ul class="assemblies" id="assemblies" aria-label="Select a component"></ul>
 
       <div class="chart-block">
         <div class="row between">
-          <h2>Stage wear</h2>
-          <label class="toggle small"><input type="checkbox" id="showTruth" checked /> show hidden truth</label>
+          <h2>Stage Wear Index</h2>
+          <span class="tiny">0 new · 100 underload trip</span>
         </div>
-        <canvas id="chartWear" height="92"></canvas>
-        <h2>Bearing damage</h2>
-        <canvas id="chartBear" height="92"></canvas>
+        <canvas id="chartSwi" height="88" aria-label="Stage Wear Index over time"></canvas>
+        <div class="row between">
+          <h2>Bearing Damage Index</h2>
+          <span class="tiny">0 none · 100 failure</span>
+        </div>
+        <canvas id="chartBdi" height="88" aria-label="Bearing Damage Index over time"></canvas>
         <div class="legend">
-          <span><i class="sw est"></i>twin estimate ±2σ</span>
-          <span><i class="sw truth"></i>truth (simulator only)</span>
+          <span><i class="sw est"></i><span id="engineName">PHDE</span> ±2σ</span>
+          <span id="benchLegend"><i class="sw bench"></i>Kalman benchmark</span>
+          <span><i class="sw truth"></i>truth</span>
         </div>
-      </div>
-
-      <div class="advisor" id="advisor">
-        <h2>Workover advisor</h2>
-        <div id="adviceText" class="muted">-</div>
+        <div class="row toggles">
+          <label class="toggle small"><input type="checkbox" id="showBench" checked /> benchmark</label>
+          <label class="toggle small"><input type="checkbox" id="showTruth" /> hidden truth (simulator only)</label>
+        </div>
       </div>
 
       <div class="costs">
-        <div><span class="muted">Lost production</span><b id="cLost">-</b></div>
-        <div><span class="muted">Workovers</span><b id="cWo">-</b></div>
+        <div><span class="muted">Lost production</span><b id="cLost">–</b></div>
+        <div><span class="muted">Interventions</span><b id="cWo">–</b></div>
       </div>
     </aside>
+
+    <section class="panel evidence hidden" id="evidence" aria-label="Component evidence" aria-live="polite">
+      <div class="ev-head">
+        <div>
+          <div class="ev-kicker kicker"></div>
+          <h3 class="ev-title"></h3>
+        </div>
+        <button class="close" id="evClose" aria-label="Close evidence">×</button>
+      </div>
+      <div class="ev-body"></div>
+    </section>
 
     <section class="panel feed" aria-label="Events">
       <div class="row between">
@@ -100,22 +124,22 @@
     <footer class="panel player" aria-label="Timeline">
       <button id="play" class="play" aria-label="Play">▶</button>
       <select id="speed" aria-label="Playback speed">
-        <option value="2">2 days/s</option>
-        <option value="5" selected>5 days/s</option>
-        <option value="12">12 days/s</option>
-        <option value="30">30 days/s</option>
+        <option value="2">2 d/s</option>
+        <option value="5" selected>5 d/s</option>
+        <option value="12">12 d/s</option>
+        <option value="30">30 d/s</option>
       </select>
       <div class="track">
         <div id="marks"></div>
         <input type="range" id="slider" min="1" max="365" value="1" aria-label="Day" />
       </div>
-      <label class="toggle small"><input type="checkbox" id="pauseOnRec" checked /> pause on recommendations</label>
+      <label class="toggle small pause"><input type="checkbox" id="pauseOnRec" checked /> pause on recommendations</label>
       <label class="file small" title="Load a twin_timeline.json written by 'pumpguard twin run'">
         Load run… <input type="file" id="fileInput" accept=".json,application/json" />
       </label>
     </footer>
 
-    <div class="info panel hidden" id="info" role="dialog" aria-modal="false">
+    <div class="info panel hidden" id="info" role="dialog" aria-modal="false" aria-labelledby="infoTitle">
       <button class="close" id="infoClose" aria-label="Close">×</button>
       <h3 id="infoTitle"></h3>
       <p id="infoBody"></p>
@@ -127,6 +151,7 @@
         <h3 id="mTitle"></h3>
         <p id="mMsg"></p>
         <table id="mEvidence"></table>
+        <button class="link" id="mShow">Show the evidence on the 3D model →</button>
         <label>Your name <input id="mName" autocomplete="name" placeholder="e.g. A. Operator" /></label>
         <label>Comment <input id="mComment" placeholder="optional" /></label>
         <p class="note">
@@ -153,7 +178,7 @@
       </div>
     </div>
 
-    <div class="disclaimer" id="disclaimer"></div>
+    <div class="toast hidden" id="toast" role="status"></div>
     <div class="loading" id="loading">Loading twin…</div>
 
     <script type="module" src="js/main.js"></script>

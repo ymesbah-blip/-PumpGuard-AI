@@ -36,3 +36,6 @@ data/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Playwright for the viewer replay (tests/e2e)
+node_modules/

@@ -17,8 +17,10 @@ Truth model, per day of pump age ``a``:
   pump's flow; that also ends the run life.
 
 Sensors: a surface flowmeter, downhole intake and discharge pressure gauges, and a
-downhole vibration channel reported as the envelope BPFO peak ratio. Any sensor can
-be given a slow linear drift.
+downhole vibration channel reported as the envelope BPFO peak ratio (in ``signal``
+mode also RMS, kurtosis and the envelope BPFI ratio). Any hydraulic sensor can be
+given a slow linear drift, and the vibration channel can have outages, during which
+it reports ``None`` (never a made-up healthy value).
 """
 
 from __future__ import annotations
@@ -40,6 +42,7 @@ from ..units import m3s_to_bpd
 
 __all__ = [
     "SENSORS",
+    "VIBRATION_FEATURES",
     "EspPlant",
     "EspSite",
     "FleetPrior",
@@ -48,7 +51,9 @@ __all__ = [
     "PumpLife",
     "SensorDrift",
     "SensorNoise",
+    "FeatureCalibrations",
     "VibrationCalibration",
+    "feature_calibrations",
     "vibration_calibration",
 ]
 
@@ -57,6 +62,8 @@ SENSORS: tuple[Sensor, ...] = ("flow", "intake", "discharge")
 VibrationMode = Literal["surrogate", "signal"]
 
 VIBRATION_FEATURE = "env_bpfo_ratio"
+#: Features the downhole vibration channel can supply (all of them only in signal mode).
+VIBRATION_FEATURES: tuple[str, ...] = ("env_bpfo_ratio", "rms", "kurtosis", "env_bpfi_ratio")
 
 
 # ------------------------------------------------------------------ site
@@ -93,6 +100,20 @@ class EspSite:
     def head_from_pressures_m(self, intake_bar: float, discharge_bar: float) -> float:
         rho_g = self.well.density_kg_m3 * self.well.g
         return (discharge_bar - intake_bar) * 1e5 / rho_g
+
+    def catalog_flow_range_bpd(self) -> tuple[float, float]:
+        """Flow range over which the pump curve is defined, at the site speed (affinity)."""
+        k = self.speed_rpm / self.pump.reference_speed_rpm
+        q = self.pump.flow_m3_s
+        return m3s_to_bpd(q[0] * k), m3s_to_bpd(q[-1] * k)
+
+    def recommended_flow_range_bpd(self) -> tuple[float, float] | None:
+        """Manufacturer's recommended operating range at the site speed, if known."""
+        if self.pump.operating_range_m3_s is None:
+            return None
+        k = self.speed_rpm / self.pump.reference_speed_rpm
+        lo, hi = self.pump.operating_range_m3_s
+        return m3s_to_bpd(lo * k), m3s_to_bpd(hi * k)
 
 
 @dataclass(frozen=True)
@@ -225,6 +246,81 @@ def vibration_calibration(speed_rpm: float, n_vanes: int) -> VibrationCalibratio
     return VibrationCalibration.build(speed_rpm, n_vanes)
 
 
+def _vibration_features_from_signal(
+    severity: float, speed_rpm: float, n_vanes: int, seed: int, duration_s: float = 1.0
+) -> dict[str, float]:
+    sig = simulate(
+        SignalConfig(
+            condition="bearing_outer",
+            rpm=speed_rpm,
+            n_vanes=n_vanes,
+            severity=severity,
+            seed=seed,
+            duration=duration_s,
+        )
+    )
+    feats = extract_all_features(
+        sig.x, sig.fs, rpm=speed_rpm, n_vanes=n_vanes, bearing=sig.config.bearing
+    )
+    return {k: float(feats[k]) for k in VIBRATION_FEATURES}
+
+
+@dataclass(frozen=True)
+class FeatureCalibrations:
+    """Calibration of every vibration feature against outer-race damage.
+
+    ``responsive`` lists the features whose healthy-to-failed change exceeds three
+    healthy standard deviations and that rise monotonically with damage: only those
+    are inverted into a damage estimate. The others (the BPFI ratio for an outer-race
+    defect) are still compared with their healthy reference as a cross-check.
+    """
+
+    tables: dict[str, VibrationCalibration]
+    responsive: tuple[str, ...]
+
+    @classmethod
+    def build(
+        cls,
+        speed_rpm: float,
+        n_vanes: int,
+        severities: tuple[float, ...] = tuple(np.round(np.linspace(0, 1.2, 13), 3)),
+        n_seeds: int = 8,
+    ) -> FeatureCalibrations:
+        values: dict[str, list[list[float]]] = {k: [] for k in VIBRATION_FEATURES}
+        for s in severities:
+            rows = [
+                _vibration_features_from_signal(float(s), speed_rpm, n_vanes, seed)
+                for seed in range(n_seeds)
+            ]
+            for k in VIBRATION_FEATURES:
+                values[k].append([r[k] for r in rows])
+        sev = np.asarray(severities, dtype=np.float64)
+        tables: dict[str, VibrationCalibration] = {}
+        responsive: list[str] = []
+        for k, rows_k in values.items():
+            raw = np.array([np.mean(v) for v in rows_k])
+            std = np.array([np.std(v, ddof=1) for v in rows_k])
+            # same floor as VibrationCalibration for the BPFO ratio; 1 % of the healthy
+            # level for the others, so no feature is ever trusted as noise-free
+            std = np.maximum(std, 0.05 if k == VIBRATION_FEATURE else 0.01 * abs(raw[0]))
+            mono = np.maximum.accumulate(raw)
+            i1 = int(np.argmin(np.abs(sev - 1.0)))
+            rises = bool(np.all(np.diff(raw[: i1 + 1]) > -2 * std[:i1]))
+            if (mono[i1] - mono[0]) / std[0] >= 3.0 and rises:
+                responsive.append(k)
+                mean = mono
+            else:
+                mean = raw
+            tables[k] = VibrationCalibration(severity=sev, mean=mean, std=std)
+        return cls(tables=tables, responsive=tuple(responsive))
+
+
+@lru_cache(maxsize=4)
+def feature_calibrations(speed_rpm: float, n_vanes: int) -> FeatureCalibrations:
+    """Cached :meth:`FeatureCalibrations.build` for a site (only needed in signal mode)."""
+    return FeatureCalibrations.build(speed_rpm, n_vanes)
+
+
 # ------------------------------------------------------------ degradation
 
 
@@ -328,14 +424,21 @@ class SensorDrift:
 
 @dataclass(frozen=True)
 class Measurement:
-    """One day of readings as the control room sees them."""
+    """One day of readings as the control room sees them.
+
+    ``vibration`` is the envelope BPFO ratio, or ``None`` when the channel supplied no
+    reading that day. ``vibration_features`` holds every feature the channel supplied
+    (only the BPFO ratio in surrogate mode, all of :data:`VIBRATION_FEATURES` in signal
+    mode), or ``None`` when it supplied nothing.
+    """
 
     day: int
     running: bool
     flow_bpd: float
     intake_bar: float
     discharge_bar: float
-    vibration: float
+    vibration: float | None
+    vibration_features: dict[str, float] | None = None
 
 
 @dataclass
@@ -368,6 +471,7 @@ class EspPlant:
         noise: SensorNoise | None = None,
         drifts: tuple[SensorDrift, ...] = (),
         vibration_mode: VibrationMode = "surrogate",
+        vibration_outages: tuple[tuple[int, int], ...] = (),
     ) -> None:
         if vibration_mode not in ("surrogate", "signal"):
             raise ValueError("vibration_mode must be 'surrogate' or 'signal'")
@@ -381,6 +485,12 @@ class EspPlant:
         self.calibration = vibration_calibration(self.site.speed_rpm, self.site.n_vanes)
         self._first_life = first_life
         self._drifts = list(drifts)
+        for a, b in vibration_outages:
+            if not 0 <= a <= b:
+                raise ValueError(
+                    "vibration outages must be (first_day, last_day) with first <= last"
+                )
+        self.vibration_outages = tuple(vibration_outages)
         self._cleared: dict[Sensor, list[int]] = {}
         self.pump = self._new_pump(index=0, day=0)
 
@@ -450,20 +560,38 @@ class EspPlant:
         intake = p_in + self.noise.pressure_bar * z[1] + self.drift_bias("intake", day)
         discharge = p_out + self.noise.pressure_bar * z[2] + self.drift_bias("discharge", day)
         b_eff = min(b, float(self.calibration.severity[-1]))
+        feats: dict[str, float] | None
         if self.vibration_mode == "signal":
-            vib = _vibration_from_signal(
+            feats = _vibration_features_from_signal(
                 b_eff, self.site.speed_rpm, self.site.n_vanes, int(rng.integers(2**31))
             )
         else:
             vib = float(self.calibration.mean_at(b_eff)) + self.calibration.std_at(b_eff) * z[3]
+            feats = {VIBRATION_FEATURE: vib}
+        if self.vibration_missing(day):
+            feats = None
         return Measurement(
             day=day,
             running=True,
             flow_bpd=max(flow, 0.0),
             intake_bar=intake,
             discharge_bar=discharge,
-            vibration=vib,
+            vibration=None if feats is None else feats[VIBRATION_FEATURE],
+            vibration_features=feats,
         )
+
+    def vibration_missing(self, day: int) -> bool:
+        """True when the vibration channel supplies no reading on ``day``."""
+        return any(a <= day <= b for a, b in self.vibration_outages)
+
+    def reference_head_test(self, day: int, sd: float = 0.004) -> float:
+        """Head deficit measured by a well test with calibrated reference instruments.
+
+        Stands in for the field diagnostic that a hydraulic inspection performs: it
+        observes the true stage wear with a small, independent error.
+        """
+        rng = np.random.default_rng([self.seed, self.unit, day, 13])
+        return float(self.pump.wear + sd * rng.standard_normal())
 
 
 @lru_cache(maxsize=8)

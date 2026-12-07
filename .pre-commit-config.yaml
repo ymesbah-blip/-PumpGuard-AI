@@ -1,5 +1,7 @@
 # Install once with:  pre-commit install
 # Update hook versions with:  pre-commit autoupdate
+# Vendored third-party bundles stay byte-identical to their upstream build.
+exclude: ^web/vendor/
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
