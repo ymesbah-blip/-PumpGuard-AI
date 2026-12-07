@@ -408,6 +408,7 @@ def _summarise(
 
 
 def write_engine_comparison(result: EngineComparison, out_dir: str | Path) -> dict[str, Path]:
+    """Write the PHDE vs Kalman report (Markdown, strict JSON and two CSVs) to ``out_dir``."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     paths = {

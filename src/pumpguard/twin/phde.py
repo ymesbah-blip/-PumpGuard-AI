@@ -311,6 +311,7 @@ class PhdeAssessment:
 
     @property
     def flagged(self) -> tuple[Sensor, ...]:
+        """Sensors the well-model check currently marks as suspect."""
         return self.check.flagged
 
     def legacy_estimate(self) -> dict[str, Any] | None:
