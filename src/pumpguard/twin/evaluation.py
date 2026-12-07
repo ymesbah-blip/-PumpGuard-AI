@@ -184,6 +184,6 @@ def write_comparison(result: PolicyComparison, out_dir: str | Path) -> dict[str,
         "costs": out / "twin_policy_costs.csv",
     }
     paths["report"].write_text(result.to_markdown(), encoding="utf-8")
-    paths["json"].write_text(json.dumps(result.to_dict(), indent=2), encoding="utf-8")
+    paths["json"].write_text(json.dumps(result.to_dict(), indent=2) + "\n", encoding="utf-8")
     result.costs.to_csv(paths["costs"], index=False)
     return paths

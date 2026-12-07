@@ -401,3 +401,15 @@ def test_mismatched_prior_reaches_twin_only():
     sc = replace(TwinScenario(days=10), twin_prior=MISMATCHED_PRIOR)
     assert sc.assumed_prior is MISMATCHED_PRIOR
     assert TwinScenario().assumed_prior == FleetPrior()
+
+
+def test_web_viewer_data_matches_generator():
+    """The committed demo timeline for the 3D viewer must be what `twin run` produces."""
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "web" / "data" / "twin_timeline.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["synthetic"] is True
+    fresh = run_unit(TwinScenario.story(), Policy("twin"), record=True)
+    assert doc["summary"] == fresh.summary()
+    assert doc["events"] == fresh.events

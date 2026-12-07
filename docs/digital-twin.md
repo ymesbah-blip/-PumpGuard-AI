@@ -1,6 +1,6 @@
 # ESP digital twin (v0.6 research preview)
 
-Module: `pumpguard.twin`. Command: `pumpguard twin run | evaluate`. 3D viewer: [`web/`](../web/).
+Module: `pumpguard.twin`. Command: `pumpguard twin run | evaluate`. 3D viewer: [`web/`](../web/README.md).
 
 > **Everything here is synthetic.** The well, the pump curve, the degradation physics, the
 > sensor noise and every price are invented. The twin runs on a simulator and has never seen a

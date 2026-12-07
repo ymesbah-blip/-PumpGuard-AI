@@ -116,10 +116,12 @@ in-hole failure. **Caveats:** everything is synthetic, the twin knows the simula
 exactly, and prices are placeholders, so this is an upper bound, not a field result. Read
 [docs/digital-twin.md](docs/digital-twin.md) before quoting any number.
 
+![3D viewer of the synthetic ESP wellsite](docs/images/twin_3d_viewer.png)
+
 **3D viewer.** `web/index.html` shows the wellsite and a cut-away of the well with the ESP
 string at depth, replays the twin's year day by day, colours the pump by estimated health and
 lets you approve or reject its recommendations. Serve it locally with
-`python -m http.server -d web` and open <http://localhost:8000>.
+`python -m http.server -d web 8000` and open <http://localhost:8000> (see [web/README.md](web/README.md)).
 
 ## Real measurements: Paderborn bearing data (opt-in)
 

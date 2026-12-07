@@ -281,7 +281,7 @@ def run_unit(scenario: TwinScenario, policy: Policy, record: bool = False) -> Un
                 rec = res.log.recommend(
                     day,
                     "workover",
-                    f"ESP #{plant.pump.index}",
+                    f"ESP #{plant.pump.index + 1}",
                     advice.reason,
                     failure_prob_30d=_r(advice.failure_prob_30d, 3),
                     rate_now_usd_day=_r(advice.rate_if_pulled_now_usd_day, 0),
@@ -397,7 +397,7 @@ def write_timeline(scenario: TwinScenario, result: UnitResult, path: str | Path)
     }
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=None, separators=(",", ":")), encoding="utf-8")
+    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     return path
 
 

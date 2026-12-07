@@ -17,7 +17,8 @@ All notable changes are documented here. The format follows
 - `web/`: Three.js 3D viewer of the wellsite and ESP string that replays the twin's timeline and
   takes Approve / Reject decisions.
 - `docs/digital-twin.md`, results in `docs/results/twin-v0.6/`, figure `docs/images/twin_run.png`.
-- 28 tests (308 in total).
+- `docs/images/twin_3d_viewer.png`, `.github/workflows/pages.yml` (optional GitHub Pages deploy of `web/`).
+- 29 tests (309 in total).
 
 First run on measured data (Paderborn `real3`) under the fixed protocol and amendment 1, plus
 archive verification for the Paderborn loader.
