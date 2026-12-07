@@ -29,6 +29,11 @@ archive verification for the Paderborn loader.
   the recorded freeze hashes with the files. 10 tests (290 in total).
 - `docs/research/`: 12-week roadmap and scientific decision register.
 
+### Fixed
+- Windows: the amendment checks failed because Git checked the frozen files out with CRLF line
+  endings, which changes their SHA-256. `.gitattributes` now keeps `docs/protocol/` and
+  `docs/results/` byte-for-byte on every OS, and a test names any file with CRLF line endings.
+
 ### Protocol freeze
 - **Amendment 2 (v0.5) frozen on 2026-11-22** by the project owner, after gate G0: evidence
   PR #12 merged into `main` as `0ca01b4` (evidence commit `d203b5e`, four result hashes as in

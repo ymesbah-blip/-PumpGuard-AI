@@ -220,6 +220,15 @@ def test_changed_evidence_file_is_detected(copies: tuple[Path, Path], tmp_path: 
     assert failed == {"evidence:leakage_results.json:sha256"}
 
 
+def test_hashed_files_are_checked_out_byte_for_byte() -> None:
+    """A line-ending conversion (e.g. a Windows checkout) would change every recorded hash."""
+    cfg = json.loads(chk.DEFAULT_CONFIG.read_text(encoding="utf-8"))
+    hashed = [chk.DEFAULT_MD, chk.DEFAULT_CONFIG]
+    hashed += [chk.DEFAULT_EVIDENCE / name for name in cfg["evidence_sha256"]]
+    crlf = [p.relative_to(chk.REPO).as_posix() for p in hashed if b"\r\n" in p.read_bytes()]
+    assert not crlf, f"CRLF line endings in {crlf}: Git must not convert them (see .gitattributes)"
+
+
 def test_json_report_is_machine_readable(capsys: pytest.CaptureFixture[str]) -> None:
     assert chk.main(["--json"]) == 0
     report = json.loads(capsys.readouterr().out)
