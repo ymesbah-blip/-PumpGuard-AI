@@ -157,9 +157,14 @@ async function caseDrift(browser, base) {
 }
 
 async function narrow(browser, base) {
-  console.log("Narrow screen (390 x 844)");
-  for (const [q, name] of [["run=case_drift&day=86&select=discharge_gauge", "narrow_drift"], ["run=case_wear&day=100", "narrow_dashboard"]]) {
-    const { page, errors } = await openPage(browser, base, q, { width: 390, height: 844 });
+  console.log("Narrow screens (390 x 844, 360 x 740)");
+  const runs = [
+    ["run=case_drift&day=86&select=discharge_gauge", "narrow_drift", { width: 390, height: 844 }],
+    ["run=case_wear&day=100", "narrow_dashboard", { width: 390, height: 844 }],
+    ["run=case_wear&day=100", "narrow_360", { width: 360, height: 740 }],
+  ];
+  for (const [q, name, viewport] of runs) {
+    const { page, errors } = await openPage(browser, base, q, viewport);
     await page.waitForTimeout(3000);
     const box = async (sel) => page.locator(sel).boundingBox();
     const player = await box(".player");
@@ -167,10 +172,11 @@ async function narrow(browser, base) {
     const header = await box(".header");
     const views = await box(".views");
     check(sheet.y + sheet.height <= player.y + 1, `${name}: sheet does not overlap the player`);
-    check(sheet.x >= 0 && sheet.x + sheet.width <= 390, `${name}: sheet fits the width`);
+    check(sheet.x >= 0 && sheet.x + sheet.width <= viewport.width, `${name}: sheet fits the width`);
     check(header.y + header.height <= views.y + 1, `${name}: header does not overlap the view buttons`);
+    check(views.y + views.height <= sheet.y + 1, `${name}: view buttons stay above the sheet`);
     const now = await text(page, ".side");
-    if (name === "narrow_dashboard") check(/PHI \/ 100.*Limiting.*Remaining life.*Recommendation/.test(now), `${name}: PHI, limiting, RUL and recommendation together`);
+    if (name !== "narrow_drift") check(/PHI \/ 100.*Limiting.*Remaining life.*Recommendation/.test(now), `${name}: PHI, limiting, RUL and recommendation together`);
     await page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: "jpeg", quality: 82 });
     check(errors.length === 0, `${name}: no page errors`);
     await page.close();

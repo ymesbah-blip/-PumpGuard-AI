@@ -782,6 +782,17 @@ function wire() {
   });
   window.addEventListener("resize", () => render(true));
   $("myCount").textContent = String(myDecisions().length);
+  keepViewsBelowHeader();
+}
+
+/** The header wraps differently with each font and width: keep the view buttons just below it. */
+function keepViewsBelowHeader() {
+  const header = document.querySelector(".header");
+  const place = () =>
+    document.documentElement.style.setProperty("--views-top", `${Math.ceil(header.getBoundingClientRect().bottom) + 8}px`);
+  if (window.ResizeObserver) new ResizeObserver(place).observe(header);
+  window.addEventListener("resize", place);
+  place();
 }
 
 async function main() {
