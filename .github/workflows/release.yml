@@ -11,7 +11,14 @@ permissions:
   contents: read
 
 jobs:
+  # Full CI on the release commit, including the macOS job that pull requests skip.
+  # A skipped or cancelled job is not a success, so a macOS runner shortage blocks the
+  # release instead of letting it through untested.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,7 +29,8 @@ jobs:
       - run: python -m build
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
+          # Not "dist": the called CI workflow uploads its own "dist" in the same run.
+          name: release-dist
           path: dist/
 
   publish:
@@ -36,6 +44,6 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dist
+          name: release-dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1

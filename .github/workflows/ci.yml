@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # release.yml calls this whole workflow, macOS included, before publishing.
+  workflow_call:
   schedule:
     # Weekly macOS coverage (see the test-macos job). Mondays 06:00 UTC.
     - cron: "0 6 * * 1"
@@ -75,7 +77,8 @@ jobs:
           path: coverage.xml
 
   # GitHub's hosted macOS runners are often unavailable, which cancelled PR runs before any
-  # step started. macOS therefore runs on pushes to main, weekly and on demand, not on PRs.
+  # step started. macOS therefore runs on pushes to main, weekly, on demand and before every
+  # release (release.yml), not on PRs.
   test-macos:
     name: Tests (py3.12, macos-latest)
     if: github.event_name != 'pull_request'
@@ -96,6 +99,8 @@ jobs:
         run: pumpguard benchmark --synthetic --n-boot 200 --out outputs/ci_benchmark
       - name: ESP operating-regime example runs
         run: python examples/esp_operating_regime.py --out outputs/ci_esp.png
+      - name: ESP digital twin runs (synthetic)
+        run: pumpguard twin run --days 120 --out outputs/ci_twin
       - name: Benchmark with learned models (synthetic)
         run: pumpguard benchmark --synthetic --learned --n-boot 200 --out outputs/ci_benchmark_ml
       - name: Leakage experiment (synthetic)
