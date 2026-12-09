@@ -6,6 +6,20 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added: ESP digital twin (v0.6 research preview, synthetic)
+- `pumpguard.twin`: `plant` (stage wear + bearing damage truth model on the v0.3 hydraulics,
+  noisy sensors, sensor drift, vibration calibrated from the signal generator), `estimator`
+  (Kalman / extended Kalman filters, EWMA residual checks with directional fault isolation),
+  `advisor` (renewal-reward workover timing), `decisions` (approval log, JSON Lines),
+  `simulation` (policies on common random numbers, timeline export, figure) and `evaluation`
+  (paired fleet comparison with bootstrap intervals).
+- `pumpguard twin run` and `pumpguard twin evaluate [--mismatched-prior]`.
+- `web/`: Three.js 3D viewer of the wellsite and ESP string that replays the twin's timeline and
+  takes Approve / Reject decisions.
+- `docs/digital-twin.md`, results in `docs/results/twin-v0.6/`, figure `docs/images/twin_run.png`.
+- `docs/images/twin_3d_viewer.png`, `.github/workflows/pages.yml` (optional GitHub Pages deploy of `web/`).
+- 29 tests (309 in total).
+
 First run on measured data (Paderborn `real3`) under the fixed protocol and amendment 1, plus
 archive verification for the Paderborn loader.
 
@@ -17,7 +31,7 @@ archive verification for the Paderborn loader.
   G5 helpers) and `pumpguard bandselect`. Implementation choices the amendment leaves open are
   listed in `docs/bandselect-implementation.md`. `tests/test_bandselect.py` covers leakage checks
   L1–L13, band sets, tie-break, δ rule, S2 pairing and stratification, the permutation p formula
-  and determinism (56 tests, 347 in total).
+  and determinism (56 tests, 386 in total after merging main).
 - `pumpguard.datasets.paderborn_archives` and `pumpguard paderborn verify`: sizes and MD5s of all
   31 archives in the Zenodo mirror (DOI 10.5281/zenodo.15845309), a check that each bearing has
   20 measurements × 4 operating conditions (gaps, extras and duplicates are reported), and
@@ -36,6 +50,15 @@ archive verification for the Paderborn loader.
   evidence hashes and the stored G3 value, recomputes the G3 folds and, once frozen, compares
   the recorded freeze hashes with the files. 10 tests (290 in total).
 - `docs/research/`: 12-week roadmap and scientific decision register.
+- `pumpguard.datasets.paderborn_fetch` and `pumpguard paderborn fetch DEST --task T`:
+  cross-platform (pure Python) download of a task's archives from the Zenodo mirror, with resume,
+  retries, size and MD5 checks against the pinned manifest, and the SHA-256 of each verified
+  archive (PR #12 follow-up F1). It does not extract RAR files (follow-up F2 stays open).
+  10 tests with a fake server; a live download was not tested from the development container.
+- `docs/research/review-findings-2026-12.md` (investigation of review findings, verified vs
+  hypotheses) and `docs/research/progress-report.md` (engineering progress report with
+  PASS / FAIL / BLOCKED / NOT VERIFIED criteria); decision register entries D-19 to D-26
+  (proposed).
 
 ### Fixed
 - Windows: the amendment checks failed because Git checked the frozen files out with CRLF line
