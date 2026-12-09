@@ -47,6 +47,15 @@ synthetic conditions, leakage-aware dataset builder, CI, community files.
 - ✅ Fleet comparison against fixed schedules and run-to-failure, paired, with intervals; a
   mismatched-prior robustness check.
 - ✅ Three.js 3D viewer of the wellsite and the ESP string (`web/`).
+- ✅ PHDE condition engine: measured head deficit and robust trend (SWI), multi-feature
+  bearing damage (BDI), Pump Health Index with the limiting assembly, missing-data states,
+  remaining life with intervals, evidence-linked sensor-check and hydraulic-inspection
+  recommendations; Kalman kept as a benchmark ([docs](docs/phde.md)).
+- ✅ Reproducible PHDE-vs-Kalman validation on reserved seeds (wear, bearing, healthy, gauge drift).
+- ✅ Per-component evidence in the 3D viewer, synced to the playback day; end-to-end replay test.
+- Show that a hydraulic inspection pays for itself: it cannot in an exact simulator, so this needs
+  model mismatch (gas, viscosity, curve error) or real data.
+- RUL interval calibration for bearings (76 % coverage for a nominal 80 %).
 - Model-mismatch tests: wrong productivity index, reservoir depletion, mis-fitted pump curve.
 - VSD speed as a decision (slow down to protect a failing bearing or to stretch a worn pump).
 - What-if scenarios: sand events, power-price or oil-price changes.

@@ -1,28 +1,36 @@
-// PumpGuard ESP digital twin viewer: replays a `pumpguard twin run` timeline in 3D.
+// PumpGuard ESP digital twin viewer: replays a `pumpguard twin run` timeline in 3D,
+// with the PHDE condition engine's evidence for each selectable component.
 
-import { createScene, healthColor, HEALTH_COLORS } from "./scene.js";
+import { createScene, STATUS_COLORS } from "./scene.js";
+import {
+  COMPONENTS, COMPONENT_NAMES, LIMITING, PART_TO_COMPONENT, SENSOR_STATUS, STATUS, USE_TEXT,
+  lastWith, load,
+} from "./model.js";
+import { chip, f, renderEvidence } from "./evidence.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "pumpguard.twin.decisions";
 
+const RUNS = [
+  { id: "story", file: "data/twin_timeline.json", label: "Story · 1 year, two pumps" },
+  { id: "case_wear", file: "data/case_wear.json", label: "Case 1 · stage wear" },
+  { id: "case_drift", file: "data/case_drift.json", label: "Case 2 · discharge-gauge drift" },
+  { id: "case_bearing", file: "data/case_bearing.json", label: "Case 3 · bearing + vibration outage" },
+];
+
 const PARTS = {
   wellhead: ["Wellhead & christmas tree", "Valves that control the well at surface. The wing valve sends the produced liquid into the flowline."],
-  vsd: ["Variable speed drive (VSD)", "Powers the ESP motor and sets its speed ({rpm} rpm). It trips the pump on underload. The screen shows the twin's estimated health."],
+  vsd: ["Variable speed drive (VSD)", "Powers the ESP motor and sets its speed ({rpm} rpm). It trips the pump on underload. Its screen shows the twin's health status."],
   transformer: ["Step-up transformer", "Raises the drive voltage for the long power cable down to the motor."],
   junction: ["Junction (vent) box", "Where the surface and downhole power cables meet. It lets gas that migrates up the cable escape safely."],
   cable: ["ESP power cable", "Strapped to the tubing all the way down to the motor."],
-  flowline: ["Flowline", "Carries the produced liquid (oil and water) to the separator."],
-  separator: ["Separator", "Splits gas, oil and water. Its flowmeter gives the daily liquid rate the twin uses: {flow} BPD today."],
+  flowline: ["Flowline", "Carries the produced liquid (oil and water) through the flowmeter to the separator."],
+  separator: ["Separator", "Splits gas, oil and water before storage. The liquid rate is measured upstream, on the flowline flowmeter."],
   tank: ["Storage tanks", "Oil storage before export."],
   casing: ["Casing", "Steel pipe cemented in the hole. Drawn transparent so you can see the string inside."],
   tubing: ["Production tubing", "The pump lifts the well's liquid to surface inside it. True rate today: {trueflow} BPD."],
-  discharge: ["Discharge head", "Top of the pump, where the tubing starts."],
-  discharge_gauge: ["Discharge pressure gauge", "Reads {pout} bar today. The twin checks it against the tubing model (wellhead + hydrostatic + friction). A drifting gauge blinks amber."],
-  pump: ["Multistage centrifugal pump", "{stages} stages in the model (14 drawn). Each stage adds head; sand wears them. Colour = stage health. Twin estimate: {wear} of head lost."],
+  discharge: ["Discharge head", "Top of the pump, where the tubing starts. The discharge gauge sits on it."],
   intake: ["Pump intake", "Well fluid enters the pump here. Intake pressure today: {pin} bar."],
-  seal: ["Seal section (protector)", "Keeps well fluid out of the motor oil and carries the pump's thrust."],
-  motor: ["Motor and bearings", "Colour = bearing health. The twin's extended Kalman filter reads the vibration channel: estimated damage {bear} (fails at 1.0)."],
-  sensor: ["Downhole sensor", "Measures intake and discharge pressure and vibration at the pump. Intake reading: {pin} bar."],
   esp: ["ESP string", "Electric submersible pump: pump, intake, seal and motor, hung on the tubing."],
   worker: ["Field operator", "In this demo you play the operator: every recommendation from the twin waits for your decision."],
 };
@@ -31,199 +39,332 @@ const LABELS = [
   ["wellhead", "Wellhead"],
   ["vsd", "VSD"],
   ["transformer", "Transformer"],
-  ["separator", "Separator"],
-  ["discharge_gauge", "Discharge gauge"],
-  ["pump", "Pump stages"],
-  ["motor", "Motor & bearings"],
-  ["sensor", "Downhole sensor"],
+  ["flowmeter", "Flowmeter", "flowmeter"],
+  ["discharge_gauge", "Discharge gauge", "discharge_gauge"],
+  ["pump", "Pump stages", "pump"],
+  ["motor", "Motor & bearings", "motor"],
+  ["sensor", "Intake gauge", "intake_gauge"],
   ["reservoir", "Reservoir"],
 ];
 
-const fmt = {
-  int: (v) => (v == null || Number.isNaN(v) ? "-" : Math.round(v).toLocaleString("en-US")),
-  f1: (v) => (v == null ? "-" : v.toFixed(1)),
-  pct: (v) => (v == null ? "-" : `${Math.round(v * 100)}%`),
-  usd: (v) => (v == null ? "-" : `$${(v / 1000).toLocaleString("en-US", { maximumFractionDigits: 0 })}k`),
+const SENSOR_NAME = { intake: "intake gauge", discharge: "discharge gauge", flow: "flowmeter" };
+const KIND_LABEL = {
+  workover: (r) => `Workover: pull ${r.target}`,
+  recalibrate: (r) => `Check / recalibrate the ${SENSOR_NAME[r.target] || r.target}`,
+  hydraulic_inspection: (r) => `Hydraulic inspection of the ${r.target}`,
 };
+const kindLabel = (r) => (KIND_LABEL[r.kind] || ((x) => `${x.kind} ${x.target}`))(r);
 
-let doc = null;
-let days = [];
-let recs = [];
+let M = null;
+let runId = "story";
 let dayF = 1;
 let playing = false;
 let lastShown = -1;
 let handledRecs = new Set();
 let scene = null;
-let selectedPart = null;
-let yMax = { wear: 0.1, bearing: 1 };
+let selected = null; // component key or null
+let infoPart = null;
+
+// ---------------------------------------------------------------- storage
+
+const memStore = {};
+const store = {
+  get(k) {
+    try { return localStorage.getItem(k); } catch { return memStore[k] ?? null; }
+  },
+  set(k, v) {
+    try { localStorage.setItem(k, v); } catch { memStore[k] = v; }
+  },
+  remove(k) {
+    try { localStorage.removeItem(k); } catch { delete memStore[k]; }
+  },
+};
+
+function toast(msg, ms = 4000) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.add("hidden"), ms);
+}
 
 // ------------------------------------------------------------------ data
 
-async function loadDefault() {
-  const res = await fetch("data/twin_timeline.json");
-  if (!res.ok) throw new Error(`could not load data/twin_timeline.json (${res.status})`);
-  return res.json();
+async function fetchRun(id) {
+  const run = RUNS.find((r) => r.id === id) || RUNS[0];
+  const res = await fetch(run.file);
+  if (!res.ok) throw new Error(`could not load ${run.file} (${res.status})`);
+  return [run.id, await res.json()];
 }
 
-function init(data) {
-  if (!data || data.synthetic !== true || !Array.isArray(data.days)) {
-    alert("This file is not a PumpGuard twin timeline (expected 'synthetic: true' and 'days').");
-    return;
+function init(raw, id) {
+  let model;
+  try {
+    model = load(raw);
+  } catch (err) {
+    toast(`This file is ${err.message}.`);
+    return false;
   }
-  doc = data;
-  days = data.days;
-  recs = (data.decisions || []).filter((r) => r.type === "recommendation");
+  M = model;
+  runId = id;
+  const sel = $("runSel");
+  if (!RUNS.some((r) => r.id === id)) {
+    let opt = sel.querySelector('option[value="custom"]');
+    if (!opt) {
+      opt = document.createElement("option");
+      opt.value = "custom";
+      sel.appendChild(opt);
+    }
+    opt.textContent = `Loaded file · ${M.scenarioName}${M.legacy ? " (legacy)" : ""}`;
+  }
+  sel.value = RUNS.some((r) => r.id === id) ? id : "custom";
   handledRecs = new Set();
   dayF = 1;
   lastShown = -1;
   playing = false;
   $("play").textContent = "▶";
   const slider = $("slider");
-  slider.max = String(days.length);
+  slider.max = String(M.days.length);
   slider.value = "1";
-
-  const est = days.filter((d) => d.estimate);
-  const top = (k, sd) =>
-    Math.max(...est.map((d) => Math.max(d.truth[k], d.estimate[k] + 2 * d.estimate[sd])), 0.01);
-  yMax = { wear: top("wear", "wear_sd") * 1.1, bearing: Math.max(1, top("bearing", "bearing_sd")) * 1.05 };
+  $("engineName").textContent = M.engine === "phde" ? "PHDE" : "Kalman";
+  $("benchLegend").classList.toggle("hidden", M.engine !== "phde");
+  document.querySelector(".badge").title = raw.disclaimer || "";
 
   const marks = $("marks");
   marks.innerHTML = "";
-  for (const ev of data.events) {
-    if (!["failure", "planned_workover", "sensor_flag", "workover_approved"].includes(ev.event)) continue;
+  const markEvents = ["failure", "planned_workover", "sensor_flag", "workover_approved", "hydraulic_finding", "hydraulic_inspection"];
+  for (const ev of M.events) {
+    if (!markEvents.includes(ev.event)) continue;
     const i = document.createElement("i");
     i.className = ev.event;
-    i.style.left = `${((ev.day - 1) / Math.max(days.length - 1, 1)) * 100}%`;
+    i.style.left = `${((ev.day - 1) / Math.max(M.days.length - 1, 1)) * 100}%`;
     i.title = `day ${ev.day}: ${ev.event.replace(/_/g, " ")}`;
     marks.appendChild(i);
   }
-  $("disclaimer").textContent = data.disclaimer;
+  buildAssemblies();
   render(true);
+  return true;
 }
 
 // ---------------------------------------------------------------- render
 
-function currentIndex() {
-  return Math.max(0, Math.min(days.length - 1, Math.floor(dayF) - 1));
-}
-
-function lastWith(idx, key) {
-  for (let i = idx; i >= 0; i--) {
-    if (days[i][key]) return days[i];
-    if (days[i].status !== "running") return null;
-  }
-  return null;
-}
+const currentIndex = () => Math.max(0, Math.min(M.days.length - 1, Math.floor(dayF) - 1));
 
 function render(force = false) {
-  if (!doc) return;
+  if (!M) return;
   const idx = currentIndex();
   if (idx === lastShown && !force) return;
   lastShown = idx;
-  const d = days[idx];
+  const d = M.days[idx];
+  const v = M.views[idx];
   $("slider").value = String(idx + 1);
 
   $("date").textContent = new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
   });
-  $("dayinfo").textContent = `Day ${d.day} of ${days.length} · ESP #${d.pump + 1} · age ${Math.max(d.age_days, 0)} d`;
+  $("dayinfo").textContent = `Day ${d.day} of ${M.days.length} · ESP #${d.pump + 1} · age ${Math.max(d.age_days, 0)} d`;
   const status = $("status");
   status.textContent = { running: "Running", workover: "Workover", pulled: "Pulled", failed: "Failed" }[d.status] || d.status;
   status.className = `pill ${d.status}`;
 
-  const e = d.estimate;
-  const m = d.measured;
-  const health = e ? e.health : null;
-  $("healthPct").textContent = health == null ? "-" : `${Math.round(health * 100)}%`;
-  const ring = $("ring");
-  ring.style.strokeDashoffset = String(314.16 * (1 - (health ?? 0)));
-  ring.style.stroke = health == null ? "#64748b" : `#${healthColor(health).getHexString()}`;
-  setBar("stageBar", "stageTxt", e?.hydraulic_health);
-  setBar("bearBar", "bearTxt", e?.bearing_health);
+  renderNow(idx, d, v);
+  renderAssemblies(idx, d, v);
 
-  $("kFlow").textContent = fmt.int(m?.flow_bpd);
-  $("kVib").textContent = fmt.f1(m?.vibration_env_bpfo);
-  $("kIn").textContent = fmt.f1(m?.intake_bar);
-  $("kOut").textContent = fmt.f1(m?.discharge_bar);
-  const flagged = e?.flagged || [];
-  $("kpiIn").classList.toggle("flag", flagged.includes("intake"));
-  $("kpiOut").classList.toggle("flag", flagged.includes("discharge"));
+  $("cLost").textContent = usd(d.cost_usd.lost_production);
+  $("cWo").textContent = usd(d.cost_usd.interventions);
 
-  $("cLost").textContent = fmt.usd(d.cost_usd.lost_production);
-  $("cWo").textContent = fmt.usd(d.cost_usd.interventions);
-
-  const adv = lastWith(idx, "advice")?.advice;
-  const recToday = recs.find((r) => r.day === d.day);
-  const box = $("advisor");
-  box.classList.toggle("alert", Boolean(adv?.recommend_workover) || recToday?.kind === "workover");
-  if (d.status !== "running") {
-    $("adviceText").textContent = d.status === "failed" ? "The ESP failed in the hole. Waiting for a rig." : "Workover in progress: pulling the old ESP and running a new one.";
-  } else if (adv) {
-    const risk = `${Math.round(adv.failure_prob_30d * 100)}%`;
-    $("adviceText").innerHTML = adv.recommend_workover
-      ? `<b>Recommend a workover now.</b> Expected cost $${fmt.int(adv.rate_now_usd_day)}/day if pulled now vs $${fmt.int(adv.rate_run_to_failure_usd_day)}/day if run to failure. Failure risk within 30 days: <b>${risk}</b>.`
-      : `Keep running. Best time to pull: in about <b>${adv.best_pull_in_days} days</b>. Failure risk within 30 days: ${risk}.`;
-  } else {
-    $("adviceText").textContent = "Waiting for the first assessment.";
-  }
-
-  const trueFlow = d.truth.flow_bpd;
+  const flaggedGauge = v.flagged.find((s) => s !== "flow") || null;
   scene.setState({
-    running: d.status === "running",
+    running: v.running,
     status: d.status,
-    flowFrac: trueFlow / (doc.site.new_flow_bpd || 1),
-    stageHealth: e ? e.hydraulic_health : 1,
-    bearingHealth: e ? e.bearing_health : 1,
-    gaugeFlag: flagged.find((s) => s !== "flow") || null,
+    flowFrac: d.truth.flow_bpd / (M.site.new_flow_bpd || 1),
+    stage: (STATUS[v.stage] || STATUS.unknown).key,
+    motor: (STATUS[v.motor] || STATUS.unknown).key,
+    overall: (STATUS[v.phiStatus] || STATUS.unknown).key,
+    gaugeFlag: flaggedGauge,
+    flowFlag: v.flagged.includes("flow"),
+    selected,
   });
 
   renderFeed(d.day);
-  drawChart("chartWear", "wear", "wear_sd", idx, yMax.wear, (v) => `${(v * 100).toFixed(0)}%`);
-  drawChart("chartBear", "bearing", "bearing_sd", idx, yMax.bearing, (v) => v.toFixed(1), 1.0);
-  if (selectedPart) showInfo(selectedPart);
+  drawIndexChart("chartSwi", "swi", idx);
+  drawIndexChart("chartBdi", "bdi", idx);
+  if (selected) renderEvidence($("evidence"), selected, M, idx, evidenceOpts());
+  if (infoPart) showInfo(infoPart);
 }
 
-function setBar(barId, txtId, v) {
-  const bar = $(barId);
-  bar.style.width = `${Math.round((v ?? 0) * 100)}%`;
-  bar.style.background = v == null ? "#64748b" : `#${healthColor(v).getHexString()}`;
-  $(txtId).textContent = v == null ? "-" : `${Math.round(v * 100)}%`;
+const usd = (v) => (v == null ? "–" : `$${(v / 1000).toLocaleString("en-US", { maximumFractionDigits: 0 })}k`);
+
+function evidenceOpts() {
+  return { truth: $("showTruth").checked, decisionFor: myDecisionFor, kindLabel };
+}
+
+function renderNow(idx, d, v) {
+  const st = STATUS[v.phiStatus] || STATUS.unknown;
+  const col = STATUS_COLORS[st.key];
+  const C = 314.16;
+  const ring = $("ring");
+  const unc = $("ringUnc");
+  if (v.phi == null) {
+    $("phiVal").textContent = "–";
+    ring.style.strokeDashoffset = String(C);
+    unc.style.strokeDasharray = `0 ${C}`;
+  } else {
+    $("phiVal").textContent = Math.round(v.phi);
+    ring.style.strokeDashoffset = String(C * (1 - v.phi / 100));
+    const lo = v.phiLo ?? v.phi;
+    const hi = v.phiHi ?? v.phi;
+    unc.style.strokeDasharray = `${(C * Math.max(hi - lo, 0)) / 100} ${C}`;
+    unc.style.strokeDashoffset = String(-(C * lo) / 100);
+  }
+  ring.style.stroke = col;
+  unc.style.stroke = col;
+  $("phiStatus").innerHTML =
+    chip(st) + (v.phi != null && v.phiLo != null ? ` <span class="muted">range ${Math.round(v.phiLo)}–${Math.round(v.phiHi)}</span>` : "");
+
+  const lim = $("limiting");
+  if (v.limiting) {
+    const comp = v.limiting === "pump_stages" ? "pump" : "motor";
+    const val = comp === "pump" ? `SWI ${f.d1(v.swi)}` : `BDI ${f.d1(v.bdi)}`;
+    lim.innerHTML = `<button class="link strong" data-select="${comp}">${LIMITING[v.limiting]}</button> <span class="muted">${val}</span>`;
+  } else {
+    lim.innerHTML = v.running
+      ? `<span class="muted">not named: ${v.phi == null ? "insufficient history" : "one assembly still unknown"}</span>`
+      : `<span class="muted">–</span>`;
+  }
+
+  // remaining life: latest advisor run for this pump
+  const adv = lastWith(M.days, idx, "advice");
+  const rulEl = $("rul");
+  const rul = adv?.rec.advice.rul;
+  if (!v.running) rulEl.innerHTML = `<span class="muted">pump not running</span>`;
+  else if (!adv) rulEl.innerHTML = `<span class="muted">${v.phi == null || v.phiStatus === "unknown" ? "insufficient history" : "awaiting the first assessment"}</span>`;
+  else if (!rul) rulEl.innerHTML = `<span class="muted">not recorded (legacy run)</span>`;
+  else {
+    const when = adv.i === idx ? "" : ` <span class="muted">· assessed day ${adv.rec.day}</span>`;
+    if (rul.beyond_horizon || rul.median_days == null) {
+      rulEl.innerHTML = `<b>Beyond ${rul.horizon_days} d</b> <span class="muted">${Math.round((rul.operational_at_horizon ?? 0) * 100)} % still running at the horizon</span>${when}`;
+    } else {
+      rulEl.innerHTML = `<b>${rul.median_days} d</b> <span class="muted">${Math.round(rul.interval * 100)} % PI ${rul.low_days ?? "?"}–${rul.high_days ?? `>${rul.horizon_days}`} d · ${rul.limiting_mode || "mixed modes"}</span>${when}`;
+    }
+  }
+
+  // recommendation: the newest one in the last 3 weeks of this pump, else the advisor line
+  const box = $("advisor");
+  const recent = [...M.recs].reverse().find((r) => r.day <= d.day && d.day - r.day <= 21 && sameLife(r.day, idx));
+  let alert = false;
+  if (!v.running) {
+    $("advKicker").textContent = "Status";
+    $("adviceText").textContent = d.status === "failed" ? "The ESP failed in the hole. Waiting for a rig." : "Workover in progress: pulling the old ESP and running a new one.";
+  } else if (recent) {
+    const mine = myDecisionFor(recent);
+    $("advKicker").textContent = `Recommendation ${recent.id} · day ${recent.day}`;
+    $("adviceText").innerHTML = `<b>${esc(kindLabel(recent))}.</b> <span class="muted">${mine ? (mine.approved ? "✓ you approved" : "✗ you rejected") : "awaiting your decision"}</span> <button class="link" data-rec="${esc(recent.id)}">Review evidence</button>`;
+    alert = true;
+  } else if (adv) {
+    const a = adv.rec.advice;
+    $("advKicker").textContent = "Advisor";
+    $("adviceText").innerHTML = a.recommend_workover
+      ? `<b>Pull now:</b> $${f.int(a.rate_now_usd_day)}/day vs $${f.int(a.rate_run_to_failure_usd_day)}/day if run to failure.`
+      : `Keep running. Best time to pull: in about <b>${a.best_pull_in_days} days</b>. Failure risk within 30 days: ${Math.round(a.failure_prob_30d * 100)} %.`;
+    alert = a.recommend_workover;
+  } else {
+    $("advKicker").textContent = "Advisor";
+    $("adviceText").textContent = "No recommendation until the engine has enough history.";
+  }
+  box.classList.toggle("alert", alert);
+  $("phiNote").textContent = v.legacy
+    ? "Legacy run: indices come from the Kalman estimate; per-component evidence was not recorded."
+    : v.note ? cap(v.note) + "." : "";
+}
+
+function sameLife(day, idx) {
+  for (let i = idx; i >= 0; i--) {
+    if (M.days[i].day < day) return true;
+    if (M.days[i].status !== "running") return M.days[i].day < day;
+  }
+  return true;
+}
+
+function buildAssemblies() {
+  const ul = $("assemblies");
+  ul.innerHTML = COMPONENTS.map(
+    (c) => `<li><button class="asm" data-select="${c}" aria-pressed="false"><span class="asm-name">${COMPONENT_NAMES[c]}</span><span class="asm-val" id="val_${c}">–</span><span class="asm-st" id="st_${c}"></span></button></li>`
+  ).join("");
+}
+
+function componentState(c, d, v) {
+  // [status entry, value text]
+  if (!v.running) return [STATUS.off, "–"];
+  const m = d.measured || {};
+  if (c === "pump") {
+    const h = v.hyd;
+    const val = v.swi != null ? `SWI ${f.d1(v.swi)} ± ${f.d1(2 * v.swiSd)}` : h ? `${h.n_obs ?? 0}/${M.raw.phde_config?.min_history_obs ?? 14} readings` : "–";
+    return [STATUS[v.stage], val];
+  }
+  if (c === "motor") {
+    const b = v.bear;
+    let val = v.bdi != null ? `BDI ${f.d1(v.bdi)} ± ${f.d1(2 * v.bdiSd)}` : "–";
+    if (b?.status === "projected") val += " · projected";
+    if (b?.status === "unavailable") val = `no reading for ${b.days_since_reading} d`;
+    return [STATUS[v.motor], val];
+  }
+  const key = { discharge_gauge: "discharge", intake_gauge: "intake", flowmeter: "flow" }[c];
+  const s = v.sensors[key] || {};
+  const st = SENSOR_STATUS[s.status] || SENSOR_STATUS.unknown;
+  const reading = key === "flow" ? `${f.int(m.flow_bpd)} BPD` : `${f.d1(key === "intake" ? m.intake_bar : m.discharge_bar)} bar`;
+  const use = s.use && s.use !== "used" ? ` · ${s.use.replace("_", " ")}` : "";
+  return [st, reading + use];
+}
+
+function renderAssemblies(idx, d, v) {
+  for (const c of COMPONENTS) {
+    const [st, val] = componentState(c, d, v);
+    $(`val_${c}`).textContent = val;
+    $(`st_${c}`).innerHTML = chip(st);
+    const btn = document.querySelector(`.asm[data-select="${c}"]`);
+    btn.setAttribute("aria-pressed", String(selected === c));
+    btn.classList.toggle("sel", selected === c);
+  }
 }
 
 function renderFeed(day) {
   const items = [];
-  for (const ev of doc.events) {
+  for (const ev of M.events) {
     if (ev.day > day) continue;
     const text = {
       install: `ESP #${(ev.pump ?? 0) + 1} installed`,
       failure: `ESP failed: ${ev.reason}`,
       planned_workover: `Planned workover, ESP pulled at ${ev.age_days} days`,
-      sensor_flag: `${cap(ev.sensor)} reading disagrees with the well model`,
-      sensor_recalibrated: `${cap(ev.sensor)} recalibrated`,
+      sensor_flag: `${cap(SENSOR_NAME[ev.sensor] || ev.sensor)} disagrees with the well model`,
+      sensor_recalibrated: `${cap(SENSOR_NAME[ev.sensor] || ev.sensor)} recalibrated`,
       workover_approved: `Workover approved, rig on day ${ev.pull_day}`,
-    }[ev.event] || ev.event;
-    const cls = { failure: "failure", sensor_flag: "flag", workover_approved: "rec" }[ev.event] || "";
-    items.push({ day: ev.day, text, cls });
+      hydraulic_finding: `Head deficit above ${Math.round((ev.threshold ?? 0) * 100)} % for a week, sensors credible`,
+      hydraulic_inspection: `Reference test: ${f.pct(ev.reference_head_deficit)} deficit (twin ${f.pct(ev.twin_head_deficit)}): ${ev.finding}`,
+    }[ev.event] || ev.event.replace(/_/g, " ");
+    const cls = { failure: "failure", sensor_flag: "flag", workover_approved: "rec", hydraulic_finding: "flag", hydraulic_inspection: "rec" }[ev.event] || "";
+    items.push({ day: ev.day, html: esc(text), cls });
   }
-  for (const r of recs) {
+  for (const r of M.recs) {
     if (r.day > day) continue;
-    const mine = myDecisions().find((x) => x.recommendation_id === r.id && x.run === runKey());
+    const mine = myDecisionFor(r);
     const tail = mine ? ` · you ${mine.approved ? "approved" : "rejected"}` : "";
-    items.push({ day: r.day, text: `${r.id}: ${r.kind === "workover" ? "workover" : `recalibrate ${r.target}`} recommended${tail}`, cls: "rec" });
+    items.push({ day: r.day, html: `${esc(r.id)}: ${esc(kindLabel(r))}${tail} <button class="link" data-rec="${esc(r.id)}">review</button>`, cls: "rec" });
   }
   items.sort((a, b) => b.day - a.day);
   $("events").innerHTML = items
-    .map((it) => `<li class="${it.cls}"><span class="d">day ${it.day}</span><span>${it.text}</span></li>`)
+    .map((it) => `<li class="${it.cls}"><span class="d">day ${it.day}</span><span>${it.html}</span></li>`)
     .join("");
 }
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-function drawChart(id, key, sdKey, idx, ymax, tick, limit = null) {
+function drawIndexChart(id, key, idx) {
   const c = $(id);
   const dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth;
-  const h = 92;
+  const w = c.clientWidth || 300;
+  const h = 88;
   if (c.width !== Math.round(w * dpr)) {
     c.width = Math.round(w * dpr);
     c.height = Math.round(h * dpr);
@@ -231,66 +372,98 @@ function drawChart(id, key, sdKey, idx, ymax, tick, limit = null) {
   const g = c.getContext("2d");
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
-  const L = 30, R = 6, T = 6, B = 14;
-  const X = (i) => L + (i / Math.max(days.length - 1, 1)) * (w - L - R);
-  const Y = (v) => T + (1 - v / ymax) * (h - T - B);
-
-  g.strokeStyle = "rgba(255,255,255,0.07)";
-  g.fillStyle = "#94a3b8";
-  g.font = "10px Inter, system-ui, sans-serif";
-  for (const f of [0, 0.5, 1]) {
-    const y = Y(f * ymax);
+  const s = M.series;
+  const val = s[key];
+  const sd = s[`${key}Sd`];
+  const bench = key === "swi" ? s.kSwi : s.kBdi;
+  const truth = key === "swi" ? s.tSwi : s.tBdi;
+  const showBench = $("showBench").checked && M.engine === "phde";
+  const showTruth = $("showTruth").checked;
+  let top = 10;
+  for (let i = 0; i < M.days.length; i++) {
+    if (val[i] != null) top = Math.max(top, val[i] + 2 * (sd[i] ?? 0));
+    if (showBench && bench[i] != null) top = Math.max(top, bench[i]);
+    if (showTruth && truth[i] != null && M.views[i].running) top = Math.max(top, truth[i]);
+  }
+  const ymax = Math.min(100, top * 1.12);
+  const L = 28, R = 6, T = 6, B = 14;
+  const n = M.days.length;
+  const X = (i) => L + (i / Math.max(n - 1, 1)) * (w - L - R);
+  const Y = (v) => T + (1 - Math.min(v, ymax) / ymax) * (h - T - B);
+  g.font = "10px ui-sans-serif, system-ui, sans-serif";
+  g.strokeStyle = "rgba(203,213,225,0.10)";
+  g.fillStyle = "#8b98a8";
+  for (const fr of [0, 0.5, 1]) {
+    const y = Y(fr * ymax);
     g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
-    g.fillText(tick(f * ymax), 2, y + 3);
+    g.fillText((fr * ymax).toFixed(0), 2, y + 3);
   }
-  if (limit != null && limit <= ymax) {
-    g.strokeStyle = "rgba(248,113,113,0.6)";
-    g.setLineDash([4, 3]);
-    g.beginPath(); g.moveTo(L, Y(limit)); g.lineTo(w - R, Y(limit)); g.stroke();
-    g.setLineDash([]);
+  // watch / alert levels of the component index (health = 100 - index)
+  const cfg = M.ctx;
+  for (const [lvl, col, lab] of [[100 - cfg.watchBelow, "rgba(224,160,64,0.6)", "watch"], [100 - cfg.alertBelow, "rgba(220,80,70,0.7)", "alert"]]) {
+    if (lvl > ymax) continue;
+    g.strokeStyle = col; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(L, Y(lvl)); g.lineTo(w - R, Y(lvl)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col; g.fillText(lab, w - R - g.measureText(lab).width, Y(lvl) - 2);
   }
-
+  // PHDE band and line, segment by segment (gaps = no index)
+  let seg = [];
   const segs = [];
-  let cur = [];
   for (let i = 0; i <= idx; i++) {
-    if (days[i].estimate) cur.push(i);
-    else if (cur.length) { segs.push(cur); cur = []; }
+    if (val[i] != null) seg.push(i);
+    else if (seg.length) { segs.push(seg); seg = []; }
   }
-  if (cur.length) segs.push(cur);
-
-  for (const s of segs) {
-    g.fillStyle = "rgba(56,189,248,0.22)";
+  if (seg.length) segs.push(seg);
+  for (const sg of segs) {
+    g.fillStyle = "rgba(124,196,232,0.20)";
     g.beginPath();
-    s.forEach((i, k) => {
-      const e = days[i].estimate;
-      const y = Y(Math.min(ymax, e[key] + 2 * e[sdKey]));
-      k ? g.lineTo(X(i), y) : g.moveTo(X(i), y);
-    });
-    for (let k = s.length - 1; k >= 0; k--) {
-      const e = days[s[k]].estimate;
-      g.lineTo(X(s[k]), Y(Math.max(0, e[key] - 2 * e[sdKey])));
-    }
-    g.closePath();
-    g.fill();
-    if ($("showTruth").checked) {
-      g.strokeStyle = "rgba(226,232,240,0.75)";
-      g.lineWidth = 1.2;
-      g.beginPath();
-      s.forEach((i, k) => (k ? g.lineTo(X(i), Y(days[i].truth[key])) : g.moveTo(X(i), Y(days[i].truth[key]))));
-      g.stroke();
-    }
-    g.strokeStyle = "#38bdf8";
-    g.lineWidth = 1.8;
-    g.beginPath();
-    s.forEach((i, k) => (k ? g.lineTo(X(i), Y(days[i].estimate[key])) : g.moveTo(X(i), Y(days[i].estimate[key]))));
-    g.stroke();
+    sg.forEach((i, k) => (k ? g.lineTo(X(i), Y(val[i] + 2 * sd[i])) : g.moveTo(X(i), Y(val[i] + 2 * sd[i]))));
+    for (let k = sg.length - 1; k >= 0; k--) g.lineTo(X(sg[k]), Y(Math.max(0, val[sg[k]] - 2 * sd[sg[k]])));
+    g.closePath(); g.fill();
   }
-  g.strokeStyle = "rgba(255,255,255,0.5)";
+  const line = (arr, col, wd, dash, ok = () => true) => {
+    g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(dash);
+    g.beginPath();
+    let pen = false;
+    for (let i = 0; i <= idx; i++) {
+      if (arr[i] == null || !ok(i)) { pen = false; continue; }
+      pen ? g.lineTo(X(i), Y(arr[i])) : g.moveTo(X(i), Y(arr[i]));
+      pen = true;
+    }
+    g.stroke(); g.setLineDash([]);
+  };
+  if (showTruth) line(truth, "rgba(241,245,249,0.8)", 1, [], (i) => M.views[i].running);
+  if (showBench) line(bench, "#c4a7e7", 1.2, [4, 3]);
+  line(val, "#7cc4e8", 1.8, []);
+  g.strokeStyle = "rgba(241,245,249,0.55)"; g.lineWidth = 1;
   g.beginPath(); g.moveTo(X(idx), T); g.lineTo(X(idx), h - B); g.stroke();
-  g.fillStyle = "#94a3b8";
+  g.fillStyle = "#8b98a8";
   g.fillText("day 1", L, h - 2);
-  const endTxt = `day ${days.length}`;
+  const endTxt = `day ${n}`;
   g.fillText(endTxt, w - R - g.measureText(endTxt).width, h - 2);
+}
+
+// ------------------------------------------------------------- selection
+
+function select(comp, { focus = true } = {}) {
+  if (!COMPONENTS.includes(comp)) return;
+  selected = comp;
+  infoPart = null;
+  $("info").classList.add("hidden");
+  $("evidence").classList.remove("hidden");
+  document.body.classList.add("has-sel");
+  if (focus) {
+    scene.focus(comp);
+    document.querySelectorAll("[data-view]").forEach((x) => x.classList.remove("active"));
+  }
+  render(true);
+}
+
+function clearSelection() {
+  selected = null;
+  $("evidence").classList.add("hidden");
+  document.body.classList.remove("has-sel");
+  render(true);
 }
 
 // ---------------------------------------------------------------- labels
@@ -298,55 +471,53 @@ function drawChart(id, key, sdKey, idx, ymax, tick, limit = null) {
 const labelEls = {};
 function buildLabels() {
   const layer = $("labels");
-  for (const [part, text] of LABELS) {
-    const el = document.createElement("div");
-    el.className = "lbl";
-    el.innerHTML = `${part === "pump" || part === "motor" ? '<span class="dot"></span>' : ""}${text}`;
-    el.addEventListener("click", () => showInfo(part));
+  for (const [anchor, text, comp] of LABELS) {
+    const el = document.createElement(comp ? "button" : "div");
+    el.className = `lbl${comp ? " comp" : ""}`;
+    el.innerHTML = `${comp ? '<span class="sym" aria-hidden="true"></span>' : ""}${text}`;
+    if (comp) el.setAttribute("aria-label", `Select ${text}`);
+    el.addEventListener("click", () => (comp ? select(comp) : showInfo(anchor)));
     layer.appendChild(el);
-    labelEls[part] = el;
+    labelEls[anchor] = { el, comp };
   }
 }
 
 function placeLabels() {
-  for (const [part] of LABELS) {
-    const el = labelEls[part];
-    const p = scene.project(part);
+  const idx = M ? currentIndex() : 0;
+  for (const [anchor] of LABELS) {
+    const { el, comp } = labelEls[anchor];
+    const p = scene.project(anchor);
     if (!p) { el.style.display = "none"; continue; }
     el.style.display = "";
     el.style.left = `${p.x}px`;
     el.style.top = `${p.y}px`;
-  }
-  const d = doc && days[currentIndex()];
-  const e = d?.estimate;
-  if (e) {
-    labelEls.pump.querySelector(".dot").style.background = `#${healthColor(e.hydraulic_health).getHexString()}`;
-    labelEls.motor.querySelector(".dot").style.background = `#${healthColor(e.bearing_health).getHexString()}`;
+    if (comp && M) {
+      const [st] = componentState(comp, M.days[idx], M.views[idx]);
+      const sym = el.querySelector(".sym");
+      sym.textContent = st.sym;
+      sym.className = `sym s-${st.key}`;
+      el.title = st.label;
+      el.classList.toggle("sel", selected === comp);
+    }
   }
   requestAnimationFrame(placeLabels);
 }
 
 function showInfo(part) {
   const entry = PARTS[part === "reservoir" ? "tubing" : part];
-  if (!entry || !doc) return;
-  selectedPart = part;
-  const d = days[currentIndex()];
-  const e = d.estimate || {};
+  if (!entry || !M) return;
+  infoPart = part;
+  const d = M.days[currentIndex()];
   const m = d.measured || {};
   const vals = {
-    rpm: fmt.int(doc.site.speed_rpm),
-    stages: doc.site.n_stages,
-    flow: fmt.int(m.flow_bpd),
-    trueflow: fmt.int(d.truth.flow_bpd),
-    pout: fmt.f1(m.discharge_bar),
-    pin: fmt.f1(m.intake_bar),
-    wear: e.wear == null ? "-" : `${(e.wear * 100).toFixed(1)}% ± ${(2 * e.wear_sd * 100).toFixed(1)}%`,
-    bear: e.bearing == null ? "-" : `${e.bearing.toFixed(2)} ± ${(2 * e.bearing_sd).toFixed(2)}`,
+    rpm: f.int(M.site.speed_rpm),
+    trueflow: f.int(d.truth.flow_bpd),
+    pin: f.d1(m.intake_bar),
   };
   const title = part === "reservoir" ? "Reservoir" : entry[0];
   const body = part === "reservoir"
     ? "Oil-bearing sandstone at about 1,500 m (depth not to scale). Liquid flows in through the perforations; the more the pump draws down the intake pressure, the more the well delivers."
-    : entry[1].replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "-");
+    : entry[1].replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "–");
   $("infoTitle").textContent = title;
   $("infoBody").textContent = body;
   $("info").classList.remove("hidden");
@@ -354,17 +525,59 @@ function showInfo(part) {
 
 // ------------------------------------------------------------- decisions
 
-const runKey = () => (doc ? `${doc.policy}:${doc.scenario?.seed}:${doc.days.length}` : "");
+const runKey = () => (M ? `${M.scenarioName}:${M.raw.policy}:${M.raw.scenario?.seed}:${M.days.length}` : "");
 
 function myDecisions() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch { return []; }
+  try { return JSON.parse(store.get(STORE_KEY) || "[]"); } catch { return []; }
+}
+function myDecisionFor(r) {
+  return myDecisions().find((x) => x.recommendation_id === r.id && x.run === runKey()) || null;
 }
 function saveDecision(rec) {
   const all = myDecisions().filter((x) => !(x.recommendation_id === rec.recommendation_id && x.run === rec.run));
   all.push(rec);
-  localStorage.setItem(STORE_KEY, JSON.stringify(all));
+  store.set(STORE_KEY, JSON.stringify(all));
   $("myCount").textContent = String(all.length);
 }
+
+const pct = (v) => `${(v * 100).toFixed(1)} %`;
+const EVIDENCE_NAMES = {
+  engine: ["Condition engine", (v) => (v === "phde" ? "PHDE" : "Kalman benchmark")],
+  failure_prob_30d: ["Failure risk within 30 days", (v) => `${Math.round(v * 100)} %`],
+  rate_now_usd_day: ["Expected cost if pulled now", (v) => `$${f.int(v)}/day`],
+  rate_run_to_failure_usd_day: ["Expected cost if run to failure", (v) => `$${f.int(v)}/day`],
+  rul_median_days: ["Remaining life (median)", (v) => `${v} days`],
+  limiting_mode: ["Limiting failure mode", (v) => v],
+  phi: ["Pump Health Index", (v) => `${v} / 100`],
+  swi: ["Stage Wear Index", (v) => `${v} / 100`],
+  bdi: ["Bearing Damage Index", (v) => `${v} / 100`],
+  estimated_wear: ["Estimated stage wear (head loss)", pct],
+  estimated_bearing: ["Estimated bearing damage", (v) => v.toFixed(3)],
+  estimated_bias: ["Estimated gauge drift", (v) => `${v.toFixed(2)} bar`],
+  true_bias: ["True drift (simulator only)", (v) => `${v.toFixed(2)} bar`],
+  measured_bar: ["Gauge reading", (v) => `${v.toFixed(2)} bar`],
+  well_model_bar: ["Well model at the measured rate", (v) => `${v.toFixed(2)} bar`],
+  residual_bar: ["Residual", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)} bar`],
+  ewma_sigma: ["Smoothed residual (EWMA)", (v) => `${v.toFixed(2)}σ`],
+  limit_sigma: ["Flag limit", (v) => `±${v.toFixed(2)}σ`],
+  fault_match: ["Fault pattern match", (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${SENSOR_NAME[k] || k} ${x.toFixed(2)}`).join(" · ")],
+  phde_use: ["PHDE use of the reading", (v) => USE_TEXT[v] || v],
+  head_deficit_raw: ["Head deficit from the raw reading", pct],
+  head_deficit_validated: ["Head deficit, validated", pct],
+  threshold: ["Inspection threshold", pct],
+  sustained_days: ["Days with the lower bound above it", (v) => String(v)],
+  head_deficit_trend: ["Head deficit (robust trend)", pct],
+  head_deficit_trend_sd: ["Trend uncertainty (1σ)", pct],
+  expected_head_m: ["Expected head at the measured rate", (v) => `${f.int(v)} m`],
+  measured_head_m: ["Measured head", (v) => `${f.int(v)} m`],
+  head_residual_m: ["Head residual", (v) => `${v >= 0 ? "+" : "−"}${f.int(Math.abs(v))} m`],
+  wear_rate_per_day: ["Wear rate", (v) => `${(v * 3000).toFixed(2)} pp / 30 d`],
+  trend_readings: ["Readings in the trend", (v) => String(v)],
+  sensors_credible: ["Flow and pressure readings credible", (v) => (v ? "yes" : "no")],
+  ewma_intake_sigma: ["Intake gauge EWMA", (v) => `${v.toFixed(2)}σ`],
+  ewma_discharge_sigma: ["Discharge gauge EWMA", (v) => `${v.toFixed(2)}σ`],
+};
+const HIDDEN_EVIDENCE = new Set(["component", "rul_low_days", "rul_high_days", "rul_interval"]);
 
 let openRec = null;
 function openDecision(rec) {
@@ -372,24 +585,22 @@ function openDecision(rec) {
   playing = false;
   $("play").textContent = "▶";
   $("mKicker").textContent = `Recommendation ${rec.id} · day ${rec.day}`;
-  $("mTitle").textContent = rec.kind === "workover" ? `Pull ${rec.target} (workover)` : `Recalibrate the ${rec.target} sensor`;
+  $("mTitle").textContent = kindLabel(rec);
   $("mMsg").textContent = cap(rec.message) + ".";
-  const names = {
-    failure_prob_30d: ["Failure risk within 30 days", (v) => `${Math.round(v * 100)}%`],
-    rate_now_usd_day: ["Expected cost if pulled now", (v) => `$${fmt.int(v)}/day`],
-    rate_run_to_failure_usd_day: ["Expected cost if run to failure", (v) => `$${fmt.int(v)}/day`],
-    estimated_wear: ["Estimated stage wear", (v) => `${(v * 100).toFixed(1)}%`],
-    estimated_bearing: ["Estimated bearing damage", (v) => v.toFixed(2)],
-    estimated_bias: ["Estimated drift", (v) => `${v.toFixed(2)} bar`],
-    true_bias: ["True drift (simulator only)", (v) => `${v.toFixed(2)} bar`],
-  };
-  $("mEvidence").innerHTML = Object.entries(rec.evidence || {})
-    .map(([k, v]) => {
-      const [label, f] = names[k] || [k, (x) => String(x)];
-      return `<tr><td>${label}</td><td>${f(v)}</td></tr>`;
-    })
-    .join("");
-  $("mName").value = localStorage.getItem("pumpguard.operator") || "";
+  const ev = rec.evidence || {};
+  const rows = [];
+  for (const [k, v] of Object.entries(ev)) {
+    if (HIDDEN_EVIDENCE.has(k) || v == null) continue;
+    const [label, fn] = EVIDENCE_NAMES[k] || [k.replace(/_/g, " "), (x) => (typeof x === "object" ? JSON.stringify(x) : String(x))];
+    rows.push(`<tr><td>${esc(label)}</td><td>${esc(fn(v))}</td></tr>`);
+    if (k === "rul_median_days" && ev.rul_low_days != null) {
+      rows.push(`<tr><td>${Math.round((ev.rul_interval ?? 0.8) * 100)} % prediction interval</td><td>${ev.rul_low_days}–${ev.rul_high_days ?? "?"} days</td></tr>`);
+    }
+  }
+  $("mEvidence").innerHTML = rows.join("");
+  $("mShow").classList.toggle("hidden", !rec.component);
+  $("mShow").textContent = rec.component ? `Show the ${COMPONENT_NAMES[rec.component].toLowerCase()} evidence on the 3D model →` : "";
+  $("mName").value = store.get("pumpguard.operator") || "";
   $("mComment").value = "";
   $("modal").classList.remove("hidden");
   $("mName").focus();
@@ -402,7 +613,7 @@ function decide(approved) {
     $("mName").placeholder = "a decision needs your name";
     return;
   }
-  localStorage.setItem("pumpguard.operator", name);
+  store.set("pumpguard.operator", name);
   saveDecision({
     recommendation_id: openRec.id,
     approved,
@@ -412,6 +623,7 @@ function decide(approved) {
     run: runKey(),
     kind: openRec.kind,
     target: openRec.target,
+    component: openRec.component,
     day: openRec.day,
   });
   closeDecision();
@@ -426,21 +638,24 @@ function showMine() {
   const list = myDecisions();
   $("mineList").innerHTML = list.length
     ? list
-        .map((x) => `<li><b>${x.approved ? "Approved" : "Rejected"}</b> ${x.recommendation_id} (${x.kind} ${x.target}, day ${x.day}) by ${escapeHtml(x.operator)} at ${x.decided_at.replace("T", " ").slice(0, 16)} UTC${x.comment ? `: “${escapeHtml(x.comment)}”` : ""}</li>`)
+        .map((x) => `<li><b>${x.approved ? "Approved" : "Rejected"}</b> ${esc(x.recommendation_id)} (${esc(x.kind)} ${esc(x.target)}, day ${x.day}) by ${esc(x.operator)} at ${x.decided_at.replace("T", " ").slice(0, 16)} UTC${x.comment ? `: “${esc(x.comment)}”` : ""}</li>`)
         .join("")
     : "<li>No decisions yet. Play the timeline: the twin will ask you.</li>";
   $("mine").classList.remove("hidden");
 }
-const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 function exportMine() {
-  const lines = myDecisions().map((x) => JSON.stringify({ type: "decision", ...x })).join("\n");
-  const blob = new Blob([lines + "\n"], { type: "application/x-ndjson" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "my_decisions.jsonl";
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const lines = myDecisions().map((x) => JSON.stringify({ type: "decision", ...x })).join("\n") + "\n";
+  try {
+    const blob = new Blob([lines], { type: "application/x-ndjson" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "my_decisions.jsonl";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch {
+    navigator.clipboard?.writeText(lines).then(() => toast("Decisions copied to the clipboard as JSONL."));
+  }
 }
 
 // ------------------------------------------------------------------ loop
@@ -449,20 +664,21 @@ let lastT = performance.now();
 function tick(t) {
   const dt = Math.min((t - lastT) / 1000, 0.1);
   lastT = t;
-  if (playing && doc) {
+  if (playing && M) {
     const before = Math.floor(dayF);
-    dayF = Math.min(days.length, dayF + dt * Number($("speed").value));
+    dayF = Math.min(M.days.length, dayF + dt * Number($("speed").value));
     const after = Math.floor(dayF);
     if ($("pauseOnRec").checked) {
-      const hit = recs.find((r) => r.day > before && r.day <= after && !handledRecs.has(r.id));
+      const hit = M.recs.find((r) => r.day > before && r.day <= after && !handledRecs.has(r.id));
       if (hit) {
         dayF = hit.day;
         handledRecs.add(hit.id);
+        if (hit.component) select(hit.component);
         render();
         openDecision(hit);
       }
     }
-    if (dayF >= days.length) {
+    if (dayF >= M.days.length) {
       playing = false;
       $("play").textContent = "↺";
     }
@@ -473,9 +689,23 @@ function tick(t) {
 
 // ------------------------------------------------------------------ wire
 
+async function switchRun(id) {
+  try {
+    const [rid, raw] = await fetchRun(id);
+    const keep = selected;
+    if (init(raw, rid) && keep) select(keep, { focus: false });
+  } catch (err) {
+    toast(`${err.message}. Serve this folder over HTTP (python -m http.server -d web).`);
+  }
+}
+
 function wire() {
+  $("runSel").innerHTML = RUNS.map((r) => `<option value="${r.id}">${esc(r.label)}</option>`).join("");
+  $("runSel").addEventListener("change", (ev) => {
+    if (ev.target.value !== "custom") switchRun(ev.target.value);
+  });
   $("play").addEventListener("click", () => {
-    if (dayF >= days.length) { dayF = 1; handledRecs = new Set(); }
+    if (dayF >= M.days.length) { dayF = 1; handledRecs = new Set(); }
     playing = !playing;
     $("play").textContent = playing ? "❚❚" : "▶";
     $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
@@ -490,56 +720,118 @@ function wire() {
       scene.setView(b.dataset.view);
     });
   }
+  // delegated: any [data-select] selects a component, any [data-rec] opens a decision
+  document.body.addEventListener("click", (ev) => {
+    const s = ev.target.closest("[data-select]");
+    if (s) { select(s.dataset.select); return; }
+    const r = ev.target.closest("[data-rec]");
+    if (r) {
+      const rec = M?.recs.find((x) => x.id === r.dataset.rec);
+      if (rec) openDecision(rec);
+    }
+  });
   $("showLabels").addEventListener("change", (ev) => $("labels").classList.toggle("off", !ev.target.checked));
   $("showTruth").addEventListener("change", () => render(true));
-  $("infoClose").addEventListener("click", () => { $("info").classList.add("hidden"); selectedPart = null; });
+  $("showBench").addEventListener("change", () => render(true));
+  $("infoClose").addEventListener("click", () => { $("info").classList.add("hidden"); infoPart = null; });
+  $("evClose").addEventListener("click", clearSelection);
   $("mApprove").addEventListener("click", () => decide(true));
   $("mReject").addEventListener("click", () => decide(false));
   $("mLater").addEventListener("click", closeDecision);
+  $("mShow").addEventListener("click", () => {
+    const comp = openRec?.component;
+    closeDecision();
+    if (comp) select(comp);
+  });
   $("myDecisionsBtn").addEventListener("click", showMine);
   $("mineClose").addEventListener("click", () => $("mine").classList.add("hidden"));
   $("mineExport").addEventListener("click", exportMine);
   $("mineClear").addEventListener("click", () => {
-    localStorage.removeItem(STORE_KEY);
+    store.remove(STORE_KEY);
     $("myCount").textContent = "0";
     showMine();
     render(true);
   });
   $("fileInput").addEventListener("change", (ev) => {
-    const f = ev.target.files?.[0];
-    if (!f) return;
-    f.text().then((txt) => init(JSON.parse(txt))).catch((err) => alert(`Could not read ${f.name}: ${err.message}`));
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    file
+      .text()
+      .then((txt) => {
+        if (init(JSON.parse(txt), "custom") && selected) select(selected, { focus: false });
+      })
+      .catch((err) => toast(`Could not read ${file.name}: ${err.message}`));
+    ev.target.value = "";
   });
   window.addEventListener("keydown", (ev) => {
     if (ev.target instanceof HTMLInputElement && ev.target.type !== "range") return;
+    if (ev.target instanceof HTMLSelectElement) return;
     if (ev.code === "Space") { ev.preventDefault(); $("play").click(); }
-    if (ev.key === "Escape") { closeDecision(); $("mine").classList.add("hidden"); }
+    if (ev.key === "Escape") {
+      if (!$("modal").classList.contains("hidden")) closeDecision();
+      else if (!$("mine").classList.contains("hidden")) $("mine").classList.add("hidden");
+      else if (selected) clearSelection();
+    }
   });
   scene.renderer.domElement.addEventListener("click", (ev) => {
     const part = scene.pick(ev.clientX, ev.clientY);
-    if (part) showInfo(part);
+    if (!part) return;
+    const comp = PART_TO_COMPONENT[part];
+    if (comp) select(comp);
+    else showInfo(part);
   });
+  window.addEventListener("resize", () => render(true));
   $("myCount").textContent = String(myDecisions().length);
+  keepViewsBelowHeader();
+}
+
+/**
+ * The header and the view buttons are separate fixed panels, and the header wraps differently
+ * with each font and width. Keep the view buttons just below the header, and the left-hand
+ * evidence panel just below the view buttons (wide screens; on phones it is a bottom sheet).
+ */
+function keepViewsBelowHeader() {
+  const header = document.querySelector(".header");
+  const views = document.querySelector(".views");
+  const root = document.documentElement.style;
+  const place = () => {
+    root.setProperty("--views-top", `${Math.ceil(header.getBoundingClientRect().bottom) + 8}px`);
+    root.setProperty("--left-top", `${Math.ceil(views.getBoundingClientRect().bottom) + 6}px`);
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(place);
+    ro.observe(header);
+    ro.observe(views);
+  }
+  window.addEventListener("resize", place);
+  place();
 }
 
 async function main() {
   scene = createScene($("viewport"));
+  // read-only hook for the end-to-end replay test (tests/e2e) and for debugging
+  window.pumpguardViewer = {
+    screenOf: (c) => scene.screenOf(c),
+    pick: (x, y) => scene.pick(x, y),
+    state: () => ({ run: runId, day: M ? M.days[currentIndex()].day : null, selected }),
+  };
   buildLabels();
   wire();
   requestAnimationFrame(placeLabels);
+  const params = new URLSearchParams(location.search);
   try {
-    init(await loadDefault());
+    const [rid, raw] = await fetchRun(params.get("run") || "story");
+    if (!init(raw, rid)) throw new Error("unreadable timeline");
   } catch (err) {
     $("loading").textContent = `${err.message}. Serve this folder over HTTP (python -m http.server -d web) or use "Load run…".`;
     return;
   }
   $("loading").classList.add("hidden");
-  const params = new URLSearchParams(location.search);
   if (params.has("day")) { dayF = Number(params.get("day")); render(true); }
   if (params.has("view")) document.querySelector(`[data-view="${params.get("view")}"]`)?.click();
+  if (params.has("select")) select(params.get("select"));
   if (params.has("play")) $("play").click();
   requestAnimationFrame(tick);
 }
 
 main();
-export { HEALTH_COLORS };

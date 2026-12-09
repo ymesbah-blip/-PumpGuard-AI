@@ -77,9 +77,9 @@ class PolicyComparison:
                 "bearings and wear), to see how much of the advantage survives."
             ),
             "",
-            "| policy | cost / well / year | failures / well / year | twin saves / well / year "
-            "(95 % CI) | clear? |",
-            "|---|---:|---:|---:|:---:|",
+            "| policy | cost / well / year | failures / well / year | inspections / well / year "
+            "| twin saves / well / year (95 % CI) | clear? |",
+            "|---|---:|---:|---:|---:|:---:|",
         ]
         for row in self.comparison.itertuples():
             if row.policy == "twin":
@@ -90,12 +90,15 @@ class PolicyComparison:
                 clear = "yes" if row.ci_low > 0 else ("worse" if row.ci_high < 0 else "no")
             lines.append(
                 f"| {row.policy} | {row.cost_per_year:,.0f} | {row.failures_per_year:.2f} | "
-                f"{saving} | {clear} |"
+                f"{row.inspections_per_year:.2f} | {saving} | {clear} |"
             )
         lines += [
             "",
             f"Best fixed schedule in hindsight: **{self.best_fixed}** (chosen after seeing the "
             "results, which favours the calendar).",
+            "",
+            "`twin` uses PHDE as its condition engine (with hydraulic inspections); "
+            "`twin_kalman` uses the Kalman benchmark (no inspection findings).",
             "",
             '"Clear" means the whole 95 % interval of the paired saving is above zero. '
             "Edge effects: wells are cut off at the end of the horizon whatever state their "
@@ -130,7 +133,7 @@ def evaluate_policies(
     if n_units < 2:
         raise ValueError("n_units must be >= 2 for a confidence interval")
     base = base or TwinScenario()
-    policies = [Policy("twin"), Policy("run_to_failure")] + [
+    policies = [Policy("twin"), Policy("twin_kalman"), Policy("run_to_failure")] + [
         Policy("fixed", int(t)) for t in intervals
     ]
     rows: list[dict[str, Any]] = []
@@ -152,6 +155,7 @@ def evaluate_policies(
     wide = costs.pivot(index="unit", columns="policy", values="total_cost_usd")
     fails = costs.pivot(index="unit", columns="policy", values="failures")
     fixed_names = [p.name for p in policies if p.kind == "fixed"]
+    inspections = costs.pivot(index="unit", columns="policy", values="inspections")
     best_fixed = str(wide[fixed_names].mean().idxmin())
 
     out = []
@@ -163,13 +167,16 @@ def evaluate_policies(
                 "policy": name,
                 "cost_per_year": float(wide[name].mean() / years),
                 "failures_per_year": float(fails[name].mean() / years),
+                "inspections_per_year": float(inspections[name].mean() / years),
                 "saving_per_year": float(diff.mean()),
                 "ci_low": lo,
                 "ci_high": hi,
             }
         )
     comparison = pd.DataFrame(out)
-    order = ["twin", "run_to_failure", best_fixed] + [n for n in fixed_names if n != best_fixed]
+    order = ["twin", "twin_kalman", "run_to_failure", best_fixed] + [
+        n for n in fixed_names if n != best_fixed
+    ]
     comparison = comparison.set_index("policy").loc[order].reset_index()
     matches = twin_prior is None and base.twin_prior is None
     return PolicyComparison(costs, comparison, best_fixed, n_units, days, matches)

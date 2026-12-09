@@ -1,6 +1,8 @@
 # ESP digital twin (v0.6 research preview)
 
-Module: `pumpguard.twin`. Command: `pumpguard twin run | evaluate`. 3D viewer: [`web/`](../web/README.md).
+Module: `pumpguard.twin`. Command: `pumpguard twin run | evaluate | validate`. 3D viewer:
+[`web/`](../web/README.md). Condition engine: **PHDE**, see [phde.md](phde.md). The Kalman filters
+described in section 2 are kept as the benchmark (`--estimator kalman`, policy `twin_kalman`).
 
 > **Everything here is synthetic.** The well, the pump curve, the degradation physics, the
 > sensor noise and every price are invented. The twin runs on a simulator and has never seen a
@@ -18,10 +20,12 @@ approves or rejects every recommendation.
 
 ![One synthetic year: truth vs twin estimate](images/twin_run.png)
 
-*One synthetic year (`pumpguard twin run`). Gray: hidden truth. Blue: Kalman estimate with a
-±2σ band. The discharge gauge starts drifting on day 90 and is flagged on day 119, then
-recalibrated. A bearing defect starts on day 150; the twin recommends a workover on day 224 and
-the ESP is pulled on day 227. Run to failure, the same pump fails on day 257.*
+*One synthetic year (`pumpguard twin run`). Gray: hidden truth. Blue: PHDE estimate with a
+±2σ band (it starts after its minimum history of about two weeks); dashed: the Kalman benchmark.
+The discharge gauge starts drifting on day 90 and is flagged on day 119, then recalibrated. The
+head deficit stays above 5 % for a week with credible gauges on day 161: a hydraulic inspection
+confirms it the next day. A bearing defect starts on day 150; the twin recommends a workover on
+day 222 and the ESP is pulled on day 225. Run to failure, the same pump fails on day 257.*
 
 ## How it works
 
@@ -68,6 +72,11 @@ the ESP is pulled on day 227. Run to failure, the same pump fails on day 257.*
 
 ### 2. Estimator (`twin.estimator`): seeing what sensors cannot
 
+> Since the PHDE release the primary engine is [`twin.phde`](phde.md), which estimates wear from
+> a robust trend of the measured head deficit and bearing damage from fused vibration features,
+> and reports evidence, uncertainty and missing data explicitly. The Kalman filters below are
+> the benchmark; the sensor check is shared by both.
+
 | Hidden quantity | Model | Measurement |
 |---|---|---|
 | Stage wear `w`, rate `ẇ` | Kalman filter, constant rate | `w_obs = 1 − H_measured / H_new(Q_measured)`, with `H_measured = (p_dis − p_int)/(ρg)` and the noise propagated to first order |
@@ -109,13 +118,19 @@ time and a comment, and saved as JSON Lines (`decision_log.jsonl`). In simulatio
 
 ## Results on a simulated fleet
 
+> **Updated with PHDE**: the PHDE-driven twin costs $811 k per well per year, $118 k [$61 k,
+> $181 k] less than the best calendar and $25 k [$20 k, $33 k] more than this Kalman twin, the
+> price of its hydraulic inspections; see [phde.md](phde.md#fleet-economics) and
+> [`results/phde/fleet/`](results/phde/fleet/twin_policy_report.md). The table below is the
+> v0.6 Kalman twin, unchanged (policy `twin_kalman`).
+
 `pumpguard twin evaluate`: 30 wells drawn from the fleet prior, 3 years each, every policy on
 the same wells, paired differences, 95 % bootstrap intervals over wells. Full reports:
 [`docs/results/twin-v0.6/`](results/twin-v0.6/).
 
 | policy | cost / well / year | in-hole failures / well / year | twin saves / well / year (95 % CI) |
 |---|---:|---:|---:|
-| **twin** | **$786 k** | **0.00** | |
+| **twin (Kalman, v0.6)** | **$786 k** | **0.00** | |
 | best calendar in hindsight (every 180 days) | $929 k | 0.14 | $143 k [$89 k, $205 k] |
 | every 365 days | $1,034 k | 0.32 | $248 k [$188 k, $306 k] |
 | run to failure | $1,465 k | 0.47 | $679 k [$549 k, $830 k] |
@@ -154,6 +169,7 @@ pumpguard twin run --out outputs/twin                    # one year, writes the 
 pumpguard twin run --drift flow 60 0.0005 --days 200     # try another faulty sensor
 pumpguard twin evaluate --out outputs/twin_evaluation    # fleet comparison (~1 min)
 pumpguard twin evaluate --mismatched-prior               # robustness check
+pumpguard twin validate --out outputs/phde_validation    # PHDE vs Kalman benchmark
 ```
 
 ```python

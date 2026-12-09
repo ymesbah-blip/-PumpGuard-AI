@@ -1,0 +1,82 @@
+{
+  "synthetic": true,
+  "disclaimer": "Synthetic digital-twin run: invented well, invented pump curve, invented costs. Not a measurement, not calibrated to any real ESP, not for operational decisions.",
+  "n_units": 30,
+  "days": 1095,
+  "best_fixed_in_hindsight": "fixed_180d",
+  "twin_prior_matches_truth": false,
+  "comparison": [
+    {
+      "policy": "twin",
+      "cost_per_year": 811287.2640000001,
+      "failures_per_year": 0.0,
+      "inspections_per_year": 1.1777777777777778,
+      "saving_per_year": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    {
+      "policy": "twin_kalman",
+      "cost_per_year": 788473.8257777776,
+      "failures_per_year": 0.011111111111111112,
+      "inspections_per_year": 0.0,
+      "saving_per_year": -22813.438222222216,
+      "ci_low": -34769.96159722224,
+      "ci_high": -7668.206083333356
+    },
+    {
+      "policy": "run_to_failure",
+      "cost_per_year": 1464733.7034444446,
+      "failures_per_year": 0.4666666666666666,
+      "inspections_per_year": 0.0,
+      "saving_per_year": 653446.4394444444,
+      "ci_low": 520590.7331444445,
+      "ci_high": 806569.8620194444
+    },
+    {
+      "policy": "fixed_180d",
+      "cost_per_year": 929142.2586666667,
+      "failures_per_year": 0.14444444444444446,
+      "inspections_per_year": 0.0,
+      "saving_per_year": 117854.99466666665,
+      "ci_low": 60853.02747777775,
+      "ci_high": 180857.83953055553
+    },
+    {
+      "policy": "fixed_120d",
+      "cost_per_year": 1049766.023111111,
+      "failures_per_year": 0.044444444444444446,
+      "inspections_per_year": 0.0,
+      "saving_per_year": 238478.7591111111,
+      "ci_low": 203900.4685388889,
+      "ci_high": 271473.5329916667
+    },
+    {
+      "policy": "fixed_270d",
+      "cost_per_year": 989159.8465555556,
+      "failures_per_year": 0.26666666666666666,
+      "inspections_per_year": 0.0,
+      "saving_per_year": 177872.5825555556,
+      "ci_low": 131701.76149444445,
+      "ci_high": 222636.82056944448
+    },
+    {
+      "policy": "fixed_365d",
+      "cost_per_year": 1034218.4798888885,
+      "failures_per_year": 0.32222222222222224,
+      "inspections_per_year": 0.0,
+      "saving_per_year": 222931.2158888889,
+      "ci_low": 163416.8258611111,
+      "ci_high": 281164.7181749999
+    },
+    {
+      "policy": "fixed_540d",
+      "cost_per_year": 1209124.0313333333,
+      "failures_per_year": 0.37777777777777777,
+      "inspections_per_year": 0.0,
+      "saving_per_year": 397836.7673333333,
+      "ci_low": 324168.2403555556,
+      "ci_high": 471310.64878611115
+    }
+  ]
+}

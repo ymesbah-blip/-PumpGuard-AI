@@ -23,9 +23,12 @@ src/pumpguard/
 ├── evaluation.py  group k-fold, metrics, group-bootstrap intervals
 ├── benchmark.py   leakage-safe benchmark + decision rule + Markdown/JSON report
 ├── leakage.py     same model under random vs group split, repeated over fold seeds
-├── twin/          ESP digital twin (v0.6, synthetic): plant.py (truth + sensors),
-│                  estimator.py (Kalman filters, drift checks), advisor.py (workover
-│                  timing), decisions.py (approval log), simulation.py, evaluation.py
+├── twin/          ESP digital twin (synthetic): plant.py (truth + sensors + vibration
+│                  feature calibration), phde.py (PHDE condition engine: head deficit,
+│                  SWI, bearing features, BDI, PHI, findings), estimator.py (shared sensor
+│                  check + Kalman benchmark), advisor.py (RUL + workover timing),
+│                  decisions.py (approval log), simulation.py (runs, timeline schema 2),
+│                  evaluation.py (fleet economics), validation.py (PHDE vs Kalman)
 ├── cli.py         `pumpguard` command (demo, features, dataset, bearing, paderborn,
 │                  benchmark, leakage, twin)
 ├── demo.py        legacy `python -m pumpguard.demo` entry point

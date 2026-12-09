@@ -9,7 +9,7 @@ Commands:
     benchmark  leakage-safe benchmark of transparent baselines (+ learned models with --learned)
     leakage    the same model under a random split vs a group split
     bandselect v0.5 training-only demodulation band selection (frozen amendment 2)
-    twin       ESP digital twin: run one synthetic well, or compare maintenance policies
+    twin       ESP digital twin: run one synthetic well, validate PHDE, compare policies
 """
 
 from __future__ import annotations
@@ -28,6 +28,10 @@ from .signals import CONDITION_ALIASES, CONDITIONS
 
 if TYPE_CHECKING:
     from .twin.simulation import TwinScenario
+
+#: Kept in step with pumpguard.twin.simulation.SCENARIOS (checked by the tests) so the
+#: parser does not import the twin package.
+SCENARIO_CHOICES = ("story", "healthy", "wear", "bearing", "drift")
 
 __all__ = ["build_parser", "main"]
 
@@ -392,10 +396,13 @@ def _twin_scenario(args: argparse.Namespace) -> TwinScenario:
     if args.drift is not None:
         sensor, start, rate = args.drift
         drifts = (SensorDrift(sensor, int(start), float(rate)),)
-    kwargs: dict[str, object] = {"vibration_mode": args.vibration}
+    kwargs: dict[str, object] = {"vibration_mode": args.vibration, "estimator": args.estimator}
     if args.drift is not None or args.no_drift:
         kwargs["drifts"] = drifts
-    return TwinScenario.story(days=args.days, seed=args.seed, **kwargs)
+    if args.vibration_outage is not None:
+        first, last = args.vibration_outage
+        kwargs["vibration_outages"] = ((int(first), int(last)),)
+    return TwinScenario.named(args.scenario, days=args.days, seed=args.seed, **kwargs)
 
 
 def _cmd_twin_run(args: argparse.Namespace) -> int:
@@ -418,6 +425,21 @@ def _cmd_twin_run(args: argparse.Namespace) -> int:
         fig = plot_twin_run(result)
         fig.savefig(out / "twin_run.png", dpi=150)
         print(f"Saved figure:   {out / 'twin_run.png'}")
+    return 0
+
+
+def _cmd_twin_validate(args: argparse.Namespace) -> int:
+    from .twin.validation import EVAL_SEED_BASE, evaluate_engines, write_engine_comparison
+
+    result = evaluate_engines(
+        n_wells=args.wells,
+        days=args.days,
+        seed_base=EVAL_SEED_BASE if args.seed_base is None else args.seed_base,
+        n_boot=args.n_boot,
+    )
+    print(result.to_markdown())
+    paths = write_engine_comparison(result, args.out)
+    print(f"Saved report: {paths['report']}")
     return 0
 
 
@@ -643,7 +665,19 @@ def build_parser() -> argparse.ArgumentParser:
     t_run.add_argument("--days", type=int, default=365)
     t_run.add_argument("--seed", type=int, default=7)
     t_run.add_argument(
-        "--policy", choices=("twin", "run_to_failure", "fixed"), default="twin",
+        "--scenario", choices=SCENARIO_CHOICES, default="story",
+        help="synthetic case: story (default), healthy, wear, bearing, drift",
+    )  # fmt: skip
+    t_run.add_argument(
+        "--estimator", choices=("phde", "kalman"), default="phde",
+        help="condition engine: phde (default) or the kalman benchmark",
+    )  # fmt: skip
+    t_run.add_argument(
+        "--vibration-outage", nargs=2, type=int, metavar=("FIRST_DAY", "LAST_DAY"),
+        help="the vibration channel supplies no reading on these days (inclusive)",
+    )  # fmt: skip
+    t_run.add_argument(
+        "--policy", choices=("twin", "twin_kalman", "run_to_failure", "fixed"), default="twin",
         help="maintenance policy (default: the twin's advisor)",
     )  # fmt: skip
     t_run.add_argument("--interval", type=int, default=180, help="days between pulls (fixed)")
@@ -674,6 +708,18 @@ def build_parser() -> argparse.ArgumentParser:
     t_eval.add_argument("--seed", type=int, default=0)
     t_eval.add_argument("--out", default="outputs/twin_evaluation")
     t_eval.set_defaults(func=_cmd_twin_evaluate)
+    t_val = twin_sub.add_parser(
+        "validate", help="score PHDE against the Kalman benchmark on synthetic cases"
+    )
+    t_val.add_argument("--wells", type=int, default=20, help="simulated wells per case")
+    t_val.add_argument("--days", type=int, default=365)
+    t_val.add_argument(
+        "--seed-base", type=int, default=None,
+        help="first evaluation seed (default: the reserved range starting at 10000)",
+    )  # fmt: skip
+    t_val.add_argument("--n-boot", type=int, default=2000)
+    t_val.add_argument("--out", default="outputs/phde_validation")
+    t_val.set_defaults(func=_cmd_twin_validate)
     return parser
 
 

@@ -79,6 +79,8 @@ pumpguard benchmark --synthetic                                      # pipeline 
 pumpguard benchmark --synthetic --learned                            # + learned models ([ml])
 pumpguard leakage --synthetic                                        # random vs group split
 pumpguard twin run --out outputs/twin                                # ESP digital twin, 1 year
+pumpguard twin run --scenario drift --days 160 --out outputs/drift  # gauge drift case (PHDE)
+pumpguard twin validate                                              # PHDE vs Kalman benchmark
 pumpguard twin evaluate                                              # twin vs calendar vs run-to-failure
 pumpguard --help
 ```
@@ -108,20 +110,39 @@ measurements, estimates what no gauge shows (stage wear from sand, bearing damag
 pressure gauge against the well model, and recommends a workover only when it pays for itself.
 A person approves or rejects each recommendation.
 
+Its condition engine is **PHDE** (Pump Health & Degradation Engine, [docs/phde.md](docs/phde.md)):
+expected vs measured head in meters and a robust 90-day trend of the head deficit (Stage Wear
+Index), vibration features fused against their healthy references (Bearing Damage Index), a Pump
+Health Index that names the limiting assembly, remaining life with an 80 % interval, and
+evidence-linked recommendations (sensor check, hydraulic inspection, workover). Missing data and
+short histories are reported as such, never as healthy. The Kalman filters stay as a benchmark.
+
 ![ESP digital twin: one synthetic year](docs/images/twin_run.png)
 
-On a simulated fleet (30 wells × 3 years, paired, 95 % CI) it saved **$143 k per well per year
-[$89 k, $205 k]** against the best calendar schedule (chosen in hindsight) and avoided every
-in-hole failure. **Caveats:** everything is synthetic, the twin knows the simulator's physics
-exactly, and prices are placeholders, so this is an upper bound, not a field result. Read
-[docs/digital-twin.md](docs/digital-twin.md) before quoting any number.
+**Results (synthetic, [docs/phde.md](docs/phde.md)).** On 20 wells whose discharge gauge drifts
+low (which looks exactly like lost head), PHDE raised **0/20** false wear alerts and asked for a
+sensor check instead; the same trend without the sensor check raised 20/20. On bearing defects its
+80 % remaining-life interval covered 76 % of assessments (Kalman: 71 %). The Kalman benchmark is
+slightly more accurate on wear (by 0.04 pp of head), because its model is the simulator's own wear
+law. On a simulated fleet (30 wells × 3 years, paired, 95 % CI) the PHDE-driven twin saved
+**$118 k per well per year [$61 k, $181 k]** against the best calendar schedule (chosen in
+hindsight) with no in-hole failure, but cost **$25 k per well per year more than the Kalman twin**:
+the price of its hydraulic inspections, which can only confirm what an exact simulator already
+knows. **Caveats:** everything is synthetic, both engines know the simulator's physics exactly,
+and prices are placeholders, so this is an upper bound, not a field result. Read
+[docs/phde.md](docs/phde.md) and [docs/digital-twin.md](docs/digital-twin.md) before quoting any
+number.
 
-![3D viewer of the synthetic ESP wellsite](docs/images/twin_3d_viewer.png)
+![3D viewer of the synthetic ESP wellsite](docs/images/twin_3d_viewer.jpg)
 
 **3D viewer.** `web/index.html` shows the wellsite and a cut-away of the well with the ESP
-string at depth, replays the twin's year day by day, colours the pump by estimated health and
-lets you approve or reject its recommendations. Serve it locally with
-`python -m http.server -d web 8000` and open <http://localhost:8000> (see [web/README.md](web/README.md)).
+string at depth and replays a run day by day. Click the pump, the motor, a gauge or the
+flowmeter: the camera moves to it and a panel shows PHDE's evidence for that day (expected vs
+measured head, feature vs healthy reference, reading vs well model, and whether the reading was
+used, substituted or excluded). The dashboard keeps PHI, the limiting assembly, the remaining-life
+range and the current recommendation together, and you approve or reject each recommendation.
+Serve it locally with `python -m http.server -d web 8000` and open <http://localhost:8000>
+(see [web/README.md](web/README.md)).
 
 ## Real measurements: Paderborn bearing data (opt-in)
 

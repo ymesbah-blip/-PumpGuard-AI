@@ -1,4 +1,7 @@
-"""State estimation for the ESP twin: what the sensors cannot show directly.
+"""Kalman benchmark estimator and the shared sensor check for the ESP twin.
+
+:mod:`pumpguard.twin.phde` is the primary condition-assessment engine; the filters
+here are kept as a selectable benchmark (``--estimator kalman``).
 
 * **Stage wear** (linear Kalman filter). Each day the measured head
   ``(p_discharge - p_intake) / (rho g)`` is compared with the new pump's head at the
@@ -7,8 +10,9 @@
 * **Bearing damage** (extended Kalman filter). The state is ``[b, lambda]`` with
   ``b_next = b * exp(lambda)`` (exponential growth); the measurement is the envelope
   BPFO ratio, related to ``b`` through the calibration curve of the signal generator.
-* **Sensor drift** (analytic redundancy). The well's inflow model ties the intake
-  pressure to the flow, and the tubing model ties the discharge pressure to the flow.
+* **Sensor drift** (analytic redundancy, :class:`SensorCheck`, shared with PHDE). The
+  well's inflow model ties the intake pressure to the flow, and the tubing model ties
+  the discharge pressure to the flow.
   Their standardised residuals are smoothed with an EWMA. When one leaves its limit,
   the twin blames the sensor whose *fault direction* best matches the pair of EWMAs:
   a gauge bias moves only its own residual, a flowmeter bias moves both in a fixed
@@ -23,6 +27,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 
@@ -42,6 +47,8 @@ __all__ = [
     "BearingFilter",
     "DriftMonitor",
     "KalmanFilter",
+    "SensorCheck",
+    "SensorCheckResult",
     "TwinEstimate",
     "TwinEstimator",
     "WearFilter",
@@ -204,6 +211,161 @@ class DriftMonitor:
         return self.alarm
 
 
+@dataclass(frozen=True)
+class SensorCheckResult:
+    """One day of the gauge-versus-well-model check (JSON-friendly)."""
+
+    intake_model_bar: float
+    discharge_model_bar: float
+    residual_intake_bar: float
+    residual_discharge_bar: float
+    z_intake: float
+    z_discharge: float
+    ewma_intake: float
+    ewma_discharge: float
+    threshold: float
+    flagged: tuple[Sensor, ...]
+    newly_flagged: Sensor | None
+    match_scores: dict[str, float]
+
+    @property
+    def in_band(self) -> bool:
+        """Both smoothed residuals are inside the alarm band today."""
+        return (
+            abs(self.ewma_intake) <= self.threshold and abs(self.ewma_discharge) <= self.threshold
+        )
+
+
+class SensorCheck:
+    """Analytic redundancy: the well itself ties the three hydraulic readings together.
+
+    The inflow model gives the intake pressure that the measured rate implies
+    (``p_r - Q/PI``) and the tubing model the discharge pressure (``p_wh + rho g L +
+    k Q^2``). Each standardised residual is smoothed with an EWMA
+    (:class:`DriftMonitor`). On an alarm, the sensor whose *fault direction* best
+    matches the pair of EWMAs is flagged: a gauge bias moves only its own residual, a
+    flowmeter bias moves both in a ratio set by the model slopes. A flag stays until
+    :meth:`cleared` is called (recalibration, or new downhole gauges with a new pump).
+    """
+
+    def __init__(self, site: EspSite, noise: SensorNoise | None = None) -> None:
+        self.site = site
+        self.noise = noise or SensorNoise()
+        self.monitors: dict[str, DriftMonitor] = {
+            "intake": DriftMonitor(),
+            "discharge": DriftMonitor(),
+        }
+        self.flagged: set[Sensor] = set()
+        self.flag_day: dict[Sensor, int] = {}
+        self.flag_scores: dict[Sensor, dict[str, float]] = {}
+
+    # -- models
+    def intake_model_bar(self, flow_bpd: float) -> float:
+        return pa_to_bar(self.site.well.intake_pressure_pa(bpd_to_m3s(max(flow_bpd, 0.0))))
+
+    def discharge_model_bar(self, flow_bpd: float) -> float:
+        return pa_to_bar(self.site.well.discharge_pressure_pa(bpd_to_m3s(max(flow_bpd, 0.0))))
+
+    def residual_sd(self, model: Callable[[float], float], flow: float) -> float:
+        h = max(1e-3 * flow, 0.1)
+        slope = (model(flow + h) - model(flow - h)) / (2 * h)
+        return math.hypot(self.noise.pressure_bar, slope * self.noise.flow_rel * flow)
+
+    # -- lifecycle
+    def cleared(self, sensor: Sensor) -> None:
+        self.flagged.discard(sensor)
+        self.flag_day.pop(sensor, None)
+        self.flag_scores.pop(sensor, None)
+        if sensor in self.monitors:
+            self.monitors[sensor].reset()
+        else:  # flowmeter fixed: both residual checks restart
+            for m in self.monitors.values():
+                m.reset()
+
+    # -- daily check
+    def update(self, m: Measurement) -> SensorCheckResult:
+        p_in = self.intake_model_bar(m.flow_bpd)
+        p_out = self.discharge_model_bar(m.flow_bpd)
+        r_in = m.intake_bar - p_in
+        r_out = m.discharge_bar - p_out
+        z_in = r_in / self.residual_sd(self.intake_model_bar, m.flow_bpd)
+        z_out = r_out / self.residual_sd(self.discharge_model_bar, m.flow_bpd)
+        a_in = self.monitors["intake"].update(z_in)
+        a_out = self.monitors["discharge"].update(z_out)
+        before = set(self.flagged)
+        scores = self._isolate(m.day, m.flow_bpd, a_in or a_out)
+        new = next(iter(self.flagged - before), None)
+        return SensorCheckResult(
+            intake_model_bar=p_in,
+            discharge_model_bar=p_out,
+            residual_intake_bar=r_in,
+            residual_discharge_bar=r_out,
+            z_intake=z_in,
+            z_discharge=z_out,
+            ewma_intake=self.monitors["intake"].ewma,
+            ewma_discharge=self.monitors["discharge"].ewma,
+            threshold=self.monitors["intake"].threshold,
+            flagged=tuple(s for s in SENSORS if s in self.flagged),
+            newly_flagged=new,
+            match_scores=scores,
+        )
+
+    def fault_directions(self, flow_bpd: float) -> dict[Sensor, FloatArray]:
+        """Unit vectors in (z_intake, z_discharge) space that each sensor's bias moves.
+
+        A gauge bias moves only its own residual. A flowmeter bias moves both, in the
+        proportion set by the slopes of the inflow and tubing models.
+        """
+        dq = self.noise.flow_rel * max(flow_bpd, 1.0)
+        h = max(1e-3 * flow_bpd, 0.1)
+        s_in = (self.intake_model_bar(flow_bpd + h) - self.intake_model_bar(flow_bpd - h)) / (2 * h)
+        s_out = (
+            self.discharge_model_bar(flow_bpd + h) - self.discharge_model_bar(flow_bpd - h)
+        ) / (2 * h)
+        # A positive flow bias lowers the modelled intake (residual up) and raises the
+        # modelled discharge (residual down).
+        v = np.array(
+            [
+                -s_in * dq / self.residual_sd(self.intake_model_bar, flow_bpd),
+                -s_out * dq / self.residual_sd(self.discharge_model_bar, flow_bpd),
+            ]
+        )
+        return {
+            "intake": np.array([1.0, 0.0]),
+            "discharge": np.array([0.0, 1.0]),
+            "flow": v / float(np.linalg.norm(v)),
+        }
+
+    def _isolate(self, day: int, flow_bpd: float, alarm: bool) -> dict[str, float]:
+        """On an alarm, blame the sensor whose fault direction best matches the EWMAs.
+
+        Returns the match scores (|cosine| between the EWMA pair and each fault
+        direction) on the day a sensor is flagged, otherwise an empty dict.
+        """
+        if self.flagged or not alarm:
+            return {}
+        e = np.array([self.monitors["intake"].ewma, self.monitors["discharge"].ewma])
+        norm = float(np.linalg.norm(e)) or 1.0
+        scores: dict[str, float] = {
+            s: abs(float(e @ d)) / norm for s, d in self.fault_directions(flow_bpd).items()
+        }
+        suspect = cast(Sensor, max(scores, key=lambda k: scores[k]))
+        self.flagged.add(suspect)
+        self.flag_day[suspect] = day
+        self.flag_scores[suspect] = scores
+        return dict(scores)
+
+    def drift_estimate(self, sensor: Sensor, flow_bpd: float) -> float:
+        """Approximate bias of a flagged gauge in bar (EWMA times residual sigma)."""
+        if sensor == "intake":
+            return self.monitors["intake"].ewma * self.residual_sd(self.intake_model_bar, flow_bpd)
+        if sensor == "discharge":
+            return self.monitors["discharge"].ewma * self.residual_sd(
+                self.discharge_model_bar, flow_bpd
+            )
+        return float("nan")
+
+
 # ------------------------------------------------------------------ twin
 
 
@@ -234,7 +396,13 @@ class TwinEstimate:
 
 
 class TwinEstimator:
-    """Runs the wear filter, the bearing filter and the drift checks on each reading."""
+    """Kalman benchmark: wear filter, bearing filter and the shared sensor check.
+
+    Kept as the benchmark for :mod:`pumpguard.twin.phde` (the primary engine). A
+    flagged gauge is replaced by its well-model value in the wear observation; a
+    flagged flowmeter skips the wear update; a missing vibration reading skips the
+    bearing update (the filter then only predicts, so its uncertainty grows).
+    """
 
     def __init__(
         self,
@@ -247,13 +415,21 @@ class TwinEstimator:
         self.site, self.prior, self.cal = site, prior, calibration
         self.noise = noise or SensorNoise()
         self.trip_wear = trip_wear
-        self.monitors: dict[str, DriftMonitor] = {
-            "intake": DriftMonitor(),
-            "discharge": DriftMonitor(),
-        }
-        self.flagged: set[Sensor] = set()
-        self.flag_day: dict[Sensor, int] = {}
+        self.check = SensorCheck(site, self.noise)
         self.new_pump()
+
+    # -- shared sensor check (kept as attributes for backward compatibility)
+    @property
+    def monitors(self) -> dict[str, DriftMonitor]:
+        return self.check.monitors
+
+    @property
+    def flagged(self) -> set[Sensor]:
+        return self.check.flagged
+
+    @property
+    def flag_day(self) -> dict[Sensor, int]:
+        return self.check.flag_day
 
     # -- lifecycle
     def new_pump(self) -> None:
@@ -263,20 +439,14 @@ class TwinEstimator:
             self.sensor_cleared(sensor)
 
     def sensor_cleared(self, sensor: Sensor) -> None:
-        self.flagged.discard(sensor)
-        self.flag_day.pop(sensor, None)
-        if sensor in self.monitors:
-            self.monitors[sensor].reset()
-        else:  # flowmeter fixed: both residual checks restart
-            for m in self.monitors.values():
-                m.reset()
+        self.check.cleared(sensor)
 
     # -- models
     def intake_model_bar(self, flow_bpd: float) -> float:
-        return pa_to_bar(self.site.well.intake_pressure_pa(bpd_to_m3s(max(flow_bpd, 0.0))))
+        return self.check.intake_model_bar(flow_bpd)
 
     def discharge_model_bar(self, flow_bpd: float) -> float:
-        return pa_to_bar(self.site.well.discharge_pressure_pa(bpd_to_m3s(max(flow_bpd, 0.0))))
+        return self.check.discharge_model_bar(flow_bpd)
 
     def _wear_obs(self, flow: float, intake: float, discharge: float) -> float:
         if "intake" in self.flagged:
@@ -300,29 +470,18 @@ class TwinEstimator:
             var += (d * s) ** 2
         return var
 
-    def _residual_sd(self, model: Callable[[float], float], flow: float) -> float:
-        h = max(1e-3 * flow, 0.1)
-        slope = (model(flow + h) - model(flow - h)) / (2 * h)
-        return math.hypot(self.noise.pressure_bar, slope * self.noise.flow_rel * flow)
-
     # -- daily step
     def step(self, m: Measurement) -> TwinEstimate:
         self.wear.predict()
         self.bearing.predict()
-
-        r_in = m.intake_bar - self.intake_model_bar(m.flow_bpd)
-        r_out = m.discharge_bar - self.discharge_model_bar(m.flow_bpd)
-        z_in = r_in / self._residual_sd(self.intake_model_bar, m.flow_bpd)
-        z_out = r_out / self._residual_sd(self.discharge_model_bar, m.flow_bpd)
-        a_in = self.monitors["intake"].update(z_in)
-        a_out = self.monitors["discharge"].update(z_out)
-        self._isolate(m.day, m.flow_bpd, a_in or a_out)
+        chk = self.check.update(m)
 
         if "flow" not in self.flagged:
             self.wear.update(
                 self._wear_obs(m.flow_bpd, m.intake_bar, m.discharge_bar), self._wear_obs_var(m)
             )
-        self.bearing.update(m.vibration)
+        if m.vibration is not None:
+            self.bearing.update(m.vibration)
 
         return TwinEstimate(
             day=m.day,
@@ -334,11 +493,11 @@ class TwinEstimator:
             bearing_sd=self.bearing.sd,
             bearing_growth_per_day=self.bearing.growth,
             bearing_growth_sd=self.bearing.growth_sd,
-            residual_intake_bar=r_in,
-            residual_discharge_bar=r_out,
-            ewma_intake=self.monitors["intake"].ewma,
-            ewma_discharge=self.monitors["discharge"].ewma,
-            flagged=tuple(s for s in SENSORS if s in self.flagged),
+            residual_intake_bar=chk.residual_intake_bar,
+            residual_discharge_bar=chk.residual_discharge_bar,
+            ewma_intake=chk.ewma_intake,
+            ewma_discharge=chk.ewma_discharge,
+            flagged=chk.flagged,
             hydraulic_health=float(np.clip(1.0 - self.wear.mean / self.trip_wear, 0.0, 1.0)),
             bearing_health=float(
                 np.clip(1.0 - self.bearing.mean / self.prior.failure_severity, 0.0, 1.0)
@@ -346,47 +505,7 @@ class TwinEstimator:
         )
 
     def fault_directions(self, flow_bpd: float) -> dict[Sensor, FloatArray]:
-        """Unit vectors in (z_intake, z_discharge) space that each sensor's bias moves.
-
-        A gauge bias moves only its own residual. A flowmeter bias moves both, in the
-        proportion set by the slopes of the inflow and tubing models.
-        """
-        dq = self.noise.flow_rel * max(flow_bpd, 1.0)
-        h = max(1e-3 * flow_bpd, 0.1)
-        s_in = (self.intake_model_bar(flow_bpd + h) - self.intake_model_bar(flow_bpd - h)) / (2 * h)
-        s_out = (
-            self.discharge_model_bar(flow_bpd + h) - self.discharge_model_bar(flow_bpd - h)
-        ) / (2 * h)
-        # A positive flow bias lowers the modelled intake (residual up) and raises the
-        # modelled discharge (residual down).
-        v = np.array(
-            [
-                -s_in * dq / self._residual_sd(self.intake_model_bar, flow_bpd),
-                -s_out * dq / self._residual_sd(self.discharge_model_bar, flow_bpd),
-            ]
-        )
-        return {
-            "intake": np.array([1.0, 0.0]),
-            "discharge": np.array([0.0, 1.0]),
-            "flow": v / float(np.linalg.norm(v)),
-        }
-
-    def _isolate(self, day: int, flow_bpd: float, alarm: bool) -> None:
-        """On an alarm, blame the sensor whose fault direction best matches the EWMAs."""
-        if self.flagged or not alarm:
-            return
-        e = np.array([self.monitors["intake"].ewma, self.monitors["discharge"].ewma])
-        scores = {s: abs(float(e @ d)) for s, d in self.fault_directions(flow_bpd).items()}
-        suspect: Sensor = max(scores, key=lambda k: scores[k])
-        self.flagged.add(suspect)
-        self.flag_day[suspect] = day
+        return self.check.fault_directions(flow_bpd)
 
     def drift_estimate(self, sensor: Sensor, flow_bpd: float) -> float:
-        """Approximate bias of a flagged gauge in bar (EWMA times residual sigma)."""
-        if sensor == "intake":
-            return self.monitors["intake"].ewma * self._residual_sd(self.intake_model_bar, flow_bpd)
-        if sensor == "discharge":
-            return self.monitors["discharge"].ewma * self._residual_sd(
-                self.discharge_model_bar, flow_bpd
-            )
-        return float("nan")
+        return self.check.drift_estimate(sensor, flow_bpd)

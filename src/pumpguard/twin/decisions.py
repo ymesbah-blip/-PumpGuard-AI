@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 __all__ = ["Decision", "DecisionLog", "Recommendation", "SimulatedOperator"]
 
-Kind = Literal["workover", "recalibrate"]
+Kind = Literal["workover", "recalibrate", "hydraulic_inspection"]
 
 
 @dataclass(frozen=True)
@@ -121,6 +121,7 @@ class SimulatedOperator:
     name: str = "simulated operator"
     approve_workovers: bool = True
     approve_recalibrations: bool = True
+    approve_inspections: bool = True
     start_date: date = date(2026, 1, 1)
 
     def timestamp(self, day: int) -> str:
@@ -128,7 +129,11 @@ class SimulatedOperator:
         return (moment + timedelta(days=day, hours=8)).isoformat()
 
     def decide(self, log: DecisionLog, rec: Recommendation) -> Decision:
-        approve = self.approve_workovers if rec.kind == "workover" else self.approve_recalibrations
+        approve = {
+            "workover": self.approve_workovers,
+            "recalibrate": self.approve_recalibrations,
+            "hydraulic_inspection": self.approve_inspections,
+        }[rec.kind]
         return log.decide(
             rec, approve, self.name, self.timestamp(rec.day), comment="simulated decision"
         )

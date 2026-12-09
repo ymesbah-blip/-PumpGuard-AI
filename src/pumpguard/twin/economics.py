@@ -26,6 +26,9 @@ class Economics:
         failure_extra_usd: extra cost when the ESP fails in the hole (fishing, damage).
         planned_downtime_days: days without production for a planned pull.
         failure_downtime_days: days without production after a failure (rig wait).
+        inspection_usd: hydraulic inspection without pulling the pump: a well test
+            with calibrated reference gauges and a step-rate test (placeholder).
+        inspection_downtime_days: production lost to the test (well shut in).
     """
 
     oil_price_usd_bbl: float = 70.0
@@ -35,6 +38,8 @@ class Economics:
     failure_extra_usd: float = 100_000.0
     planned_downtime_days: float = 5.0
     failure_downtime_days: float = 20.0
+    inspection_usd: float = 5_000.0
+    inspection_downtime_days: float = 0.5
 
     def __post_init__(self) -> None:
         require_positive("oil_price_usd_bbl", self.oil_price_usd_bbl)
@@ -48,6 +53,8 @@ class Economics:
         require_positive("planned_downtime_days", self.planned_downtime_days)
         if self.failure_downtime_days < self.planned_downtime_days:
             raise ValueError("failure_downtime_days must be >= planned_downtime_days")
+        if self.inspection_usd < 0 or not 0 <= self.inspection_downtime_days < 1:
+            raise ValueError("need inspection_usd >= 0 and 0 <= inspection_downtime_days < 1")
 
     @property
     def net_usd_per_liquid_bbl(self) -> float:
