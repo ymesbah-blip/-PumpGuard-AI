@@ -28,6 +28,15 @@ archive verification for the Paderborn loader.
   evidence hashes and the stored G3 value, recomputes the G3 folds and, once frozen, compares
   the recorded freeze hashes with the files. 10 tests (290 in total).
 - `docs/research/`: 12-week roadmap and scientific decision register.
+- `pumpguard.datasets.paderborn_fetch` and `pumpguard paderborn fetch DEST --task T`:
+  cross-platform (pure Python) download of a task's archives from the Zenodo mirror, with resume,
+  retries, size and MD5 checks against the pinned manifest, and the SHA-256 of each verified
+  archive (PR #12 follow-up F1). It does not extract RAR files (follow-up F2 stays open).
+  10 tests with a fake server; a live download was not tested from the development container.
+- `docs/research/review-findings-2026-12.md` (investigation of review findings, verified vs
+  hypotheses) and `docs/research/progress-report.md` (engineering progress report with
+  PASS / FAIL / BLOCKED / NOT VERIFIED criteria); decision register entries D-19 to D-26
+  (proposed).
 
 ### Fixed
 - Windows: the amendment checks failed because Git checked the frozen files out with CRLF line
