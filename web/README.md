@@ -85,9 +85,10 @@ node tests/e2e/viewer_replay.cjs --wear outputs/e2e/wear/twin_timeline.json \
 
 ## Publish it
 
-`.github/workflows/pages.yml` deploys this folder to GitHub Pages on every push to `main` that
-touches `web/`. Enable it once in the repository: **Settings → Pages → Build and deployment →
-Source: GitHub Actions**.
+Publishing is off by default. `.github/workflows/pages.yml` runs only when started by hand
+(**Actions → 3D viewer (GitHub Pages) → Run workflow**), because a GitHub Pages site can be
+public even when the repository is private. Before the first run, enable Pages once:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Files
 

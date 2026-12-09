@@ -28,7 +28,7 @@ const PARTS = {
   separator: ["Separator", "Splits gas, oil and water before storage. The liquid rate is measured upstream, on the flowline flowmeter."],
   tank: ["Storage tanks", "Oil storage before export."],
   casing: ["Casing", "Steel pipe cemented in the hole. Drawn transparent so you can see the string inside."],
-  tubing: ["Production tubing", "The pump lifts the well's liquid to surface inside it. True rate today: {trueflow} BPD."],
+  tubing: ["Production tubing", "The pump lifts the well's liquid to surface inside it. Flowmeter reading today: {flow} BPD."],
   discharge: ["Discharge head", "Top of the pump, where the tubing starts. The discharge gauge sits on it."],
   intake: ["Pump intake", "Well fluid enters the pump here. Intake pressure today: {pin} bar."],
   esp: ["ESP string", "Electric submersible pump: pump, intake, seal and motor, hung on the tubing."],
@@ -177,7 +177,7 @@ function render(force = false) {
   scene.setState({
     running: v.running,
     status: d.status,
-    flowFrac: d.truth.flow_bpd / (M.site.new_flow_bpd || 1),
+    flowFrac: flowFraction(d),
     stage: (STATUS[v.stage] || STATUS.unknown).key,
     motor: (STATUS[v.motor] || STATUS.unknown).key,
     overall: (STATUS[v.phiStatus] || STATUS.unknown).key,
@@ -194,6 +194,17 @@ function render(force = false) {
 }
 
 const usd = (v) => (v == null ? "–" : `$${(v / 1000).toLocaleString("en-US", { maximumFractionDigits: 0 })}k`);
+
+// Speed of the illustrative fluid particles, as a fraction of a new pump's rate. It follows the
+// flowmeter reading as recorded (a flagged meter still blinks in 3D), never the simulator's
+// hidden truth, so a real-data timeline without a `truth` field animates the same way.
+// A day without a reading shows no flow rather than a guessed one.
+function flowFraction(d) {
+  const q = Number(d.measured?.flow_bpd);
+  const ref = Number(M.site?.new_flow_bpd);
+  if (!Number.isFinite(q) || !(ref > 0)) return 0;
+  return Math.max(0, q / ref);
+}
 
 function evidenceOpts() {
   return { truth: $("showTruth").checked, decisionFor: myDecisionFor, kindLabel };
@@ -511,7 +522,7 @@ function showInfo(part) {
   const m = d.measured || {};
   const vals = {
     rpm: f.int(M.site.speed_rpm),
-    trueflow: f.int(d.truth.flow_bpd),
+    flow: f.int(m.flow_bpd),
     pin: f.d1(m.intake_bar),
   };
   const title = part === "reservoir" ? "Reservoir" : entry[0];

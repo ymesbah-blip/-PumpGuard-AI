@@ -1,12 +1,11 @@
 name: 3D viewer (GitHub Pages)
 
 # Publishes web/ (the ESP digital-twin 3D viewer) to GitHub Pages.
+# Manual only (decision D-27): a push never publishes the viewer. A Pages site can be public
+# even when the repository is private, so run this only after deciding to publish.
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

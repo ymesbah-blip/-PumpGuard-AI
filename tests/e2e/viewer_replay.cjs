@@ -7,7 +7,8 @@
 // Case 2 (gauge drift): play the drift case, select the drifting discharge gauge in 3D,
 //   and check the panel explains why it is suspect, that PHDE substituted it, and that
 //   the recommendation is a sensor check (and no hydraulic inspection is raised).
-// Also: narrow (320-414 px), tablet and desktop layouts, and a schema-1 (legacy) timeline.
+// Also: narrow (320-414 px), tablet and desktop layouts, a schema-1 (legacy) timeline, and a
+// timeline with the simulator truth removed.
 //
 // Usage (Playwright for Node must be installed):
 //   pumpguard twin run --scenario wear  --days 200 --out outputs/e2e/wear  --no-plot
@@ -237,6 +238,27 @@ async function legacy(browser, base) {
   await page.close();
 }
 
+/** A timeline with every `truth` field removed, as a real-data run would have: the viewer must
+ *  render the dashboard, the 3D state and the evidence from measurements and PHDE alone. */
+async function noTruth(browser, base) {
+  console.log("Timeline without simulator truth");
+  const src = path.resolve(args.wear || path.join(WEB, "data", "case_wear.json"));
+  const doc = JSON.parse(fs.readFileSync(src, "utf8"));
+  for (const d of doc.days) delete d.truth;
+  const file = path.join(OUT, "no_truth_timeline.json");
+  fs.writeFileSync(file, JSON.stringify(doc));
+  const { page, errors } = await openPage(browser, base, "", { width: 1440, height: 900 }, 1);
+  await page.setInputFiles("#fileInput", file);
+  await page.waitForTimeout(500);
+  await page.fill("#slider", "98");
+  await page.dispatchEvent("#slider", "input");
+  await page.click('.asm[data-select="pump"]');
+  check(/Head residual/.test(await text(page, "#evidence")), "pump evidence renders without truth");
+  check(errors.length === 0, `no page errors (${errors.join(" | ") || "none"})`);
+  await page.close();
+  fs.unlinkSync(file);
+}
+
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -247,6 +269,7 @@ async function legacy(browser, base) {
     await narrow(browser, base);
     await tabletAndDesktop(browser, base);
     await legacy(browser, base);
+    await noTruth(browser, base);
   } finally {
     await browser.close();
     server.close();
