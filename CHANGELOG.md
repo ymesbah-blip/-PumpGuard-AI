@@ -19,6 +19,8 @@ archive verification for the Paderborn loader.
 - Dataset card: Zenodo mirror section (licence label, missing KA08, what the MD5s do and do not
   prove), fact-sheet check and values observed in real files.
 - 10 tests (280 in total).
+- `NOTICE`: the MIT License covers the code only; the Paderborn `real3` results and figure
+  derive from CC BY-NC 4.0 data and carry its attribution and terms (decision D-15).
 
 ### Results
 - Paderborn `real3` from the Zenodo mirror (15/15 archives MD5-verified, 1 200/1 200 files
