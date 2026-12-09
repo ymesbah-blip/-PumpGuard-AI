@@ -5,7 +5,7 @@ Commands:
     features   compute features for any signal CSV (time_s, vibration)
     dataset    build a labelled synthetic feature table
     bearing    print bearing defect frequencies for a shaft speed
-    paderborn  index / inspect / extract features from local Paderborn KAt files
+    paderborn  fetch / verify / index / inspect / extract features from Paderborn KAt files
     benchmark  leakage-safe benchmark of transparent baselines (+ learned models with --learned)
     leakage    the same model under a random split vs a group split
     twin       ESP digital twin: run one synthetic well, or compare maintenance policies
@@ -234,6 +234,24 @@ def _cmd_paderborn_verify(args: argparse.Namespace) -> int:
     path = write_verification(args.root, archives, inventory, source=args.source)
     ok = inventory["complete"] and (archives is None or all(a["status"] == "ok" for a in archives))
     print(f"{'All checks passed' if ok else 'Problems found'}. Saved {path}")
+    return 0 if ok else 1
+
+
+def _cmd_paderborn_fetch(args: argparse.Namespace) -> int:
+    from .datasets.paderborn_fetch import download_archives
+
+    print(_PADERBORN_NOTICE)
+    print(f"Downloading into {args.dest} from the Zenodo mirror (sizes and MD5 pinned).")
+    rows = download_archives(args.dest, task=args.task, retries=args.retries, log=print)
+    for r in rows:
+        print(f"  {r['file']:<10} {r['status']}  {r.get('sha256', r.get('error', ''))}")
+    ok = all(r["status"] in ("ok", "not_in_manifest") for r in rows)
+    if any(r["status"] == "not_in_manifest" for r in rows):
+        print("Note: KA08 is not in the mirror; tasks that use it stay incomplete.")
+    print(
+        "Extract the .rar files with tar -xf (Windows 10/11), 7-Zip or unrar, then run "
+        "'pumpguard paderborn verify <root> --archives <dest>'."
+    )
     return 0 if ok else 1
 
 
@@ -481,7 +499,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     from .datasets.paderborn import OPERATING_CONDITIONS, TASKS
 
-    pb = sub.add_parser("paderborn", help="Paderborn KAt bearing data (local files only)")
+    pb = sub.add_parser("paderborn", help="Paderborn KAt bearing data (download, verify, read)")
     pb_sub = pb.add_subparsers(dest="paderborn_command", required=True)
     pb_index = pb_sub.add_parser("index", help="list recognised files and task coverage")
     pb_index.add_argument("root", type=Path, help="folder containing the extracted .mat files")
@@ -498,6 +516,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="where the archives came from (the MD5 manifest is the Zenodo mirror's)",
     )  # fmt: skip
     pb_verify.set_defaults(func=_cmd_paderborn_verify)
+    pb_fetch = pb_sub.add_parser(
+        "fetch", help="download a task's archives from the Zenodo mirror and check size and MD5"
+    )
+    pb_fetch.add_argument("dest", type=Path, help="folder for the .rar files (outside Git)")
+    pb_fetch.add_argument("--task", choices=sorted(TASKS), default="real3")
+    pb_fetch.add_argument("--retries", type=int, default=3, help="attempts per archive")
+    pb_fetch.set_defaults(func=_cmd_paderborn_fetch)
     pb_inspect = pb_sub.add_parser("inspect", help="show the channels inside one .mat file")
     pb_inspect.add_argument("file", type=Path)
     pb_inspect.set_defaults(func=_cmd_paderborn_inspect)

@@ -2,7 +2,8 @@
 
 One row per decision that shapes what PumpGuard-AI claims. Status values: **Decided** (in force),
 **Pending** (needs the owner), **Open** (known unknown, does not block), **Proposed** (engineer's
-recommendation, not yet accepted). Last update: 2026-11-22 (owner decisions D1–D8).
+recommendation, not yet accepted). Last update: 2026-12-09 (review findings D-19 to D-26 added as
+proposals; evidence in [`review-findings-2026-12.md`](review-findings-2026-12.md)).
 
 | ID | Decision | Status | Owner of the decision | Evidence or reason | Where recorded |
 |---|---|---|---|---|---|
@@ -24,3 +25,11 @@ recommendation, not yet accepted). Last update: 2026-11-22 (owner decisions D1�
 | D-16 | Publish branch `docs/amendment-2-v0.5` | Approved 2026-11-22 | Owner | Public upload needs approval | This session |
 | D-17 | Draft 5 Markdown and config approved; freeze authorized once PR #12 is merged and G0 passes | Decided 2026-11-22; **frozen** the same day | Owner | Freeze-readiness report | Amendment 2, section 16; `CHANGELOG.md`; `amendment-v0.5-freeze-record.json` |
 | D-18 | Follow-ups F1–F4 (download script) and the data NOTICE are documented in the PR #12 review comment; creating GitHub issues for them was not in the approved list | Open | Owner | PR #12 review | PR #12 comment |
+| D-19 | K001–K003 high kurtosis (reported, 15–17 vs ≤ 10 for damaged): keep all bearings and labels; note in the v0.5 report that V2's label-free band can be influenced by impulsive healthy bearings; after G6, descriptive check of fact-sheet run-in data and re-derived per-bearing kurtosis | Proposed | Owner | Kurtosis values reported in the v0.4 README, not re-derived (feature table not committed); per-bearing accuracies verified in `benchmark_results.json`; causes are hypotheses | `review-findings-2026-12.md` §1 |
+| D-20 | 900 rpm degradation: verified and specific to threshold rules (envelope 0.469, logistic regression 0.753); already the subject of amendment 2; no new work before G6 | Proposed | Owner | `benchmark_results.json` `per_condition` | `review-findings-2026-12.md` §2; amendment 2 §2 |
+| D-21 | Measured-speed feature extraction is already implemented (per-file median of the `speed` channel, all `real3` files); no change before G6; per-file speed min/max in provenance afterwards | Proposed | Owner | `paderborn.py` `read_measurement`; provenance `speed_notes` empty | `review-findings-2026-12.md` §3 |
+| D-22 | Order tracking: no Paderborn amendment (speed spread shifts BPFO/BPFI by ≤ 0.16 Hz against 1 Hz bins; does not address the U7 harmonic proximity); keep as a requirement for variable-speed pumps and ESPs | Proposed | Owner | Computation from geometry and recorded speed spreads | `review-findings-2026-12.md` §4 |
+| D-23 | KI04/KI14 multiple damage: keep `inner` labels; flag both in per-bearing tables; any tolerant scoring only pre-registered and reported beside the primary result | Proposed | Owner | Fact sheets; KI16 (single damage) is diagnosed worse than KI04, so multiple damage does not explain the confusion alone | `review-findings-2026-12.md` §5; amendment 2 §15 item 6 |
+| D-24 | U8 (extends D-11): owner asks the KAt authors for the acquisition anti-alias filter; after G6, label-free check of spectral roll-off between 25 and 32 kHz; frozen 16 kHz exclusion unchanged | Proposed | Owner | Gap verified in amendment 2 §§5, 6, 15; no public source found 2026-12-09 | `review-findings-2026-12.md` §6 |
+| D-25 | Cross-platform Python downloader `pumpguard paderborn fetch` (resume, size + MD5, SHA-256 = follow-up F1); extraction (F2) stays open | Proposed (implemented on branch `claude/project-thread-cjtw81`, not merged) | Owner | 10 offline tests; live download not verified (network policy) | `review-findings-2026-12.md` §7; CHANGELOG |
+| D-26 | `artificial_to_real`: run only under its own pre-registered amendment after the v0.5 report; it must fix the KA08 gap (12 downloadable archives), the K001–K003 / K004–K006 healthy split, metric and decision rule first | Proposed | Owner | Task definition in `pumpguard.datasets.paderborn.TASKS`; no result in `docs/results/` | `review-findings-2026-12.md` §9 |
