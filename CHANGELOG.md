@@ -51,6 +51,8 @@ archive verification for the Paderborn loader.
   hypotheses) and `docs/research/progress-report.md` (engineering progress report with
   PASS / FAIL / BLOCKED / NOT VERIFIED criteria); decision register entries D-19 to D-26
   (proposed).
+- `NOTICE`: the MIT License covers the code only; the Paderborn `real3` results and figure
+  derive from CC BY-NC 4.0 data and carry its attribution and terms (decision D-15).
 
 ### Fixed
 - Windows: the amendment checks failed because Git checked the frozen files out with CRLF line

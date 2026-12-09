@@ -1,0 +1,92 @@
+PumpGuard AI
+Copyright (c) 2026 PumpGuard AI contributors
+
+This NOTICE explains which licence applies to which part of the repository. It
+is a statement of how the project treats third-party data, not legal advice.
+
+
+1. Code: MIT
+-------------
+
+The source code, tests, scripts, examples and the project's own documentation
+are licensed under the MIT License (see LICENSE), except for the material listed
+in section 2.
+
+The MIT License does not cover any third-party dataset, and it does not cover
+results derived from the Paderborn data described below.
+
+
+2. Results derived from the Paderborn KAt bearing data: CC BY-NC 4.0
+---------------------------------------------------------------------
+
+Some committed files contain numbers and figures computed from measurements in
+the KAt-DataCenter bearing dataset of Paderborn University. The project treats
+these files as derived from data licensed under Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0),
+https://creativecommons.org/licenses/by-nc/4.0/
+
+They are not offered under the MIT License. Reuse them only on CC BY-NC 4.0
+terms: non-commercial use, with attribution to the original authors (citation
+below). For commercial use of the data, contact the dataset's authors.
+
+At the time of writing, these files are:
+
+  docs/results/paderborn-real3/        (all files: reports, JSON results,
+                                        feature-table provenance, archive
+                                        verification record)
+  docs/images/paderborn_real3.png      (figure of the real3 results)
+
+The real3 numbers quoted in README.md, CHANGELOG.md,
+docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the
+frozen R0 reference value) and docs/research/ come from the same results and
+carry the same attribution.
+
+The same rule applies to any later result, report or figure computed from
+Paderborn files (for example a v0.5 band-selection run): it is CC BY-NC 4.0
+material and must be listed here when it is committed.
+
+Changes made: the project did not modify the recordings. It extracted segments,
+computed features and trained or evaluated models on them; the files above
+report those computations.
+
+
+3. The dataset itself is not redistributed
+------------------------------------------
+
+No Paderborn .mat file or archive is stored in this repository or shipped in
+the Python package. The loader (pumpguard.datasets.paderborn) only reads files
+that users download themselves from the source below, under its licence.
+
+Files under tests/ that mimic the Paderborn file layout are invented,
+synthetic stand-ins (see tests/paderborn_fixtures.py) and contain no Paderborn
+data.
+
+
+4. Source and required citation
+-------------------------------
+
+Dataset: KAt-DataCenter bearing data, Chair of Design and Drive Technology
+(KAt), Paderborn University.
+https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter
+
+Citation:
+  Lessmeier, C.; Kimotho, J. K.; Zimmer, D.; Sextro, W.: Condition Monitoring
+  of Bearing Damage in Electromechanical Drive Systems by Using Motor Current
+  Signals of Electric Motors: A Benchmark Data Set for Data-Driven
+  Classification. European Conference of the PHM Society, Bilbao, 2016.
+
+Copy used for the committed real3 results: the Zenodo mirror "Paderborn
+Bearing Dataset", DOI 10.5281/zenodo.15845309, verified by size and MD5. The
+mirror is labelled CC BY 4.0, but a copy cannot relax the original licence, so
+the project applies CC BY-NC 4.0. Details: docs/datasets/paderborn-kat.md.
+
+The dataset's authors and Paderborn University do not endorse PumpGuard AI or
+its results.
+
+
+5. Scope of the results
+-----------------------
+
+The Paderborn data come from one electromechanical bearing test rig. Results on
+it describe bearing-damage signatures under controlled conditions. They are not
+a validation on centrifugal pumps, electrical submersible pumps or field data.
