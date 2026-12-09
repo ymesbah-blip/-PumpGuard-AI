@@ -7,7 +7,7 @@
 // Case 2 (gauge drift): play the drift case, select the drifting discharge gauge in 3D,
 //   and check the panel explains why it is suspect, that PHDE substituted it, and that
 //   the recommendation is a sensor check (and no hydraulic inspection is raised).
-// Also: narrow-screen layout and a schema-1 (legacy) timeline.
+// Also: narrow (320-414 px), tablet and desktop layouts, and a schema-1 (legacy) timeline.
 //
 // Usage (Playwright for Node must be installed):
 //   pumpguard twin run --scenario wear  --days 200 --out outputs/e2e/wear  --no-plot
@@ -156,17 +156,28 @@ async function caseDrift(browser, base) {
   await page.close();
 }
 
+const DRIFT_SEL = "run=case_drift&day=86&select=discharge_gauge";
+const WEAR_DASH = "run=case_wear&day=100";
+const boxOf = (page) => async (sel) => page.locator(sel).boundingBox();
+const overlaps = (a, b) => !(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1);
+
 async function narrow(browser, base) {
-  console.log("Narrow screens (390 x 844, 360 x 740)");
+  console.log("Narrow screens (320 to 414 px wide)");
   const runs = [
-    ["run=case_drift&day=86&select=discharge_gauge", "narrow_drift", { width: 390, height: 844 }],
-    ["run=case_wear&day=100", "narrow_dashboard", { width: 390, height: 844 }],
-    ["run=case_wear&day=100", "narrow_360", { width: 360, height: 740 }],
+    [DRIFT_SEL, "narrow_drift", { width: 390, height: 844 }],
+    [WEAR_DASH, "narrow_dashboard", { width: 390, height: 844 }],
+    [WEAR_DASH, "narrow_360", { width: 360, height: 740 }],
+    [DRIFT_SEL, "narrow_320_drift", { width: 320, height: 568 }],
+    [WEAR_DASH, "narrow_320", { width: 320, height: 568 }],
+    [DRIFT_SEL, "narrow_375_drift", { width: 375, height: 667 }],
+    [WEAR_DASH, "narrow_375", { width: 375, height: 812 }],
+    [DRIFT_SEL, "narrow_414_drift", { width: 414, height: 896 }],
+    [WEAR_DASH, "narrow_414", { width: 414, height: 896 }],
   ];
   for (const [q, name, viewport] of runs) {
     const { page, errors } = await openPage(browser, base, q, viewport);
     await page.waitForTimeout(3000);
-    const box = async (sel) => page.locator(sel).boundingBox();
+    const box = boxOf(page);
     const player = await box(".player");
     const sheet = (await page.isVisible("#evidence")) ? await box("#evidence") : await box(".side");
     const header = await box(".header");
@@ -176,10 +187,37 @@ async function narrow(browser, base) {
     check(header.y + header.height <= views.y + 1, `${name}: header does not overlap the view buttons`);
     check(views.y + views.height <= sheet.y + 1, `${name}: view buttons stay above the sheet`);
     const now = await text(page, ".side");
-    if (name !== "narrow_drift") check(/PHI \/ 100.*Limiting.*Remaining life.*Recommendation/.test(now), `${name}: PHI, limiting, RUL and recommendation together`);
+    if (!name.endsWith("drift")) check(/PHI \/ 100.*Limiting.*Remaining life.*Recommendation/.test(now), `${name}: PHI, limiting, RUL and recommendation together`);
     await page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: "jpeg", quality: 82 });
     check(errors.length === 0, `${name}: no page errors`);
     await page.close();
+  }
+}
+
+async function tabletAndDesktop(browser, base) {
+  console.log("Tablet and desktop screens (768 to 1440 px wide)");
+  const sizes = [[768, 1024], [820, 1180], [1024, 768], [1280, 800], [1440, 900]];
+  for (const [width, height] of sizes) {
+    for (const [q, kind] of [[DRIFT_SEL, "evidence"], [WEAR_DASH, "dashboard"]]) {
+      const name = `wide_${width}_${kind}`;
+      const { page, errors } = await openPage(browser, base, q, { width, height }, 1);
+      await page.waitForTimeout(2000);
+      const box = boxOf(page);
+      const header = await box(".header");
+      const views = await box(".views");
+      const side = await box(".side");
+      check(header.y + header.height <= views.y + 1, `${name}: header does not overlap the view buttons`);
+      check(!overlaps(views, side), `${name}: view buttons do not run under the dashboard`);
+      check(!overlaps(header, side), `${name}: header does not run under the dashboard`);
+      if (kind === "evidence") {
+        const ev = await box("#evidence");
+        check(views.y + views.height <= ev.y + 1, `${name}: view buttons stay above the evidence panel`);
+        check(!overlaps(ev, side), `${name}: evidence panel does not run under the dashboard`);
+      }
+      if (width === 1440 || width === 768) await page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: "jpeg", quality: 82 });
+      check(errors.length === 0, `${name}: no page errors`);
+      await page.close();
+    }
   }
 }
 
@@ -207,6 +245,7 @@ async function legacy(browser, base) {
     await caseWear(browser, base);
     await caseDrift(browser, base);
     await narrow(browser, base);
+    await tabletAndDesktop(browser, base);
     await legacy(browser, base);
   } finally {
     await browser.close();

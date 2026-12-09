@@ -82,7 +82,7 @@ select option { color: var(--text); background: #1c232b; }
   font-size: 10px; font-weight: 700; letter-spacing: 0.9px; padding: 3px 7px; border-radius: 3px;
   color: #f3c969; border: 1px solid rgba(245, 158, 11, 0.55); white-space: nowrap;
 }
-.views { top: var(--views-top, 78px); left: 12px; padding: 4px; display: flex; gap: 2px; flex-wrap: wrap; align-items: center; }
+.views { top: var(--views-top, 78px); left: 12px; padding: 4px; display: flex; gap: 2px; flex-wrap: wrap; align-items: center; max-width: calc(100vw - var(--side-w) - 40px); }
 .views button.active { background: rgba(124, 196, 232, 0.14); border-color: rgba(124, 196, 232, 0.45); }
 .toggle { font-size: 12px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; padding: 0 6px; cursor: pointer; }
 .toggle.small { font-size: 11px; }
@@ -138,7 +138,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .costs b { font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* evidence panel */
-.evidence { left: 12px; top: 124px; bottom: 92px; width: var(--ev-w); display: flex; flex-direction: column; }
+.evidence { left: 12px; top: var(--left-top, 124px); bottom: 92px; width: var(--ev-w); display: flex; flex-direction: column; }
 .ev-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 12px 8px; border-bottom: 1px solid var(--rule); }
 .ev-body { padding: 8px 12px 12px; overflow-y: auto; font-size: 12.5px; line-height: 1.45; }
 .ev-sum { margin: 2px 0 6px; }
@@ -244,6 +244,8 @@ body.has-sel .feed { display: none; }
   :root { --side-w: 316px; --ev-w: 340px; }
   .feed { display: none; }
   .header .sub { display: none; }
+  /* wrap the run picker under the title instead of squeezing the title one word per line */
+  .header { flex-wrap: wrap; gap: 6px 14px; }
 }
 
 /* narrow screens: dashboard and evidence become a bottom sheet under the 3D view */
@@ -254,7 +256,7 @@ body.has-sel .feed { display: none; }
   .badge { order: 1; }
   .run { order: 2; flex: 1 1 100%; }
   .run select { flex: 1; min-width: 0; }
-  .views { top: var(--views-top, 80px); left: 8px; right: 8px; flex-wrap: nowrap; overflow-x: auto; }
+  .views { top: var(--views-top, 80px); left: 8px; right: 8px; max-width: none; flex-wrap: nowrap; overflow-x: auto; }
   .views button { white-space: nowrap; padding: 5px 8px; }
   .views .toggle { display: none; }
   .side { top: auto; left: 8px; right: 8px; width: auto; bottom: 80px; height: 46vh; padding: 10px 12px; }

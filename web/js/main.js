@@ -785,12 +785,24 @@ function wire() {
   keepViewsBelowHeader();
 }
 
-/** The header wraps differently with each font and width: keep the view buttons just below it. */
+/**
+ * The header and the view buttons are separate fixed panels, and the header wraps differently
+ * with each font and width. Keep the view buttons just below the header, and the left-hand
+ * evidence panel just below the view buttons (wide screens; on phones it is a bottom sheet).
+ */
 function keepViewsBelowHeader() {
   const header = document.querySelector(".header");
-  const place = () =>
-    document.documentElement.style.setProperty("--views-top", `${Math.ceil(header.getBoundingClientRect().bottom) + 8}px`);
-  if (window.ResizeObserver) new ResizeObserver(place).observe(header);
+  const views = document.querySelector(".views");
+  const root = document.documentElement.style;
+  const place = () => {
+    root.setProperty("--views-top", `${Math.ceil(header.getBoundingClientRect().bottom) + 8}px`);
+    root.setProperty("--left-top", `${Math.ceil(views.getBoundingClientRect().bottom) + 6}px`);
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(place);
+    ro.observe(header);
+    ro.observe(views);
+  }
   window.addEventListener("resize", place);
   place();
 }
