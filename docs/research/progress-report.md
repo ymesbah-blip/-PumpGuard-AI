@@ -11,9 +11,9 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 
 | Item | Value | Evidence |
 |---|---|---|
-| `main` | `0ca01b4` (merge of PR #12, 2026-11-22) | `git log origin/main` |
-| PR #13 head (`docs/amendment-2-v0.5`) | `760ec5e` | GitHub API |
-| This report's branch | `claude/project-thread-cjtw81`, based on `760ec5e` (stacks on PR #13 because the decision register exists only there) | `git log` |
+| `main` | `14bdeb5` (merge of PR #13, 2026-12-09 16:41 UTC) | `git log origin/main` |
+| PR #13 | Merged as `14bdeb5` (head `760ec5e`) | GitHub API |
+| This report's branch | `claude/project-thread-cjtw81` (PR #17), `main` merged in; targets `main` | `git log` |
 | `pumpguard.bandselect` | Absent on every remote branch. A first synthetic-only version was reported on 2026-12-09 on the unpushed branch `claude/project-thread-t1vn24` (commit `58cd481`); not inspected by this report | `git ls-tree -r` on all 9 remote branches, 2026-12-09; project notes |
 | Repository visibility | Private | GitHub API `private: true` |
 
@@ -21,8 +21,8 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 
 | Gate | Criterion (short) | Status | Evidence or blocker |
 |---|---|---|---|
-| G0 | Protocol frozen, hashes recorded, checker passes | **PASS on the PR #13 branch**; **BLOCKED on `main`** | SHA-256 of amendment `34fc3dd2…` and config `1d638e67…` equal the freeze record; checker 99 passed, 0 failed (2026-12-09, on `760ec5e`). Roadmap week 1 requires the check on `main`, which needs the PR #13 merge (owner) |
-| G1 | `pumpguard.bandselect` implemented, L1–L13 pass, merged | **BLOCKED** | Implementation in progress on an unpushed branch (NOT VERIFIED here); merge depends on G0 on `main` |
+| G0 | Protocol frozen, hashes recorded, checker passes on `main` | **PASS** | PR #13 merged as `14bdeb5`. On `main` at `14bdeb5` (2026-12-09): SHA-256 of amendment `34fc3dd2…` and config `1d638e67…` equal the freeze record; checker 99 passed, 0 failed |
+| G1 | `pumpguard.bandselect` implemented, L1–L13 pass, merged | **BLOCKED** | Implementation in progress on an unpushed branch (NOT VERIFIED here); needs its PR, review and owner merge |
 | G2 | Real-file counts (300 files, 1 196 segments at 900 rpm) | **BLOCKED** | Needs G1 and owner approval (D-13) |
 | G3 | R0 = 0.4685836297141851 ± 1e-9 and v0.4 folds | **BLOCKED** | Needs G1 and owner approval (D-13) |
 | G4a/b | Synthetic positive controls | **BLOCKED** | Needs G1 |
@@ -33,7 +33,7 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 
 | Week | Planned | Status |
 |---|---|---|
-| 1 | PR #12 merged; amendment frozen; freeze PR merged | PR #12 merged (PASS); freeze done (PASS); PR #13 merge outstanding (BLOCKED on owner) |
+| 1 | PR #12 merged; amendment frozen; freeze PR merged | PASS: PR #12 merged; freeze done; PR #13 merged 2026-12-09 (`14bdeb5`), about two weeks late |
 | 2–3 | `bandselect` core, statistics, report writer, L1–L13 | Started 2026-12-09 on an unpushed branch, behind plan by about one and a half weeks; NOT VERIFIED here |
 | 4–8 | G1, G4, G5, G2/G3, G6, report, release | BLOCKED by weeks 2–3 |
 | 10 | NOTICE, PR #12 follow-ups F1–F4 | F1 (SHA-256 of archives) implemented on this branch for the Python downloader; F2–F4 open; NOTICE handled separately |
@@ -76,14 +76,14 @@ previews, not to be merged before v0.5 completes G6 and a scientific review.
 
 | PR | Content | State | Note |
 |---|---|---|---|
-| #13 | Frozen amendment 2, roadmap, decision register | Open; GitHub reports mergeable, state "unstable" (a check not yet green) | Owner merge closes G0 on `main` |
+| #13 | Frozen amendment 2, roadmap, decision register | Merged 2026-12-09 as `14bdeb5` | Closed G0 on `main` |
 | #14 | ESP digital twin (v0.6 synthetic preview) | Open | Do not merge before v0.5 G6 + review |
 | #15 | PHDE, stacked on #14 | Open; macOS job cancelled on `d44c466` | Same rule as #14 |
-| #17 | Review findings, register D-19–D-26, downloader, this report | Open, stacked on #13 | Pushed with owner approval 2026-12-09; retarget to `main` after #13 merges |
+| #17 | Review findings, register D-19–D-26, downloader, this report | Open, targets `main` | Pushed with owner approval 2026-12-09 |
 
 ## 8. Dependencies and blockers
 
-1. PR #13 merge (owner) → G0 on `main` → G1 work can merge.
+1. G0 closed on `main` (2026-12-09); nothing upstream blocks G1 any more.
 2. `bandselect` implementation (weeks 2–3) → every later gate.
 3. Owner approvals: G2/G3 real-file pre-checks (D-13), G6 (D-14).
 4. Live test of the downloader needs a machine that can reach `zenodo.org`.
@@ -111,9 +111,8 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 1. Review PR #17 (approved for push and PR on 2026-12-09).
 2. Accept, amend or reject D-19 to D-26.
 3. D-24: whether to contact the KAt-DataCenter authors about the anti-alias filter (U8).
-4. Existing: PR #13 merge; D-13 (G2/G3); D-14 (G6).
+4. Existing: D-13 (G2/G3); D-14 (G6).
 
 ## 11. Recommended next action
 
-Merge PR #13 after its review, verify the checker on `main` to close G0, then start
-the `pumpguard.bandselect` PR (already started on a separate branch) so G1 can be reviewed.
+With G0 closed, open the `pumpguard.bandselect` PR (already started on a separate branch) so G1 can be reviewed.
