@@ -3,7 +3,7 @@
 One row per decision that shapes what PumpGuard-AI claims. Status values: **Decided** (in force),
 **Pending** (needs the owner), **Open** (known unknown, does not block), **Proposed** (engineer's
 recommendation, not yet accepted). Last update: 2026-12-09 (review findings D-19 to D-26 added as
-proposals; evidence in [`review-findings-2026-12.md`](review-findings-2026-12.md)).
+proposals; evidence in [`review-findings-2026-12.md`](review-findings-2026-12.md); D-27 on the PR #15 merge).
 
 | ID | Decision | Status | Owner of the decision | Evidence or reason | Where recorded |
 |---|---|---|---|---|---|
@@ -33,3 +33,4 @@ proposals; evidence in [`review-findings-2026-12.md`](review-findings-2026-12.md
 | D-24 | U8 (extends D-11): owner asks the KAt authors for the acquisition anti-alias filter; after G6, label-free check of spectral roll-off between 25 and 32 kHz; frozen 16 kHz exclusion unchanged | Proposed | Owner | Gap verified in amendment 2 §§5, 6, 15; no public source found 2026-12-09 | `review-findings-2026-12.md` §6 |
 | D-25 | Cross-platform Python downloader `pumpguard paderborn fetch` (resume, size + MD5, SHA-256 = follow-up F1); extraction (F2) stays open | Proposed (implemented on branch `claude/project-thread-cjtw81`, not merged) | Owner | 10 offline tests; live download not verified (network policy) | `review-findings-2026-12.md` §7; CHANGELOG |
 | D-26 | `artificial_to_real`: run only under its own pre-registered amendment after the v0.5 report; it must fix the KA08 gap (12 downloadable archives), the K001–K003 / K004–K006 healthy split, metric and decision rule first | Proposed | Owner | Task definition in `pumpguard.datasets.paderborn.TASKS`; no result in `docs/results/` | `review-findings-2026-12.md` §9 |
+| D-27 | PR #15 (PHDE + 3D viewer, synthetic) was merged into `main` (42684ea) before v0.5 G6; keep it, do not revert. It stays outside the v0.5 evidence: README note; the Pages workflow is manual only; the viewer no longer reads simulator truth for display (fluid speed, tubing text). Formal G4/G5 runs record their commit and that `pumpguard.bandselect` is unchanged since 54226a8 | Decided 2026-12-09 | Owner | #15 changed no protocol, bandselect, Paderborn or NOTICE file; amendment checker 99/99 and 405 tests pass on 42684ea; Pages never enabled, nothing published | This row; README twin section; `.github/workflows/pages.yml` |

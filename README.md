@@ -105,6 +105,10 @@ train, test = group_train_test_split(df, test_fraction=0.25)  # no machine in bo
 
 ## ESP digital twin (v0.6 research preview)
 
+> **Synthetic preview, outside the v0.5 evidence.** This section was merged before the v0.5
+> validation gates (G0–G6) were complete. Nothing in it is a v0.5 result, nothing in it uses
+> real data, and none of its numbers should be quoted as field performance (decision D-27).
+
 *What if an ESP could tell you when it is worth pulling?* The twin reads ordinary daily
 measurements, estimates what no gauge shows (stage wear from sand, bearing damage), checks every
 pressure gauge against the well model, and recommends a workover only when it pays for itself.

@@ -6,6 +6,17 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed: PR #15 follow-ups (decision D-27)
+- README: the ESP twin section is marked as a synthetic preview outside the v0.5 evidence.
+- `.github/workflows/pages.yml` runs only by hand; a push to `main` no longer tries to publish the
+  viewer (a Pages site can be public even for a private repository).
+
+### Fixed
+- Viewer: the illustrative fluid speed followed the simulator's hidden true flow; it now follows
+  the flowmeter reading. The tubing info text shows the flowmeter reading instead of the true rate.
+  A timeline without `truth` (as real data would be) no longer breaks the page;
+  `tests/e2e/viewer_replay.cjs` checks this case.
+
 ### Added: PHDE, the twin's condition engine (synthetic)
 - `pumpguard.twin.phde`: Pump Health & Degradation Engine. Expected vs measured head (m), signed
   head residual and relative head deficit at the measured flow; robust 90-day Theil–Sen trend
