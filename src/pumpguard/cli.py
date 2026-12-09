@@ -8,6 +8,7 @@ Commands:
     paderborn  fetch / verify / index / inspect / extract features from Paderborn KAt files
     benchmark  leakage-safe benchmark of transparent baselines (+ learned models with --learned)
     leakage    the same model under a random split vs a group split
+    bandselect v0.5 training-only demodulation band selection (frozen amendment 2)
     twin       ESP digital twin: run one synthetic well, validate PHDE, compare policies
 """
 
@@ -462,6 +463,42 @@ def _cmd_twin_evaluate(args: argparse.Namespace) -> int:
 # -------------------------------------------------------------------- parser
 
 
+def _cmd_bandselect(args: argparse.Namespace) -> int:
+    from .bandselect import (
+        BandCube,
+        RunLog,
+        check_gate_g3,
+        load_frozen_protocol,
+        run_band_selection,
+        write_results,
+    )
+
+    protocol = load_frozen_protocol(args.config)
+    cube = BandCube.load(args.features_dir)
+    if args.g3_only:
+        g3 = check_gate_g3(cube, protocol)
+        print(json.dumps(g3, indent=2))
+        return 0 if g3["passed"] else 1
+    out = Path(args.out)
+    if (out / "results.json").exists():
+        raise ValueError(f"{out} already holds results; a rerun must be reported, not overwritten")
+
+    def progress(i: int, total: int) -> None:
+        if i == total or i % 500 == 0:
+            print(f"  permutation {i}/{total}", file=sys.stderr)
+
+    log = RunLog(echo=lambda line: print(line, file=sys.stderr))
+    results = run_band_selection(
+        cube, protocol, require_g3=not args.no_g3, log=log, progress=progress
+    )
+    if args.no_g3:
+        results["protocol"]["deviations"].append("gate G3 not checked (--no-g3)")
+    paths = write_results(results, cube, out)
+    print(results["decision"]["conclusion"])
+    print(f"Saved report:  {paths['report.md']}\nSaved results: {paths['results.json']}")
+    return 0
+
+
 def _add_bearing_args(p: argparse.ArgumentParser, default_preset: str | None) -> None:
     p.add_argument(
         "--bearing",
@@ -604,6 +641,24 @@ def build_parser() -> argparse.ArgumentParser:
     leak.add_argument("--out", default="outputs/leakage")
     leak.set_defaults(func=_cmd_leakage)
 
+    bs = sub.add_parser(
+        "bandselect", help="v0.5 training-only demodulation band selection (frozen protocol)"
+    )
+    bs.add_argument("features_dir", type=Path, help="folder with cube.npz and segments.csv")
+    bs.add_argument(
+        "--config", type=Path, required=True,
+        help="frozen config, e.g. docs/protocol/amendment-v0.5-config.json (hash-verified)",
+    )  # fmt: skip
+    bs.add_argument("--out", type=Path, default=Path("outputs/bandselect"))
+    bs.add_argument(
+        "--g3-only", action="store_true",
+        help="check gate G3 only (folds and R0); computes no V1 outcome",
+    )  # fmt: skip
+    bs.add_argument(
+        "--no-g3", action="store_true",
+        help="skip gate G3 (synthetic cubes only); recorded as a deviation in the results",
+    )  # fmt: skip
+    bs.set_defaults(func=_cmd_bandselect)
     twin = sub.add_parser("twin", help="ESP digital twin (synthetic research preview)")
     twin_sub = twin.add_subparsers(dest="twin_command", required=True)
     t_run = twin_sub.add_parser("run", help="simulate one well day by day and export a timeline")

@@ -286,4 +286,8 @@ If you use PumpGuard AI in research, please cite it using [CITATION.cff](CITATIO
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Code: MIT. See [LICENSE](LICENSE).
+
+The Paderborn `real3` results and figure (`docs/results/paderborn-real3/`,
+`docs/images/paderborn_real3.png`) derive from CC BY-NC 4.0 data and are not covered by the MIT
+License. See [NOTICE](NOTICE) for attribution and terms.
