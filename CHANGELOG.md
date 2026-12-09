@@ -10,6 +10,14 @@ First run on measured data (Paderborn `real3`) under the fixed protocol and amen
 archive verification for the Paderborn loader.
 
 ### Added
+- `pumpguard.bandselect` (v0.5, for gate G1; **not executed on real data**): hash-verified
+  loader of the frozen amendment 2 config, candidate band sets from the frequency rule, per-band
+  envelope feature cube, nested bearing-wise selection for arms V1, C0, R0, V1-45, V2 and VG,
+  statistics S1–S3, decision rules P1/P3/P2 and R1, report writer, synthetic controls (G4a, G4b,
+  G5 helpers) and `pumpguard bandselect`. Implementation choices the amendment leaves open are
+  listed in `docs/bandselect-implementation.md`. `tests/test_bandselect.py` covers leakage checks
+  L1–L13, band sets, tie-break, δ rule, S2 pairing and stratification, the permutation p formula
+  and determinism (56 tests, 347 in total).
 - `pumpguard.datasets.paderborn_archives` and `pumpguard paderborn verify`: sizes and MD5s of all
   31 archives in the Zenodo mirror (DOI 10.5281/zenodo.15845309), a check that each bearing has
   20 measurements × 4 operating conditions (gaps, extras and duplicates are reported), and
