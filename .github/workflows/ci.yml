@@ -99,6 +99,8 @@ jobs:
         run: pumpguard benchmark --synthetic --n-boot 200 --out outputs/ci_benchmark
       - name: ESP operating-regime example runs
         run: python examples/esp_operating_regime.py --out outputs/ci_esp.png
+      - name: ESP digital twin runs (synthetic)
+        run: pumpguard twin run --days 120 --out outputs/ci_twin
       - name: Benchmark with learned models (synthetic)
         run: pumpguard benchmark --synthetic --learned --n-boot 200 --out outputs/ci_benchmark_ml
       - name: Leakage experiment (synthetic)
