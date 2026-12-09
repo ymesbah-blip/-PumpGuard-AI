@@ -59,7 +59,7 @@ previews, not to be merged before v0.5 completes G6 and a scientific review.
 | `ruff check`, `ruff format --check` | Pass |
 | `mypy --strict` (src) | Pass, 30 files |
 | `scripts/protocol/check_amendment2.py` | 99 passed, 0 failed |
-| CI on this branch | NOT VERIFIED (not pushed) |
+| CI on this branch (PR #17) | NOT VERIFIED at the time of writing |
 | CI on PR #13 head `760ec5e` | 8 of 9 success; macOS job queued at 2026-12-09 (handled in the PR #13 work item) |
 
 ## 6. Scientific evidence on record
@@ -79,7 +79,7 @@ previews, not to be merged before v0.5 completes G6 and a scientific review.
 | #13 | Frozen amendment 2, roadmap, decision register | Open; GitHub reports mergeable, state "unstable" (a check not yet green) | Owner merge closes G0 on `main` |
 | #14 | ESP digital twin (v0.6 synthetic preview) | Open | Do not merge before v0.5 G6 + review |
 | #15 | PHDE, stacked on #14 | Open; macOS job cancelled on `d44c466` | Same rule as #14 |
-| this branch | Review findings, register D-19–D-26, downloader, this report | Not pushed | Waiting for owner OK to push and open a PR stacked on #13 |
+| #17 | Review findings, register D-19–D-26, downloader, this report | Open, stacked on #13 | Pushed with owner approval 2026-12-09; retarget to `main` after #13 merges |
 
 ## 8. Dependencies and blockers
 
@@ -108,7 +108,7 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 
 ## 10. Decisions requiring the owner
 
-1. Approve pushing this branch and opening a PR (stacked on PR #13).
+1. Review PR #17 (approved for push and PR on 2026-12-09).
 2. Accept, amend or reject D-19 to D-26.
 3. D-24: whether to contact the KAt-DataCenter authors about the anti-alias filter (U8).
 4. Existing: PR #13 merge; D-13 (G2/G3); D-14 (G6).
