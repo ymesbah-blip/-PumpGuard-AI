@@ -43,6 +43,11 @@ the classic signature of a defect rotating through the load zone.*
   regression and a random forest with fixed hyperparameters, judged against the baselines on the
   same folds with a pre-registered decision rule, plus an experiment that measures how much a
   random segment split overstates the group-split score.
+- **ESP digital twin (v0.6 research preview, synthetic):** Kalman filters estimate stage wear
+  and bearing damage from daily rate, pressures and vibration; the well model catches a drifting
+  gauge or flowmeter; an advisor works out when a workover pays for itself; every recommendation
+  waits for an operator's approval, logged with a name and a time. A Three.js viewer in
+  [`web/`](web/) replays the year in 3D. Details: [docs/digital-twin.md](docs/digital-twin.md).
 - **Provenance:** every synthetic file gets a JSON sidecar with `"synthetic": true` and the full
   generator configuration.
 - **Engineering hygiene:** 280 tests (analytic checks, not just smoke tests), CI on
@@ -73,6 +78,8 @@ pumpguard bearing --rpm 1800 --n-elements 8 --ball-mm 7.1 --pitch-mm 33.5
 pumpguard benchmark --synthetic                                      # pipeline dry run
 pumpguard benchmark --synthetic --learned                            # + learned models ([ml])
 pumpguard leakage --synthetic                                        # random vs group split
+pumpguard twin run --out outputs/twin                                # ESP digital twin, 1 year
+pumpguard twin evaluate                                              # twin vs calendar vs run-to-failure
 pumpguard --help
 ```
 
@@ -93,6 +100,28 @@ print(round(feats["env_bpfi_ratio"], 1), sig.metadata()["synthetic"])
 df = make_synthetic_dataset(machines_per_condition=4, segments_per_machine=5, seed=0)
 train, test = group_train_test_split(df, test_fraction=0.25)  # no machine in both sets
 ```
+
+## ESP digital twin (v0.6 research preview)
+
+*What if an ESP could tell you when it is worth pulling?* The twin reads ordinary daily
+measurements, estimates what no gauge shows (stage wear from sand, bearing damage), checks every
+pressure gauge against the well model, and recommends a workover only when it pays for itself.
+A person approves or rejects each recommendation.
+
+![ESP digital twin: one synthetic year](docs/images/twin_run.png)
+
+On a simulated fleet (30 wells × 3 years, paired, 95 % CI) it saved **$143 k per well per year
+[$89 k, $205 k]** against the best calendar schedule (chosen in hindsight) and avoided every
+in-hole failure. **Caveats:** everything is synthetic, the twin knows the simulator's physics
+exactly, and prices are placeholders, so this is an upper bound, not a field result. Read
+[docs/digital-twin.md](docs/digital-twin.md) before quoting any number.
+
+![3D viewer of the synthetic ESP wellsite](docs/images/twin_3d_viewer.png)
+
+**3D viewer.** `web/index.html` shows the wellsite and a cut-away of the well with the ESP
+string at depth, replays the twin's year day by day, colours the pump by estimated health and
+lets you approve or reject its recommendations. Serve it locally with
+`python -m http.server -d web 8000` and open <http://localhost:8000> (see [web/README.md](web/README.md)).
 
 ## Real measurements: Paderborn bearing data (opt-in)
 

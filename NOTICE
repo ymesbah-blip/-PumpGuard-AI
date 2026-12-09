@@ -37,7 +37,8 @@ At the time of writing, these files are:
   docs/images/paderborn_real3.png      (figure of the real3 results)
 
 The real3 numbers quoted in README.md, CHANGELOG.md,
-docs/leakage-experiment.md and docs/model-cards/ come from the same results and
+docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the
+frozen R0 reference value) and docs/research/ come from the same results and
 carry the same attribution.
 
 The same rule applies to any later result, report or figure computed from

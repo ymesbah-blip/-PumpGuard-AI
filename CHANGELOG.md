@@ -6,6 +6,20 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added: ESP digital twin (v0.6 research preview, synthetic)
+- `pumpguard.twin`: `plant` (stage wear + bearing damage truth model on the v0.3 hydraulics,
+  noisy sensors, sensor drift, vibration calibrated from the signal generator), `estimator`
+  (Kalman / extended Kalman filters, EWMA residual checks with directional fault isolation),
+  `advisor` (renewal-reward workover timing), `decisions` (approval log, JSON Lines),
+  `simulation` (policies on common random numbers, timeline export, figure) and `evaluation`
+  (paired fleet comparison with bootstrap intervals).
+- `pumpguard twin run` and `pumpguard twin evaluate [--mismatched-prior]`.
+- `web/`: Three.js 3D viewer of the wellsite and ESP string that replays the twin's timeline and
+  takes Approve / Reject decisions.
+- `docs/digital-twin.md`, results in `docs/results/twin-v0.6/`, figure `docs/images/twin_run.png`.
+- `docs/images/twin_3d_viewer.png`, `.github/workflows/pages.yml` (optional GitHub Pages deploy of `web/`).
+- 29 tests (309 in total).
+
 First run on measured data (Paderborn `real3`) under the fixed protocol and amendment 1, plus
 archive verification for the Paderborn loader.
 
@@ -19,8 +33,44 @@ archive verification for the Paderborn loader.
 - Dataset card: Zenodo mirror section (licence label, missing KA08, what the MD5s do and do not
   prove), fact-sheet check and values observed in real files.
 - 10 tests (280 in total).
+- Protocol amendment 2 (v0.5 demodulation-band selection), **frozen 2026-11-22, not
+  executed**: `docs/protocol/amendment-v0.5-demodulation-band-selection.md` and its config
+  `docs/protocol/amendment-v0.5-config.json`, with the freeze record, the Draft 4 → 5 change
+  report, the PR #12 evidence review and the freeze-readiness report in `docs/protocol/`.
+- `scripts/protocol/check_amendment2.py`: checks the amendment against its config (registered
+  parameters, band sets recomputed from the rule, prose values, status fields), against the
+  evidence hashes and the stored G3 value, recomputes the G3 folds and, once frozen, compares
+  the recorded freeze hashes with the files. 10 tests (290 in total).
+- `docs/research/`: 12-week roadmap and scientific decision register.
+- `pumpguard.datasets.paderborn_fetch` and `pumpguard paderborn fetch DEST --task T`:
+  cross-platform (pure Python) download of a task's archives from the Zenodo mirror, with resume,
+  retries, size and MD5 checks against the pinned manifest, and the SHA-256 of each verified
+  archive (PR #12 follow-up F1). It does not extract RAR files (follow-up F2 stays open).
+  10 tests with a fake server; a live download was not tested from the development container.
+- `docs/research/review-findings-2026-12.md` (investigation of review findings, verified vs
+  hypotheses) and `docs/research/progress-report.md` (engineering progress report with
+  PASS / FAIL / BLOCKED / NOT VERIFIED criteria); decision register entries D-19 to D-26
+  (proposed).
 - `NOTICE`: the MIT License covers the code only; the Paderborn `real3` results and figure
   derive from CC BY-NC 4.0 data and carry its attribution and terms (decision D-15).
+
+### Fixed
+- Windows: the amendment checks failed because Git checked the frozen files out with CRLF line
+  endings, which changes their SHA-256. `.gitattributes` now keeps `docs/protocol/` and
+  `docs/results/` byte-for-byte on every OS, and a test names any file with CRLF line endings.
+
+### Protocol freeze
+- **Amendment 2 (v0.5) frozen on 2026-11-22** by the project owner, after gate G0: evidence
+  PR #12 merged into `main` as `0ca01b4` (evidence commit `d203b5e`, four result hashes as in
+  section 2.1 of the amendment), checker passing, owner sign-off recorded.
+- SHA-256 of `docs/protocol/amendment-v0.5-demodulation-band-selection.md`:
+  `34fc3dd2522d429c404d7ea5150df18f8631853a0535a646164ebedad1730f0a`
+- SHA-256 of `docs/protocol/amendment-v0.5-config.json`:
+  `1d638e670cac6568a84ee1d41ee240f6d2528d1c0cf8ff78c8bad64cc63ef9fd`
+- Owner decisions: S3 permutation test with 9 999 permutations, p = (1 + k) / 10 000; decision
+  rules P1, P3 and P2, with R1 for any reproducible-band claim. Machine-readable record:
+  `docs/protocol/amendment-v0.5-freeze-record.json`.
+- Not executed: no v0.5 code exists yet, and no v0.5 computation has run on real data.
 
 ### Results
 - Paderborn `real3` from the Zenodo mirror (15/15 archives MD5-verified, 1 200/1 200 files
@@ -41,6 +91,8 @@ archive verification for the Paderborn loader.
   (label unchanged: `inner`).
 - Model cards, README, `docs/leakage-experiment.md` and `ROADMAP.md` updated with the real-data
   results.
+- Pre-commit: the trailing-whitespace hook skips `.diff` files, whose context lines end with a
+  space.
 
 ## [0.4.0] - 2026-11-21
 

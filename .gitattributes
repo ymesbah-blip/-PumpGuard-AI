@@ -1,0 +1,5 @@
+# Files whose SHA-256 is recorded by a frozen protocol (docs/protocol/) or that serve as its
+# evidence (docs/results/) must be byte-identical on every OS. Git must never convert their line
+# endings: a Windows checkout would otherwise turn LF into CRLF and change every hash.
+docs/protocol/** -text
+docs/results/** -text

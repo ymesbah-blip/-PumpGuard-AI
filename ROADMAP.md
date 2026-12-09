@@ -38,11 +38,19 @@ synthetic conditions, leakage-aware dataset builder, CI, community files.
   inner-race fault).
 - Model card for every published baseline.
 
-## v0.6: Digital-twin prototype
-- State model: operating point (speed, flow, head) → expected vibration signature.
-- Degradation trajectories (severity over time) and remaining-useful-life experiments,
-  clearly labelled synthetic.
-- Uncertainty-aware comparison of measured vs expected signatures.
+## 🚧 v0.6: Digital-twin prototype (research preview, synthetic)
+- ✅ ESP plant: stage wear and bearing damage over time on the v0.3 operating-point model,
+  noisy daily sensors, injectable sensor drift ([docs](docs/digital-twin.md)).
+- ✅ Kalman filter (wear) and extended Kalman filter (bearing damage) with uncertainty.
+- ✅ Analytic-redundancy checks against the well model; drifting gauge / flowmeter isolation.
+- ✅ Renewal-reward workover advisor; approval log with name and time.
+- ✅ Fleet comparison against fixed schedules and run-to-failure, paired, with intervals; a
+  mismatched-prior robustness check.
+- ✅ Three.js 3D viewer of the wellsite and the ESP string (`web/`).
+- Model-mismatch tests: wrong productivity index, reservoir depletion, mis-fitted pump curve.
+- VSD speed as a decision (slow down to protect a failing bearing or to stretch a worn pump).
+- What-if scenarios: sand events, power-price or oil-price changes.
+- Validation on real ESP historian data from an operating well.
 
 ## v1.0: Stable API
 - Documented, versioned public API with deprecation policy.

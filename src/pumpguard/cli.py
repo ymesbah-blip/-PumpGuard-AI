@@ -5,9 +5,10 @@ Commands:
     features   compute features for any signal CSV (time_s, vibration)
     dataset    build a labelled synthetic feature table
     bearing    print bearing defect frequencies for a shaft speed
-    paderborn  index / inspect / extract features from local Paderborn KAt files
+    paderborn  fetch / verify / index / inspect / extract features from Paderborn KAt files
     benchmark  leakage-safe benchmark of transparent baselines (+ learned models with --learned)
     leakage    the same model under a random split vs a group split
+    twin       ESP digital twin: run one synthetic well, or compare maintenance policies
 """
 
 from __future__ import annotations
@@ -18,10 +19,14 @@ import math
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ._version import __version__
 from .bearings import BEARING_PRESETS, BearingGeometry
 from .signals import CONDITION_ALIASES, CONDITIONS
+
+if TYPE_CHECKING:
+    from .twin.simulation import TwinScenario
 
 __all__ = ["build_parser", "main"]
 
@@ -232,6 +237,24 @@ def _cmd_paderborn_verify(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_paderborn_fetch(args: argparse.Namespace) -> int:
+    from .datasets.paderborn_fetch import download_archives
+
+    print(_PADERBORN_NOTICE)
+    print(f"Downloading into {args.dest} from the Zenodo mirror (sizes and MD5 pinned).")
+    rows = download_archives(args.dest, task=args.task, retries=args.retries, log=print)
+    for r in rows:
+        print(f"  {r['file']:<10} {r['status']}  {r.get('sha256', r.get('error', ''))}")
+    ok = all(r["status"] in ("ok", "not_in_manifest") for r in rows)
+    if any(r["status"] == "not_in_manifest" for r in rows):
+        print("Note: KA08 is not in the mirror; tasks that use it stay incomplete.")
+    print(
+        "Extract the .rar files with tar -xf (Windows 10/11), 7-Zip or unrar, then run "
+        "'pumpguard paderborn verify <root> --archives <dest>'."
+    )
+    return 0 if ok else 1
+
+
 def _cmd_paderborn_inspect(args: argparse.Namespace) -> int:
     from .datasets.paderborn import inspect_file
 
@@ -360,6 +383,60 @@ def _cmd_leakage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _twin_scenario(args: argparse.Namespace) -> TwinScenario:
+    from .twin.plant import SensorDrift
+    from .twin.simulation import TwinScenario
+
+    drifts: tuple[SensorDrift, ...] = ()
+    if args.drift is not None:
+        sensor, start, rate = args.drift
+        drifts = (SensorDrift(sensor, int(start), float(rate)),)
+    kwargs: dict[str, object] = {"vibration_mode": args.vibration}
+    if args.drift is not None or args.no_drift:
+        kwargs["drifts"] = drifts
+    return TwinScenario.story(days=args.days, seed=args.seed, **kwargs)
+
+
+def _cmd_twin_run(args: argparse.Namespace) -> int:
+    from .twin.simulation import Policy, plot_twin_run, run_unit, write_timeline
+
+    scenario = _twin_scenario(args)
+    policy = Policy("fixed", args.interval) if args.policy == "fixed" else Policy(args.policy)
+    result = run_unit(scenario, policy, record=True)
+    out = Path(args.out)
+    timeline = write_timeline(scenario, result, out / "twin_timeline.json")
+    log = result.log.write_jsonl(out / "decision_log.jsonl")
+    for key, value in result.summary().items():
+        shown = f"{value:,.0f}" if isinstance(value, float) else value
+        print(f"  {key:<22}{shown}")
+    for ev in result.events:
+        info = ", ".join(f"{k}={v}" for k, v in ev.items() if k not in ("day", "event"))
+        print(f"  day {ev['day']:>4}  {ev['event']:<20} {info}")
+    print(f"Saved timeline: {timeline}\nSaved decisions: {log}")
+    if not args.no_plot:
+        fig = plot_twin_run(result)
+        fig.savefig(out / "twin_run.png", dpi=150)
+        print(f"Saved figure:   {out / 'twin_run.png'}")
+    return 0
+
+
+def _cmd_twin_evaluate(args: argparse.Namespace) -> int:
+    from .twin.evaluation import MISMATCHED_PRIOR, evaluate_policies, write_comparison
+
+    result = evaluate_policies(
+        twin_prior=MISMATCHED_PRIOR if args.mismatched_prior else None,
+        n_units=args.units,
+        days=int(round(args.years * 365)),
+        intervals=args.intervals,
+        n_boot=args.n_boot,
+        seed=args.seed,
+    )
+    print(result.to_markdown())
+    paths = write_comparison(result, args.out)
+    print(f"Saved report: {paths['report']}")
+    return 0
+
+
 # -------------------------------------------------------------------- parser
 
 
@@ -422,7 +499,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     from .datasets.paderborn import OPERATING_CONDITIONS, TASKS
 
-    pb = sub.add_parser("paderborn", help="Paderborn KAt bearing data (local files only)")
+    pb = sub.add_parser("paderborn", help="Paderborn KAt bearing data (download, verify, read)")
     pb_sub = pb.add_subparsers(dest="paderborn_command", required=True)
     pb_index = pb_sub.add_parser("index", help="list recognised files and task coverage")
     pb_index.add_argument("root", type=Path, help="folder containing the extracted .mat files")
@@ -439,6 +516,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="where the archives came from (the MD5 manifest is the Zenodo mirror's)",
     )  # fmt: skip
     pb_verify.set_defaults(func=_cmd_paderborn_verify)
+    pb_fetch = pb_sub.add_parser(
+        "fetch", help="download a task's archives from the Zenodo mirror and check size and MD5"
+    )
+    pb_fetch.add_argument("dest", type=Path, help="folder for the .rar files (outside Git)")
+    pb_fetch.add_argument("--task", choices=sorted(TASKS), default="real3")
+    pb_fetch.add_argument("--retries", type=int, default=3, help="attempts per archive")
+    pb_fetch.set_defaults(func=_cmd_paderborn_fetch)
     pb_inspect = pb_sub.add_parser("inspect", help="show the channels inside one .mat file")
     pb_inspect.add_argument("file", type=Path)
     pb_inspect.set_defaults(func=_cmd_paderborn_inspect)
@@ -497,6 +581,44 @@ def build_parser() -> argparse.ArgumentParser:
     leak.add_argument("--seed", type=int, default=0)
     leak.add_argument("--out", default="outputs/leakage")
     leak.set_defaults(func=_cmd_leakage)
+
+    twin = sub.add_parser("twin", help="ESP digital twin (synthetic research preview)")
+    twin_sub = twin.add_subparsers(dest="twin_command", required=True)
+    t_run = twin_sub.add_parser("run", help="simulate one well day by day and export a timeline")
+    t_run.add_argument("--days", type=int, default=365)
+    t_run.add_argument("--seed", type=int, default=7)
+    t_run.add_argument(
+        "--policy", choices=("twin", "run_to_failure", "fixed"), default="twin",
+        help="maintenance policy (default: the twin's advisor)",
+    )  # fmt: skip
+    t_run.add_argument("--interval", type=int, default=180, help="days between pulls (fixed)")
+    t_run.add_argument(
+        "--drift", nargs=3, metavar=("SENSOR", "START_DAY", "RATE"),
+        help="inject a sensor drift, e.g. discharge 90 0.02 (bar/day; flow: fraction/day)",
+    )  # fmt: skip
+    t_run.add_argument("--no-drift", action="store_true", help="run without any sensor drift")
+    t_run.add_argument(
+        "--vibration", choices=("surrogate", "signal"), default="surrogate",
+        help="signal: run the full waveform generator every day (slower)",
+    )  # fmt: skip
+    t_run.add_argument("--out", default="outputs/twin")
+    t_run.add_argument("--no-plot", action="store_true")
+    t_run.set_defaults(func=_cmd_twin_run)
+    t_eval = twin_sub.add_parser("evaluate", help="compare maintenance policies over a fleet")
+    t_eval.add_argument("--units", type=int, default=30, help="simulated wells")
+    t_eval.add_argument("--years", type=float, default=3.0)
+    t_eval.add_argument(
+        "--intervals", type=int, nargs="+", default=[120, 180, 270, 365, 540],
+        help="fixed-schedule intervals to compare (days)",
+    )  # fmt: skip
+    t_eval.add_argument("--n-boot", type=int, default=2000)
+    t_eval.add_argument(
+        "--mismatched-prior", action="store_true",
+        help="give the twin a wrong (too optimistic) fleet prior: a robustness check",
+    )  # fmt: skip
+    t_eval.add_argument("--seed", type=int, default=0)
+    t_eval.add_argument("--out", default="outputs/twin_evaluation")
+    t_eval.set_defaults(func=_cmd_twin_evaluate)
     return parser
 
 
