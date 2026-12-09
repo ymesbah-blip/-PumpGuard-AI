@@ -35,6 +35,9 @@ the dataset publication (Lessmeier et al., 2016) and the KAt-DataCenter web page
   (`ZENODO_MANIFEST`, read from the Zenodo files API). They prove a download matches the mirror,
   not that the mirror matches the university's originals. When the original server is
   reachable, compare a few `.mat` files' SHA-256 between both sources.
+- **Python downloader (any OS):** `pumpguard paderborn fetch <archive folder> --task real3`
+  downloads the task's archives, resumes partial files, keeps an archive only when its size and
+  MD5 match the manifest, and prints its SHA-256. It does not extract the RAR files.
 - **Windows helper:** `scripts/paderborn/fetch_real3.ps1` downloads the 15 `real3` archives with
   `curl.exe`, checks size and MD5, extracts them with Windows `tar` (7-Zip as fallback) and logs
   the result.
