@@ -56,8 +56,9 @@ but each affects the exact numbers, so the owner should accept or change them be
 10. **Synthetic generator.** Per machine: noise, then severity, then per segment a seed and the
     speed drift, all from one `default_rng(2026)` (the order of `make_synthetic_dataset`, without
     its per-machine speed). For G5, the 5/5/5 labels are shuffled to machines with the same
-    generator before any signal is drawn. Seeds of the 20 G5 data sets are not registered; the
-    G5 runner (week 5) will need one documented rule, for example 2026 + i.
+    generator before any signal is drawn. Seeds of the 20 G5 data sets: **2026 + i for data set
+    i = 0 … 19 (2026 to 2045)**, approved by the owner on 2026-12-09 and registered as decision
+    D-28 before any G5 run.
 11. **Permutation count override.** `run_band_selection(permutations=...)` exists for tests and the
     synthetic controls; any override is written into the results as a deviation. The CLI has no
     override and always uses the registered 9 999.

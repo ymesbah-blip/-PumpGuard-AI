@@ -1,0 +1,58 @@
+{
+  "gate": "G4b",
+  "folds_meeting_condition": 5,
+  "delta_ba": 0.0,
+  "S2_ci95": [
+    0.0,
+    0.0
+  ],
+  "passed": true,
+  "criterion": {
+    "resonance_hz": 8000,
+    "min_folds": 4,
+    "fold_condition": "selected band is D0, or f_lo < resonance_hz < f_hi (strict)",
+    "min_delta_ba": -0.05
+  },
+  "selected_bands_V1": [
+    [
+      6400,
+      25600
+    ],
+    [
+      6400,
+      25600
+    ],
+    [
+      6400,
+      25600
+    ],
+    [
+      6400,
+      25600
+    ],
+    [
+      6400,
+      25600
+    ]
+  ],
+  "BA_V1": 0.975,
+  "BA_C0": 0.975,
+  "cube_sha256": "3e5306c27f8b8c0dd70fc6e5eb74943d25eea783f5007d494c18d8b7b87b3538",
+  "data_seed": 2026,
+  "permutations": 9999,
+  "started_utc": "2026-12-09T23:16:24+00:00",
+  "finished_utc": "2026-12-09T23:25:12+00:00",
+  "seconds": 528.2,
+  "commit": "977139c7d80bd4a4729c14ad9635bad1c2c4d126",
+  "bandselect_unchanged_since_G1_merge": true,
+  "G1_merge_commit": "54226a89b708b62f8841d183e7854787b6a217e4",
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "platform": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39"
+  },
+  "synthetic": true,
+  "disclaimer": "Synthetic signals; validates the implementation only."
+}

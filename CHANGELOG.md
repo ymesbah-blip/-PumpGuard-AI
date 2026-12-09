@@ -79,6 +79,10 @@ First run on measured data (Paderborn `real3`) under the fixed protocol and amen
 archive verification for the Paderborn loader.
 
 ### Added
+- Synthetic controls of amendment 2 run once from commit `977139c` (synthetic data only):
+  G4a, G4b and G5 all pass their frozen criteria. Results, per-gate `gate.json` and a README in
+  `docs/results/paderborn-real3-v0.5/synthetic/`; runner `scripts/protocol/run_synthetic_controls.py`.
+  G5 data-set seeds 2026–2045 registered beforehand as decision D-28.
 - `pumpguard.bandselect` (v0.5, for gate G1; **not executed on real data**): hash-verified
   loader of the frozen amendment 2 config, candidate band sets from the frequency rule, per-band
   envelope feature cube, nested bearing-wise selection for arms V1, C0, R0, V1-45, V2 and VG,
