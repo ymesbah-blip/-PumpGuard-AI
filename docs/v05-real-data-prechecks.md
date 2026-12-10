@@ -5,7 +5,8 @@ runbook** and needs a separate explicit approval.
 
 > **Status 2026-12-10: G2 FAILED under amendment 2** (sample-ratio rule, 33 of 300 files; see
 > [draft amendment 2.1](protocol/amendment-v0.5.1-g2-recording-length.md)). G3 and G6 are
-> blocked. Do not rerun G2 until the owner has signed off amendment 2.1 and it is frozen; then:
+> blocked until G2 passes. Amendment 2.1 was signed off and frozen on 2026-12-10. Rerun G2 once
+> under it (after pulling `main` with the frozen amendment):
 >
 > ```powershell
 > pumpguard paderborn g2 $DATA --config $CFG --amendment docs\protocol\amendment-v0.5.1-config.json --out outputs\v05\gate_G2_v051.json

@@ -4,7 +4,8 @@
 |---|---|
 | Amends | Gate G2 of amendment 2, [`amendment-v0.5-demodulation-band-selection.md`](amendment-v0.5-demodulation-band-selection.md), section 13 (and the G2 statement in section 6) |
 | Draft dates | Draft 1: 2026-12-10 |
-| Status | **DRAFT**: not in force until the project owner signs off in section 8 and the SHA-256 of this file and of its config is recorded |
+| Frozen on | 2026-12-10, after owner sign-off (decision card) |
+| Status | **FROZEN** on 2026-12-10. SHA-256 of this file and of its config are recorded in `CHANGELOG.md` and `amendment-v0.5.1-freeze-record.json` |
 | Machine-readable configuration | [`amendment-v0.5.1-config.json`](amendment-v0.5.1-config.json) |
 | Numbering | Named 2.1, not 3, because decision D-12 reserves "amendment 3" for the harmonic-proximity question (U7) |
 
@@ -142,8 +143,8 @@ the three `four_khz_*` values and `same_length_channels`).
 
 | Role | Name | Decision | Date |
 |---|---|---|---|
-| Project owner | | Drafting approved (decision card, 2026-12-10); text not yet signed off | |
+| Project owner | ymesbah-blip | Drafting approved (decision card); text signed off, freeze authorized (decision card, "Sign off, freeze it") | 2026-12-10 |
 
 ---
 
-**PROTOCOL STATUS: DRAFT — NOT IN FORCE.**
+**PROTOCOL STATUS: FROZEN (2026-12-10).**

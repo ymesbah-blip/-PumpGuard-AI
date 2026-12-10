@@ -757,6 +757,27 @@ def test_cli_paderborn_g2_and_cube(invented_real3: Path, tmp_path: Path) -> None
 # ------------------------------------------------- gate G2 under amendment 2.1 (draft)
 
 AMENDMENT_21 = REPO / "docs/protocol/amendment-v0.5.1-config.json"
+AMENDMENT_21_MD = REPO / "docs/protocol/amendment-v0.5.1-g2-recording-length.md"
+
+
+def _draft_copy(tmp_path: Path) -> Path:
+    """A DRAFT copy of the amendment 2.1 config, laid out like the repository."""
+    folder = tmp_path / "draft_repo" / "docs" / "protocol"
+    folder.mkdir(parents=True)
+    shutil.copy(AMENDMENT_21_MD, folder / AMENDMENT_21_MD.name)
+    cfg = json.loads(AMENDMENT_21.read_text())
+    cfg["protocol_status"] = "DRAFT"
+    path = folder / AMENDMENT_21.name
+    path.write_text(json.dumps(cfg))
+    return path
+
+
+def test_amendment_21_is_frozen_and_hash_verified(protocol: FrozenProtocol) -> None:
+    from pumpguard.bandselect import load_g2_amendment
+
+    frozen = load_g2_amendment(base=protocol)  # freeze record and CHANGELOG checked
+    assert not frozen.draft
+    assert frozen.config["frozen_on"] == "2026-12-10"
 
 
 @pytest.fixture(scope="module")
@@ -782,13 +803,14 @@ def test_amendment_21_loader_refuses_draft_and_foreign_base(
 ) -> None:
     from pumpguard.bandselect import FrozenConfigError, load_g2_amendment
 
+    draft_path = _draft_copy(tmp_path)
     with pytest.raises(FrozenConfigError, match="not FROZEN"):
-        load_g2_amendment(AMENDMENT_21, base=protocol)
-    draft = load_g2_amendment(AMENDMENT_21, base=protocol, allow_draft=True)
+        load_g2_amendment(draft_path, base=protocol)
+    draft = load_g2_amendment(draft_path, base=protocol, allow_draft=True)
     assert draft.draft
     assert draft.number == "2.1"
     assert draft.g2["four_khz_expected_samples"] == 16000
-    cfg = json.loads(AMENDMENT_21.read_text())
+    cfg = json.loads(draft_path.read_text())
     cfg["base_config_sha256"] = "0" * 64
     other = tmp_path / "docs/protocol/a.json"
     other.parent.mkdir(parents=True)
@@ -824,14 +846,14 @@ def test_amendment_21_loader_checks_freeze_record(protocol: FrozenProtocol, tmp_
 
 
 def test_gate_G2_amendment_21_replaces_ratio_rule(
-    invented_two_systems: Path, protocol: FrozenProtocol
+    invented_two_systems: Path, protocol: FrozenProtocol, tmp_path: Path
 ) -> None:
     from pumpguard.bandselect import check_gate_g2, load_g2_amendment
 
     long_file = f"{PRIMARY}_K001_2.mat"
     old = check_gate_g2(invented_two_systems, protocol)
     assert old["checks"]["sample_ratio"]["files_failing"] == [long_file]  # 16.8, not 16
-    amendment = load_g2_amendment(AMENDMENT_21, base=protocol, allow_draft=True)
+    amendment = load_g2_amendment(base=protocol)
     new = check_gate_g2(invented_two_systems, protocol, amendment=amendment)
     checks = new["checks"]
     assert "sample_ratio" not in checks
@@ -842,9 +864,14 @@ def test_gate_G2_amendment_21_replaces_ratio_rule(
     assert checks["vibration_length"]["passed"]  # 4.2 s is within 10 % of 4 s
     assert not checks["files"]["passed"]  # 4 invented files, 300 registered
     assert not new["criteria_met"]
-    assert new["status"] == "DRAFT, not a gate result"
-    assert new["passed"] is None
+    assert new["passed"] is False
+    assert "status" not in new
+    assert new["criteria"] == "amendment 2.1"
     assert new["amendment_config_sha256"] == amendment.config_sha256
+    draft = load_g2_amendment(_draft_copy(tmp_path), base=protocol, allow_draft=True)
+    labelled = check_gate_g2(invented_two_systems, protocol, amendment=draft)
+    assert labelled["status"] == "DRAFT, not a gate result"
+    assert labelled["passed"] is None
     # Evidence only: implied rate from the invented current line is 64 kHz.
     fs = [r["implied_fs_hz"] for r in new["per_file"]]
     assert all(abs(x - 64_000) < 64 for x in fs)
@@ -860,7 +887,7 @@ def test_gate_G2_amendment_21_catches_unequal_channels(
     write_mat(
         tmp_path / "K001" / f"{PRIMARY}_K001_1.mat", seed=1, duration=4.0, mech_duration=3.9
     )  # fmt: skip  (16 000 - 2.5 %)
-    amendment = load_g2_amendment(AMENDMENT_21, base=protocol, allow_draft=True)
+    amendment = load_g2_amendment(base=protocol)
     checks = check_gate_g2(tmp_path, protocol, amendment=amendment)["checks"]
     assert checks["four_khz_length"]["files_failing"] == [f"{PRIMARY}_K001_1.mat"]
     assert checks["four_khz_length"]["files_unequal"] == []
@@ -883,11 +910,12 @@ def test_cli_paderborn_g2_amendment_draft(
     invented_two_systems: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     out = tmp_path / "gate_G2_draft.json"
+    draft_path = _draft_copy(tmp_path)
     with pytest.raises(SystemExit):
         main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
-              "--amendment", str(AMENDMENT_21), "--out", str(out)])  # fmt: skip
+              "--amendment", str(draft_path), "--out", str(out)])  # fmt: skip
     code = main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
-                 "--amendment", str(AMENDMENT_21), "--allow-draft", "--out", str(out)])  # fmt: skip
+                 "--amendment", str(draft_path), "--allow-draft", "--out", str(out)])  # fmt: skip
     assert code == 1  # 4 files, not 300
     result = json.loads(out.read_text())
     assert result["status"] == "DRAFT, not a gate result"
@@ -896,3 +924,13 @@ def test_cli_paderborn_g2_amendment_draft(
     with pytest.raises(SystemExit):
         main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
               "--out", str(out)])  # fmt: skip
+
+
+def test_cli_paderborn_g2_amendment_frozen(invented_two_systems: Path, tmp_path: Path) -> None:
+    out = tmp_path / "gate_G2_v051.json"
+    code = main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
+                 "--amendment", str(AMENDMENT_21), "--out", str(out)])  # fmt: skip
+    assert code == 1  # 4 invented files, not 300
+    result = json.loads(out.read_text())
+    assert result["criteria"] == "amendment 2.1"
+    assert result["passed"] is False

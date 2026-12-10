@@ -1,0 +1,29 @@
+{
+  "record": "Freeze record for protocol amendment 2.1 (v0.5.1), gate G2 criteria. Kept outside the two hashed files.",
+  "protocol_status": "FROZEN",
+  "frozen_on": "2026-12-10",
+  "amendment": {
+    "path": "docs/protocol/amendment-v0.5.1-g2-recording-length.md",
+    "sha256": "59b99a54795aa40ac417da9aad94abfc053be799a03a82879890ae23da2a43d1"
+  },
+  "config": {
+    "path": "docs/protocol/amendment-v0.5.1-config.json",
+    "sha256": "301c3bc522da291b34a2dc8b1411f9cd730eada067e8b48ce1fd294cb79ff5ac"
+  },
+  "amends": {
+    "path": "docs/protocol/amendment-v0.5-demodulation-band-selection.md",
+    "sha256": "34fc3dd2522d429c404d7ea5150df18f8631853a0535a646164ebedad1730f0a",
+    "config_sha256": "1d638e670cac6568a84ee1d41ee240f6d2528d1c0cf8ff78c8bad64cc63ef9fd",
+    "scope": "gate G2 only"
+  },
+  "owner_decisions": {
+    "decided_by": "project owner (ymesbah-blip)",
+    "drafting": "approved 2026-12-10 (decision card)",
+    "text_signoff_and_freeze": "approved 2026-12-10 (decision card: \"Sign off, freeze it\")",
+    "decision_register": "D-29"
+  },
+  "pr": "https://github.com/ymesbah-blip/-PumpGuard-AI/pull/25",
+  "draft_commit": "f92b9274694937589187661e2abd8efe58b9b809",
+  "g2_run_under_amendment_2": "FAILED 2026-12-10 (sample_ratio, 33 of 300 files); the authors saw that output and the diagnosis before drafting (amendment section 2)",
+  "experimentally_executed": false
+}
