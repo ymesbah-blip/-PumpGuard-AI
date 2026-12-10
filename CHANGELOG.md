@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed: owner decisions D-19 to D-26 (2026-12-10)
+- `docs/research/decision-register.md`: the eight review-finding proposals are now owner decisions,
+  D-24 to D-26 with conditions (email to the KAt researchers before any U8 claim; five separate
+  statuses for the Python downloader; a registered protocol before any `artificial_to_real` run).
+- `docs/research/progress-report.md`: status of 2026-12-10 (G0, G1, G4a, G4b, G5 pass; G2, G3, G6
+  blocked on approval and real files). Frozen amendment 2 and its config are unchanged.
+
 ### Changed: PR #15 follow-ups (decision D-27)
 - README: the ESP twin section is marked as a synthetic preview outside the v0.5 evidence.
 - `.github/workflows/pages.yml` runs only by hand; a push to `main` no longer tries to publish the
