@@ -124,3 +124,14 @@ def test_nearest_centroid_validates():
         NearestCentroid([])
     with pytest.raises(ValueError, match="equally long"):
         NearestCentroid(["kurtosis"]).fit(X, y[:2])
+
+
+def test_single_feature_threshold_invariant_survives_optimised_mode():
+    # The constructor rejects an empty feature list; emptying it afterwards must still fail
+    # loudly with an explicit exception (not an assert that ``python -O`` would strip).
+    X, y = _toy()
+    model = SingleFeatureThreshold(["kurtosis"])
+    model.features = []
+    y_det = np.where(y == "healthy", "healthy", "damaged")
+    with pytest.raises(RuntimeError, match="features must be non-empty"):
+        model.fit(X, y_det)

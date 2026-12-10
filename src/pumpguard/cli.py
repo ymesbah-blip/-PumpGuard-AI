@@ -170,7 +170,8 @@ def _cmd_dataset(args: argparse.Namespace) -> int:
 
 def _cmd_bearing(args: argparse.Namespace) -> int:
     bearing = _bearing_from_args(args)
-    assert bearing is not None  # parser default guarantees a preset
+    if bearing is None:  # unreachable via main(): the parser defaults to a preset
+        raise ValueError("no bearing geometry: give --bearing or a full custom geometry")
     freqs = bearing.defect_frequencies(args.rpm)
     print(f"{bearing.name} at {args.rpm:g} rpm (kinematic, no slip):")
     labels = {
