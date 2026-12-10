@@ -6,6 +6,37 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Protocol freeze: amendment 2.1 (v0.5.1), gate G2 criteria
+- **Amendment 2.1 frozen on 2026-12-10** by the project owner (text signed off, decision D-29).
+- SHA-256 of `docs/protocol/amendment-v0.5.1-g2-recording-length.md`:
+  `59b99a54795aa40ac417da9aad94abfc053be799a03a82879890ae23da2a43d1`
+- SHA-256 of `docs/protocol/amendment-v0.5.1-config.json`:
+  `301c3bc522da291b34a2dc8b1411f9cd730eada067e8b48ce1fd294cb79ff5ac`
+- Machine-readable record: `docs/protocol/amendment-v0.5.1-freeze-record.json`. Amendment 2 files
+  and hashes unchanged.
+
+### Added: amendment 2.1 (v0.5.1), gate G2 recording length (decision D-29)
+- `docs/protocol/amendment-v0.5.1-g2-recording-length.md` and `amendment-v0.5.1-config.json`,
+  drafted and then frozen on 2026-12-10. The first G2 run (2026-12-10) failed the sample-ratio rule on
+  33 of 300 files: their 64 kHz recording is 4.004–4.33 s long while force, torque and speed are
+  4.0 s. The motor-current fundamental puts the 64 kHz rate at 63 969–64 026 Hz, so the rule's
+  premise (both systems record equally long) is false. The amendment replaces it with G2.3 and G2.4;
+  the frozen amendment 2 files and hashes are unchanged.
+- `check_gate_g2(..., amendment=...)` evaluates G2.1–G2.6; without it, the amendment 2 criteria
+  (so the failed run stays reproducible). Both add the implied 64 kHz rate per file (evidence, not
+  a criterion) and a `provenance` report (inventory vs the frozen verification file, optional
+  archive MD5s, copy in the data folder) that never affects the verdict.
+- `load_g2_amendment` refuses a draft unless `allow_draft`; the output is then labelled
+  "DRAFT, not a gate result" with `passed: null`. A frozen amendment must match its freeze record
+  and `CHANGELOG.md`.
+- CLI: `pumpguard paderborn g2 ... [--amendment PATH] [--allow-draft] [--archives DIR]`; the
+  output file is never overwritten.
+- `scripts/protocol/diagnose_g2.py`: the read-only diagnosis behind the draft.
+
+### Changed
+- Gate G2: the archive-verification hash check is no longer a pass/fail entry. It was added in
+  the implementation and was not an amendment 2 criterion (amendment 2.1 section 4).
+
 ### Changed: PR #15 follow-ups (decision D-27)
 - README: the ESP twin section is marked as a synthetic preview outside the v0.5 evidence.
 - `.github/workflows/pages.yml` runs only by hand; a push to `main` no longer tries to publish the

@@ -21,9 +21,12 @@ __all__ = [
     "BandSets",
     "FrozenConfigError",
     "FrozenProtocol",
+    "G2Amendment",
     "candidate_bands",
     "default_config_path",
+    "default_g2_amendment_path",
     "load_frozen_protocol",
+    "load_g2_amendment",
     "sha256_file",
 ]
 
@@ -279,4 +282,130 @@ def load_frozen_protocol(
         amendment_sha256=amendment_sha,
         bands=bands,
         verified=True,
+    )
+
+
+@dataclass(frozen=True)
+class G2Amendment:
+    """Gate G2 criteria of amendment 2.1 (v0.5.1), read from its config.
+
+    ``draft`` is true when the config is not frozen; results computed with a draft
+    amendment are labelled "DRAFT, not a gate result".
+    """
+
+    config: dict[str, Any] = field(repr=False)
+    config_path: str
+    config_sha256: str
+    amendment_sha256: str
+    draft: bool
+
+    @property
+    def number(self) -> str:
+        return str(self.config["amendment_number"])
+
+    @property
+    def g2(self) -> dict[str, Any]:
+        value: dict[str, Any] = self.config["gates"]["G2"]
+        return value
+
+
+def default_g2_amendment_path() -> Path:
+    """``docs/protocol/amendment-v0.5.1-config.json`` of a source checkout."""
+    return Path(__file__).resolve().parents[3] / "docs/protocol/amendment-v0.5.1-config.json"
+
+
+def load_g2_amendment(
+    config_path: str | Path | None = None,
+    *,
+    base: FrozenProtocol,
+    allow_draft: bool = False,
+    freeze_record: str | Path | None = None,
+    changelog: str | Path | None = None,
+    repo_root: str | Path | None = None,
+) -> G2Amendment:
+    """Load the amendment 2.1 config for gate G2 and check it.
+
+    Always: its ``base_config_sha256`` and ``base_amendment_sha256`` equal the hashes of
+    the frozen amendment 2 that ``base`` was loaded from.
+
+    If ``protocol_status`` is ``FROZEN``: the SHA-256 of the config and of the amendment
+    Markdown equal the freeze record (default ``amendment-v0.5.1-freeze-record.json`` next
+    to the config), and both appear in ``CHANGELOG.md``.
+
+    If it is not frozen, loading is refused unless ``allow_draft`` is true.
+
+    Raises :class:`FrozenConfigError` listing every failed check.
+    """
+    cfg_path = Path(config_path) if config_path is not None else default_g2_amendment_path()
+    root = Path(repo_root) if repo_root is not None else cfg_path.resolve().parents[2]
+    raw = cfg_path.read_bytes()
+    config: dict[str, Any] = json.loads(raw.decode("utf-8"))
+    config_sha = hashlib.sha256(raw).hexdigest()
+    problems: list[str] = []
+
+    if config.get("base_config_sha256") != base.config_sha256:
+        problems.append(
+            f"base_config_sha256 {config.get('base_config_sha256')} is not the loaded "
+            f"amendment 2 config {base.config_sha256}"
+        )
+    if config.get("base_amendment_sha256") != base.amendment_sha256:
+        problems.append(
+            f"base_amendment_sha256 {config.get('base_amendment_sha256')} is not the loaded "
+            f"amendment 2 text {base.amendment_sha256}"
+        )
+    if "G2" not in config.get("gates", {}):
+        problems.append("config has no gates.G2")
+
+    status = config.get("protocol_status")
+    draft = status != "FROZEN"
+    amendment_sha = ""
+    md_path = root / str(config.get("amendment", ""))
+    if md_path.is_file():
+        amendment_sha = sha256_file(md_path)
+    else:
+        problems.append(f"amendment file not found: {md_path}")
+
+    if draft:
+        if not allow_draft:
+            problems.append(
+                f"amendment 2.1 config protocol_status is {status!r}, not FROZEN; it has not "
+                "been signed off (pass allow_draft only for a labelled DRAFT check)"
+            )
+    else:
+        record_path = (
+            Path(freeze_record)
+            if freeze_record is not None
+            else cfg_path.parent / "amendment-v0.5.1-freeze-record.json"
+        )
+        changelog_path = Path(changelog) if changelog is not None else root / "CHANGELOG.md"
+        record: dict[str, Any] = {}
+        if record_path.is_file():
+            record = json.loads(record_path.read_text(encoding="utf-8"))
+        else:
+            problems.append(f"freeze record not found: {record_path}")
+        if record:
+            if record.get("protocol_status") != "FROZEN":
+                problems.append("freeze record protocol_status is not FROZEN")
+            if config_sha != record.get("config", {}).get("sha256"):
+                problems.append(f"config SHA-256 {config_sha} does not match the freeze record")
+            if amendment_sha != record.get("amendment", {}).get("sha256"):
+                problems.append(
+                    f"amendment SHA-256 {amendment_sha} does not match the freeze record"
+                )
+        if changelog_path.is_file():
+            text = changelog_path.read_text(encoding="utf-8")
+            for label, digest in (("config", config_sha), ("amendment", amendment_sha)):
+                if digest and digest not in text:
+                    problems.append(f"{label} SHA-256 {digest} is not recorded in CHANGELOG")
+        else:
+            problems.append(f"CHANGELOG not found: {changelog_path}")
+
+    if problems:
+        raise FrozenConfigError(problems)
+    return G2Amendment(
+        config=config,
+        config_path=str(cfg_path),
+        config_sha256=config_sha,
+        amendment_sha256=amendment_sha,
+        draft=draft,
     )

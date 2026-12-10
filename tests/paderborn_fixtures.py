@@ -29,8 +29,15 @@ def write_mat(
     include_speed: bool = True,
     vibration_unit: str = "m/s^2",
     drop_vibration: bool = False,
+    mech_duration: float | None = None,
+    current_line_hz: float | None = None,
 ) -> Path:
-    """Write one invented file. Name must follow N.._M.._F.._<bearing>_<n>.mat."""
+    """Write one invented file. Name must follow N.._M.._F.._<bearing>_<n>.mat.
+
+    ``mech_duration`` (default ``duration``) sets the length of the 4 kHz channels, so a
+    file can have a longer 64 kHz recording than 4 kHz one, as some real files do.
+    ``current_line_hz`` adds a unit sine at that frequency to both phase currents.
+    """
     stem = path.stem
     condition_code, bearing = stem[:11], stem.split("_")[3]
     nominal = 900.0 if condition_code.startswith("N09") else 1500.0
@@ -47,12 +54,17 @@ def write_mat(
             n_vanes=1,
         )
     )
-    n_mech = int(4_000 * duration)
+    n_mech = int(4_000 * (duration if mech_duration is None else mech_duration))
     rng = np.random.default_rng(seed + 1)
+    force = rng.normal(1000.0, 5.0, n_mech)  # draw order kept: same values as before
+    currents = [rng.normal(0, 1, sig.x.size) for _ in range(2)]
+    if current_line_hz is not None:
+        t = np.arange(sig.x.size) / 64_000.0
+        currents = [c + 3.0 * np.sin(2 * np.pi * current_line_hz * t) for c in currents]
     channels = [
-        ("force", "N", rng.normal(1000.0, 5.0, n_mech), "Mech_4kHz"),
-        ("phase_current_1", "A", rng.normal(0, 1, sig.x.size).astype(np.float32), "HostService"),
-        ("phase_current_2", "A", rng.normal(0, 1, sig.x.size).astype(np.float32), "HostService"),
+        ("force", "N", force, "Mech_4kHz"),
+        ("phase_current_1", "A", currents[0].astype(np.float32), "HostService"),
+        ("phase_current_2", "A", currents[1].astype(np.float32), "HostService"),
         ("temp_2_bearing_module", "degC", np.array([45.0]), "Temp"),
         ("torque", "Nm", rng.normal(0.7, 0.01, n_mech), "Mech_4kHz"),
     ]

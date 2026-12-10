@@ -697,7 +697,11 @@ def test_gate_G2_reports_each_check(invented_real3: Path, protocol: FrozenProtoc
     assert checks["sample_ratio"]["min"] == checks["sample_ratio"]["max"] == 16.0
     assert checks["vibration_length"]["files_failing"] == [f"{PRIMARY}_K001_2.mat"]  # 4.6 s
     assert checks["short_files"]["observed"] == []
-    assert not checks["archive_verification_file"]["passed"]
+    assert g2["criteria"] == "amendment 2"
+    # The archive hash was never an amendment 2 criterion: it is in the provenance report.
+    assert "archive_verification_file" not in checks
+    assert g2["provenance"]["is_gate"] is False
+    assert g2["provenance"]["copy_in_data_folder"] is False
     assert not g2["passed"]
 
 
@@ -748,3 +752,185 @@ def test_cli_paderborn_g2_and_cube(invented_real3: Path, tmp_path: Path) -> None
                  "--out", str(tmp_path / "g3")])  # fmt: skip
     assert code == 1
     assert json.loads((tmp_path / "g3" / "gate_G3.json").read_text())["folds_match"]
+
+
+# ------------------------------------------------- gate G2 under amendment 2.1 (draft)
+
+AMENDMENT_21 = REPO / "docs/protocol/amendment-v0.5.1-config.json"
+AMENDMENT_21_MD = REPO / "docs/protocol/amendment-v0.5.1-g2-recording-length.md"
+
+
+def _draft_copy(tmp_path: Path) -> Path:
+    """A DRAFT copy of the amendment 2.1 config, laid out like the repository."""
+    folder = tmp_path / "draft_repo" / "docs" / "protocol"
+    folder.mkdir(parents=True)
+    shutil.copy(AMENDMENT_21_MD, folder / AMENDMENT_21_MD.name)
+    cfg = json.loads(AMENDMENT_21.read_text())
+    cfg["protocol_status"] = "DRAFT"
+    path = folder / AMENDMENT_21.name
+    path.write_text(json.dumps(cfg))
+    return path
+
+
+def test_amendment_21_is_frozen_and_hash_verified(protocol: FrozenProtocol) -> None:
+    from pumpguard.bandselect import load_g2_amendment
+
+    frozen = load_g2_amendment(base=protocol)  # freeze record and CHANGELOG checked
+    assert not frozen.draft
+    assert frozen.config["frozen_on"] == "2026-12-10"
+
+
+@pytest.fixture(scope="module")
+def invented_two_systems(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Invented 900 rpm files; one has a 4.2 s 64 kHz recording and 4.0 s 4 kHz channels.
+
+    That is the pattern seen in 33 real files (amendment 2.1 section 1). Not Paderborn data.
+    """
+    from paderborn_fixtures import write_mat
+
+    root = tmp_path_factory.mktemp("invented_two_systems")
+    f_el = 4 * 900.0 * 0.995 / 60.0  # fixture speed channel is centred on 0.995 x nominal
+    for i, bearing in enumerate(list(_paderborn_bearings())[:3]):
+        write_mat(root / bearing / f"{PRIMARY}_{bearing}_1.mat", seed=i, duration=4.0,
+                  current_line_hz=f_el)  # fmt: skip
+    write_mat(root / "K001" / f"{PRIMARY}_K001_2.mat", seed=7, duration=4.2, mech_duration=4.0,
+              current_line_hz=f_el)  # fmt: skip
+    return root
+
+
+def test_amendment_21_loader_refuses_draft_and_foreign_base(
+    protocol: FrozenProtocol, tmp_path: Path
+) -> None:
+    from pumpguard.bandselect import FrozenConfigError, load_g2_amendment
+
+    draft_path = _draft_copy(tmp_path)
+    with pytest.raises(FrozenConfigError, match="not FROZEN"):
+        load_g2_amendment(draft_path, base=protocol)
+    draft = load_g2_amendment(draft_path, base=protocol, allow_draft=True)
+    assert draft.draft
+    assert draft.number == "2.1"
+    assert draft.g2["four_khz_expected_samples"] == 16000
+    cfg = json.loads(draft_path.read_text())
+    cfg["base_config_sha256"] = "0" * 64
+    other = tmp_path / "docs/protocol/a.json"
+    other.parent.mkdir(parents=True)
+    other.write_text(json.dumps(cfg))
+    with pytest.raises(FrozenConfigError, match="base_config_sha256"):
+        load_g2_amendment(other, base=protocol, allow_draft=True, repo_root=REPO)
+
+
+def test_amendment_21_loader_checks_freeze_record(protocol: FrozenProtocol, tmp_path: Path) -> None:
+    """A FROZEN amendment loads only if its hashes match the freeze record and CHANGELOG."""
+    import hashlib
+
+    from pumpguard.bandselect import FrozenConfigError, load_g2_amendment
+
+    cfg = json.loads(AMENDMENT_21.read_text())
+    cfg["protocol_status"] = "FROZEN"
+    path = tmp_path / "cfg.json"
+    path.write_text(json.dumps(cfg))
+    cfg_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    md_sha = hashlib.sha256((REPO / cfg["amendment"]).read_bytes()).hexdigest()
+    record = tmp_path / "record.json"
+    changelog = tmp_path / "CHANGELOG.md"
+    record.write_text(json.dumps({"protocol_status": "FROZEN", "config": {"sha256": cfg_sha},
+                                  "amendment": {"sha256": md_sha}}))  # fmt: skip
+    changelog.write_text(f"{cfg_sha}\n{md_sha}\n")
+    frozen = load_g2_amendment(path, base=protocol, freeze_record=record, changelog=changelog,
+                               repo_root=REPO)  # fmt: skip
+    assert not frozen.draft
+    changelog.write_text(f"{md_sha}\n")
+    with pytest.raises(FrozenConfigError, match="not recorded in CHANGELOG"):
+        load_g2_amendment(path, base=protocol, freeze_record=record, changelog=changelog,
+                          repo_root=REPO)  # fmt: skip
+
+
+def test_gate_G2_amendment_21_replaces_ratio_rule(
+    invented_two_systems: Path, protocol: FrozenProtocol, tmp_path: Path
+) -> None:
+    from pumpguard.bandselect import check_gate_g2, load_g2_amendment
+
+    long_file = f"{PRIMARY}_K001_2.mat"
+    old = check_gate_g2(invented_two_systems, protocol)
+    assert old["checks"]["sample_ratio"]["files_failing"] == [long_file]  # 16.8, not 16
+    amendment = load_g2_amendment(base=protocol)
+    new = check_gate_g2(invented_two_systems, protocol, amendment=amendment)
+    checks = new["checks"]
+    assert "sample_ratio" not in checks
+    assert checks["four_khz_length"]["criterion"] == "G2.3"
+    assert checks["four_khz_length"]["passed"]
+    assert checks["four_khz_length"]["min_samples"] == checks["four_khz_length"]["max_samples"]
+    assert checks["same_length_64khz"]["passed"]
+    assert checks["vibration_length"]["passed"]  # 4.2 s is within 10 % of 4 s
+    assert not checks["files"]["passed"]  # 4 invented files, 300 registered
+    assert not new["criteria_met"]
+    assert new["passed"] is False
+    assert "status" not in new
+    assert new["criteria"] == "amendment 2.1"
+    assert new["amendment_config_sha256"] == amendment.config_sha256
+    draft = load_g2_amendment(_draft_copy(tmp_path), base=protocol, allow_draft=True)
+    labelled = check_gate_g2(invented_two_systems, protocol, amendment=draft)
+    assert labelled["status"] == "DRAFT, not a gate result"
+    assert labelled["passed"] is None
+    # Evidence only: implied rate from the invented current line is 64 kHz.
+    fs = [r["implied_fs_hz"] for r in new["per_file"]]
+    assert all(abs(x - 64_000) < 64 for x in fs)
+    assert new["implied_sampling_rate"]["is_criterion"] is False
+
+
+def test_gate_G2_amendment_21_catches_unequal_channels(
+    protocol: FrozenProtocol, tmp_path: Path
+) -> None:
+    from paderborn_fixtures import write_mat
+    from pumpguard.bandselect import check_gate_g2, load_g2_amendment
+
+    write_mat(
+        tmp_path / "K001" / f"{PRIMARY}_K001_1.mat", seed=1, duration=4.0, mech_duration=3.9
+    )  # fmt: skip  (16 000 - 2.5 %)
+    amendment = load_g2_amendment(base=protocol)
+    checks = check_gate_g2(tmp_path, protocol, amendment=amendment)["checks"]
+    assert checks["four_khz_length"]["files_failing"] == [f"{PRIMARY}_K001_1.mat"]
+    assert checks["four_khz_length"]["files_unequal"] == []
+
+
+def test_provenance_report_compares_inventory_and_copy(tmp_path: Path) -> None:
+    from pumpguard.bandselect import provenance_report
+
+    frozen = REPO / "docs/results/paderborn-real3/paderborn_verification.json"
+    (tmp_path / "paderborn_verification.json").write_text("{}")
+    report = provenance_report(tmp_path, frozen_verification=frozen)
+    assert report["is_gate"] is False
+    assert report["local_inventory_complete"] is False
+    assert report["local_inventory_equals_frozen"] is False
+    assert report["copy_in_data_folder"] is True
+    assert report["copy_in_data_folder_sha256"] != report["frozen_verification_sha256"]
+
+
+def test_cli_paderborn_g2_amendment_draft(
+    invented_two_systems: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "gate_G2_draft.json"
+    draft_path = _draft_copy(tmp_path)
+    with pytest.raises(SystemExit):
+        main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
+              "--amendment", str(draft_path), "--out", str(out)])  # fmt: skip
+    code = main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
+                 "--amendment", str(draft_path), "--allow-draft", "--out", str(out)])  # fmt: skip
+    assert code == 1  # 4 files, not 300
+    result = json.loads(out.read_text())
+    assert result["status"] == "DRAFT, not a gate result"
+    assert result["passed"] is None
+    assert "not FROZEN" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
+              "--out", str(out)])  # fmt: skip
+
+
+def test_cli_paderborn_g2_amendment_frozen(invented_two_systems: Path, tmp_path: Path) -> None:
+    out = tmp_path / "gate_G2_v051.json"
+    code = main(["paderborn", "g2", str(invented_two_systems), "--config", str(CONFIG),
+                 "--amendment", str(AMENDMENT_21), "--out", str(out)])  # fmt: skip
+    assert code == 1  # 4 invented files, not 300
+    result = json.loads(out.read_text())
+    assert result["criteria"] == "amendment 2.1"
+    assert result["passed"] is False
