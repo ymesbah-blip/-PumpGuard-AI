@@ -16,7 +16,7 @@ All notable changes are documented here. The format follows
   figures, audit and labelled post-hoc tables in `docs/results/paderborn-real3-v0.5/`, listed in
   `NOTICE`. `scripts/protocol/g6_report.py` recomputes every statistic from the exports (all
   identical) and regenerates the figures.
-- Decision register D-30 (outcome) and D-31 (what follows, open); README, ROADMAP, 12-week
+- Decision register D-30 (outcome) and D-31 (review, then v0.5.0 release, then v0.6 twin Phase A); README, ROADMAP, 12-week
   roadmap and progress report updated.
 
 ### v0.5 gate G3 closed; G6 readiness report (real data, pre-check only)

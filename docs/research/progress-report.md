@@ -43,7 +43,7 @@ signals. They are not evidence about Paderborn, pumps or any real machine.
 | 4 | G1 review; G4a/G4b | PASS |
 | 5 | G5; G2/G3 scripts and approval request | G5 PASS; G2 PASS (after amendment 2.1) and G3 PASS, 2026-12-10 |
 | 6 | G6 | Done 2026-12-10 (about three weeks early): executed once, H1 not supported |
-| 7–8 | Report, independent review, release | Report written (this PR); independent review and v0.5.0 release pending (D-31) |
+| 7–8 | Report, independent review, release | Report written (this PR); next: independent review, then v0.5.0 release (D-31 decided) |
 | 10 | NOTICE, PR #12 follow-ups F1–F4 | NOTICE merged (PR #19, D-15); F1 done for the Python downloader (PR #17); F2–F4 open |
 
 Off-plan work: PR #14 (ESP digital twin) and PR #15 (PHDE) were merged into `main` by the owner
@@ -158,7 +158,7 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 ## 11. Decisions requiring the owner
 
 1. Review the G6 results PR; arrange the independent review (roadmap week 7).
-2. D-31: what follows the report (release timing, start of further v0.6 digital-twin work).
+2. D-31 decided: independent review, then v0.5.0 release, then v0.6 twin Phase A.
 3. D-24: review the email draft to the KAt researchers and supply the recipient address.
 4. Send the first-run `gate_G2.json` (amendment 2, FAIL) so it can be stored unchanged.
 
