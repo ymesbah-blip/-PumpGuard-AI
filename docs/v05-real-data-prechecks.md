@@ -6,8 +6,9 @@ runbook** and needs a separate explicit approval.
 > **Status 2026-12-10: G2 PASSED under frozen amendment 2.1** (closure record:
 > [`docs/results/paderborn-real3-v0.5/G2/`](results/paderborn-real3-v0.5/G2/README.md)). The first
 > run under amendment 2 failed the sample-ratio rule; see
-> [amendment 2.1](protocol/amendment-v0.5.1-g2-recording-length.md). G3 is next. G6 is blocked
-> until the owner gives separate approval. The SHA-256 check of `paderborn_verification.json`
+> [amendment 2.1](protocol/amendment-v0.5.1-g2-recording-length.md). **G3 PASSED** on 2026-12-10
+> ([`G3/`](results/paderborn-real3-v0.5/G3/README.md)). G6 is not part of this runbook: see
+> [`research/g6-readiness.md`](research/g6-readiness.md); it needs the owner's separate approval. The SHA-256 check of `paderborn_verification.json`
 > described below is now part of a provenance report that does not affect the verdict.
 
 Neither step computes a V1 outcome or any band other than the v0.4 default D0:

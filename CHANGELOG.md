@@ -6,6 +6,17 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.5 gate G3 closed; G6 readiness report (real data, pre-check only)
+- G3 **PASS** on 2026-12-10 (owner's run, commit `6c86524`): R0 = 0.4685836297141851 exactly
+  (tolerance 1e-9), outer folds identical to v0.4, 1 196 of 1 200 files, 4 765 segments and the same
+  4 rejected files as v0.4. Reports and closure record in `docs/results/paderborn-real3-v0.5/G3/`,
+  listed in `NOTICE`. Only D0 was computed; no V1 outcome.
+- `docs/research/g6-readiness.md`: gates G0–G5, frozen hashes, leakage tests, reproducibility
+  items, G6 commands and possible outcomes. G6 has not been run and needs the owner's approval.
+- Amendment 2 section 14 documentation: pointer in `docs/benchmark-protocol.md`, `ROADMAP.md`
+  v0.5 item, dataset card (inverter, pole pairs, charge-amplifier filter order).
+- `docs/research/progress-report.md`: gate status G2 PASS, G3 PASS, G6 ready.
+
 ### v0.5 gate G2 closed (real data, pre-check only)
 - G2 **PASS** under frozen amendment 2.1 on 2026-12-10 (owner's run on Windows): 300 files,
   1 196 segments, 4 kHz channels equal and 16 000–16 008 samples, phase currents as long as
@@ -44,6 +55,14 @@ All notable changes are documented here. The format follows
 ### Changed
 - Gate G2: the archive-verification hash check is no longer a pass/fail entry. It was added in
   the implementation and was not an amendment 2 criterion (amendment 2.1 section 4).
+
+### Changed: owner decisions D-19 to D-26 (2026-12-10)
+- `docs/research/decision-register.md`: the eight review-finding proposals are now owner decisions,
+  D-24 to D-26 with conditions (email to the KAt researchers before any U8 claim; five separate
+  statuses for the Python downloader; a registered protocol before any `artificial_to_real` run).
+- `docs/research/progress-report.md`: status of 2026-12-10 (G0, G1, G4a, G4b, G5 pass; G2, G3, G6
+  blocked until they run on the owner's machine); D-13 recorded as decided (G2 and G3 authorized,
+  G6 not). Frozen amendment 2 and its config are unchanged.
 
 ### Changed: PR #15 follow-ups (decision D-27)
 - README: the ESP twin section is marked as a synthetic preview outside the v0.5 evidence.

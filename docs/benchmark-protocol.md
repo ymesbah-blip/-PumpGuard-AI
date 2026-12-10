@@ -121,3 +121,16 @@ runs (same folds), which `tests/test_models.py` checks on synthetic data.
 
 Each `report.md` lists the package version, data files used and failed, the licence and the
 citation.
+
+## Amendment 2 (v0.5) and amendment 2.1 (v0.5.1): demodulation band selection at 900 rpm
+
+Frozen before any v0.5 result. Training-only selection of the envelope demodulation band by
+nested bearing-wise cross-validation on `real3` at `N09_M07_F10`, tested once against the v0.4
+default band (single confirmatory run, gate G6). Everything above stays unchanged for v0.4.
+
+- Protocol: [`protocol/amendment-v0.5-demodulation-band-selection.md`](protocol/amendment-v0.5-demodulation-band-selection.md),
+  config `protocol/amendment-v0.5-config.json`; hashes in `CHANGELOG.md` and
+  `protocol/amendment-v0.5-freeze-record.json`.
+- Gate G2 criteria replaced by [`protocol/amendment-v0.5.1-g2-recording-length.md`](protocol/amendment-v0.5.1-g2-recording-length.md)
+  (decision D-29).
+- Gate records and, after G6, results: [`results/paderborn-real3-v0.5/`](results/paderborn-real3-v0.5/).

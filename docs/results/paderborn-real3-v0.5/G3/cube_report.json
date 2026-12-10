@@ -1,0 +1,75 @@
+{
+  "conditions": [
+    "N09_M07_F10",
+    "N15_M01_F10",
+    "N15_M07_F04",
+    "N15_M07_F10"
+  ],
+  "n_files_selected": 1200,
+  "n_files_used": 1196,
+  "n_segments": 4765,
+  "failures": [
+    {
+      "file": "N15_M01_F10_K002_10.mat",
+      "error": "N15_M01_F10_K002_10.mat: 291847 samples = 4.560 s at the documented 64000 Hz, expected about 4 s (truncated file or wrong rate?)"
+    },
+    {
+      "file": "N15_M01_F10_KI16_4.mat",
+      "error": "N15_M01_F10_KI16_4.mat: 299038 samples = 4.672 s at the documented 64000 Hz, expected about 4 s (truncated file or wrong rate?)"
+    },
+    {
+      "file": "N15_M07_F04_KI16_1.mat",
+      "error": "N15_M07_F04_KI16_1.mat: 289013 samples = 4.516 s at the documented 64000 Hz, expected about 4 s (truncated file or wrong rate?)"
+    },
+    {
+      "file": "N15_M07_F04_KI16_16.mat",
+      "error": "N15_M07_F04_KI16_16.mat: 287568 samples = 4.493 s at the documented 64000 Hz, expected about 4 s (truncated file or wrong rate?)"
+    }
+  ],
+  "bands": [
+    [
+      6400,
+      25600
+    ]
+  ],
+  "cube_sha256": "a4dc8e9b70ad85a82b54648b934fa9a6deb668cf8d4cb3fa1f4e4c705930d0ee",
+  "v04_comparison": {
+    "n_files_used": [
+      1196,
+      1196
+    ],
+    "n_segments": [
+      4765,
+      4765
+    ],
+    "rejected_files": [
+      [
+        "N15_M01_F10_K002_10.mat",
+        "N15_M01_F10_KI16_4.mat",
+        "N15_M07_F04_KI16_1.mat",
+        "N15_M07_F04_KI16_16.mat"
+      ],
+      [
+        "N15_M01_F10_K002_10.mat",
+        "N15_M01_F10_KI16_4.mat",
+        "N15_M07_F04_KI16_1.mat",
+        "N15_M07_F04_KI16_16.mat"
+      ]
+    ],
+    "conditions": [
+      [
+        "N09_M07_F10",
+        "N15_M01_F10",
+        "N15_M07_F04",
+        "N15_M07_F10"
+      ],
+      [
+        "N09_M07_F10",
+        "N15_M01_F10",
+        "N15_M07_F04",
+        "N15_M07_F10"
+      ]
+    ],
+    "match": true
+  }
+}
