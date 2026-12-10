@@ -24,12 +24,15 @@ from ._config import (
     BandSets,
     FrozenConfigError,
     FrozenProtocol,
+    G2Amendment,
     candidate_bands,
     default_config_path,
+    default_g2_amendment_path,
     load_frozen_protocol,
+    load_g2_amendment,
 )
 from ._features import BandCube, band_feature_cube, segment_band_features
-from ._paderborn import build_paderborn_cube, check_gate_g2
+from ._paderborn import build_paderborn_cube, check_gate_g2, provenance_report
 from ._report import write_results
 from ._run import RunLog, check_gate_g3, run_band_selection
 from ._selection import (
@@ -66,6 +69,7 @@ __all__ = [
     "FoldFit",
     "FrozenConfigError",
     "FrozenProtocol",
+    "G2Amendment",
     "RunLog",
     "apply_delta_rule",
     "band_feature_cube",
@@ -77,15 +81,18 @@ __all__ = [
     "clopper_pearson",
     "decide",
     "default_config_path",
+    "default_g2_amendment_path",
     "evaluate_g4",
     "evaluate_g5",
     "fit_threshold",
     "load_frozen_protocol",
+    "load_g2_amendment",
     "marginal_interval",
     "outer_fold_of_bearing",
     "paired_bootstrap_delta",
     "permutation_p_value",
     "permutation_test",
+    "provenance_report",
     "pick_band",
     "reproducible_band",
     "run_arm",

@@ -306,18 +306,51 @@ def _cmd_paderborn_features(args: argparse.Namespace) -> int:
 
 
 def _cmd_paderborn_g2(args: argparse.Namespace) -> int:
-    from .bandselect import check_gate_g2, load_frozen_protocol
+    from .bandselect import check_gate_g2, load_frozen_protocol, load_g2_amendment
 
     protocol = load_frozen_protocol(args.config)
+    amendment = (
+        load_g2_amendment(args.amendment, base=protocol, allow_draft=args.allow_draft)
+        if args.amendment is not None
+        else None
+    )
     print(_PADERBORN_NOTICE)
-    result = check_gate_g2(args.root, protocol)
+    if amendment is not None and amendment.draft:
+        print("DRAFT amendment 2.1 (not signed off): the output is NOT a gate result.")
+    frozen_verification = (
+        Path(args.config).resolve().parents[2]
+        / "docs/results/paderborn-real3/paderborn_verification.json"
+    )
     out = Path(args.out)
+    if out.exists():
+        raise ValueError(f"{out} exists; choose a new file name (results are never overwritten)")
+
+    def progress(i: int, total: int, name: str) -> None:
+        if i == 1 or i == total or i % 50 == 0:
+            print(f"  [{i}/{total}] {name}", file=sys.stderr)
+
+    result = check_gate_g2(
+        args.root, protocol, amendment=amendment, frozen_verification=frozen_verification,
+        archives=args.archives, progress=progress,
+    )  # fmt: skip
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(f"Criteria: {result['criteria']}")
     for name, check in result["checks"].items():
-        print(f"  {name:<26} {'PASS' if check['passed'] else 'FAIL'}")
-    print(f"Gate G2: {'PASS' if result['passed'] else 'FAIL'}. Saved: {out}")
-    return 0 if result["passed"] else 1
+        label = check.get("criterion", "")
+        print(f"  {label:<5} {name:<22} {'PASS' if check['passed'] else 'FAIL'}")
+    prov = result["provenance"]
+    print(
+        "Provenance (not a gate): inventory equals frozen = "
+        f"{prov['local_inventory_equals_frozen']}, copy in data folder = "
+        f"{prov['copy_in_data_folder']}"
+    )
+    met = "met" if result["criteria_met"] else "NOT met"
+    if result["passed"] is None:
+        print(f"G2 criteria {met} (DRAFT, not a gate result). Saved: {out}")
+    else:
+        print(f"Gate G2: {'PASS' if result['passed'] else 'FAIL'}. Saved: {out}")
+    return 0 if result["criteria_met"] else 1
 
 
 def _cmd_paderborn_cube(args: argparse.Namespace) -> int:
@@ -656,6 +689,18 @@ def build_parser() -> argparse.ArgumentParser:
     pb_g2.add_argument("root", type=Path, help="folder containing the extracted .mat files")
     pb_g2.add_argument("--config", type=Path, required=True, help="frozen v0.5 config")
     pb_g2.add_argument("--out", default="outputs/v05/gate_G2.json")
+    pb_g2.add_argument(
+        "--amendment", type=Path, default=None,
+        help="amendment 2.1 config (G2 criteria G2.1-G2.6); default: amendment 2 criteria",
+    )  # fmt: skip
+    pb_g2.add_argument(
+        "--allow-draft", action="store_true",
+        help="accept an amendment that is not frozen; output is labelled DRAFT, not a gate result",
+    )  # fmt: skip
+    pb_g2.add_argument(
+        "--archives", type=Path, default=None,
+        help="folder with the original .rar archives (provenance report only)",
+    )  # fmt: skip
     pb_g2.set_defaults(func=_cmd_paderborn_g2)
     pb_cube = pb_sub.add_parser(
         "cube", help="v0.5 band-feature cube of real3 (d0 for gate G3; full only for G6)"

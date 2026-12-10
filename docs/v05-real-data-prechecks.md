@@ -3,6 +3,18 @@
 Authorized by the project owner on 2026-12-10 for G2 and G3 only. **G6 is not part of this
 runbook** and needs a separate explicit approval.
 
+> **Status 2026-12-10: G2 FAILED under amendment 2** (sample-ratio rule, 33 of 300 files; see
+> [draft amendment 2.1](protocol/amendment-v0.5.1-g2-recording-length.md)). G3 and G6 are
+> blocked. Do not rerun G2 until the owner has signed off amendment 2.1 and it is frozen; then:
+>
+> ```powershell
+> pumpguard paderborn g2 $DATA --config $CFG --amendment docs\protocol\amendment-v0.5.1-config.json --out outputs\v05\gate_G2_v051.json
+> ```
+>
+> The command refuses a draft amendment unless `--allow-draft` is given, and then labels its
+> output "DRAFT, not a gate result". The SHA-256 check of `paderborn_verification.json` described
+> below is now part of a provenance report that does not affect the verdict.
+
 Neither step computes a V1 outcome or any band other than the v0.4 default D0:
 
 - **G2** (`pumpguard paderborn g2`) reads sample counts of the 900 rpm files only: file count
