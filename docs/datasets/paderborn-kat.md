@@ -45,13 +45,19 @@ the dataset publication (Lessmeier et al., 2016) and the KAt-DataCenter web page
 ## Acquisition
 - **Machine:** modular test rig: electric motor, torque-measuring shaft, bearing test
   module, flywheel and load motor. Bearings run in the test module.
+- **Drive:** 425 W permanent-magnet synchronous motor, 4 pole pairs (electrical frequency
+  4 × rpm / 60: 60 Hz at 900 rpm, 100 Hz at 1 500 rpm), fed by a KEB Combivert 07F5E 1D-2B0A
+  inverter with 16 kHz switching frequency (Lessmeier et al. 2016, p. 7). v0.5 excludes every
+  candidate demodulation band that contains 16 kHz (amendment 2, section 8).
 - **Bearings:** deep-groove ball bearing type 6203, 8 balls. Geometry used here: ball diameter
   6.75 mm, pitch diameter 28.55 mm, contact angle 0°. Bearings came from several manufacturers
   (FAG, MTK, IBU); the publication reports 1–2 % variation of characteristic frequencies.
   At 1500 rpm: BPFO ≈ 76.4 Hz, BPFI ≈ 123.6 Hz (`pumpguard bearing --rpm 1500 --bearing 6203`).
 - **Vibration sensor:** PCB 336C04 piezoelectric accelerometer on an adapter at the top of the
   bearing module housing, main load direction. Kistler 5015A charge amplifier with 30 kHz
-  low-pass filter.
+  low-pass filter, 2nd order (order from the KAt rig page; filter type not stated). The
+  acquisition system's anti-alias filter and the accelerometer's frequency response are not
+  documented (amendment 2, open items U8 and U5).
 - **Channels and rates:** `vibration_1`, `phase_current_1` and `phase_current_2` at 64 kHz;
   `force`, `torque` and `speed` at 4 kHz; `temp_2_bearing_module` at 1 Hz.
 - **Units in the files:** not given. The `Unit` field is an empty MATLAB array for every

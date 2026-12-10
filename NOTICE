@@ -37,6 +37,8 @@ At the time of writing, these files are:
   docs/images/paderborn_real3.png      (figure of the real3 results)
   docs/results/paderborn-real3-v0.5/G2/ (v0.5 gate G2 reports: sample counts,
                                         implied sampling rates, closure record)
+  docs/results/paderborn-real3-v0.5/G3/ (v0.5 gate G3 reports: file and segment
+                                        counts, folds, R0, closure record)
 
 The real3 numbers quoted in README.md, CHANGELOG.md,
 docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the

@@ -11,10 +11,11 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 
 | Item | Value | Evidence |
 |---|---|---|
-| `main` | `01f63a9` (merge of PR #22, 2026-12-09 23:53 UTC) | `git log origin/main` |
-| Frozen amendment 2 and config | Unchanged: SHA-256 `34fc3dd2…` and `1d638e67…` equal the freeze record | `sha256sum` and `check_amendment2.py` on `01f63a9`, 2026-12-10 |
+| `main` | `486d305` (merge of PR #26, 2026-12-10 15:45 UTC) | `git log origin/main` |
+| Frozen amendment 2 and config | Unchanged: SHA-256 `34fc3dd2…` and `1d638e67…` equal the freeze record | `sha256sum` and `check_amendment2.py`, 2026-12-10 |
+| Frozen amendment 2.1 (G2 criteria, D-29) | Frozen 2026-12-10: `59b99a54…` and `301c3bc5…`, merged in PR #25 (`6c86524`) | `amendment-v0.5.1-freeze-record.json` |
 | `pumpguard.bandselect` | On `main` since the PR #16 merge `54226a8` | GitHub API; `src/pumpguard/bandselect/` |
-| This report's branch | `claude/project-thread-cjtw81`, from `01f63a9` | `git log` |
+| This report's branch | `claude/project-thread-t1vn24` (includes PR #24's branch), from `486d305` | `git log` |
 | Repository visibility | **Public** | GitHub API `private: false`, 2026-12-10 |
 
 ## 2. Gate status (G0–G6, amendment 2 section 13)
@@ -26,9 +27,9 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 | G4a | Synthetic positive control, 3 kHz resonance | **PASS** (synthetic only) | `docs/results/paderborn-real3-v0.5/synthetic/G4a/gate.json`; ΔBA 0.478, S2 95 % [0.393, 0.558], 1–9 kHz selected in 5 of 5 folds |
 | G4b | Synthetic positive control, 8 kHz resonance | **PASS** (synthetic only) | `…/synthetic/G4b/gate.json`; D0 kept in 5 of 5 folds, ΔBA 0.000 |
 | G5 | Synthetic negative control, ≤ 3 of 20 at p ≤ 0.05 | **PASS** (synthetic only) | `…/synthetic/G5/gate.json`; 0 of 20 (smallest p 0.065); seeds registered beforehand (D-28) |
-| G2 | Real-file counts (300 files, 1 196 segments at 900 rpm) | **BLOCKED** | Authorized by the owner on 2026-12-10 (D-13). Not yet run: the check code and runbook are in open PR #23, and the Paderborn files are only on the owner's machine |
-| G3 | R0 = 0.4685836297141851 ± 1e-9 and v0.4 folds | **BLOCKED** | Same as G2 |
-| G6 | Single confirmatory real-data run | **BLOCKED** | Needs G2 and G3 to pass, a pre-execution readiness report and the owner's separate explicit approval (D-14; the G2/G3 authorization does not cover G6). Not run |
+| G2 | Real-file counts (300 files, 1 196 segments at 900 rpm) | **PASS** (2026-12-10, under amendment 2.1) | First run under amendment 2 **FAILED** the sample-ratio rule (33 of 300 files; false premise, D-29); rerun under frozen amendment 2.1 passed G2.1–G2.6. Both on record: `docs/results/paderborn-real3-v0.5/G2/` (PR #26) |
+| G3 | R0 = 0.4685836297141851 ± 1e-9 and v0.4 folds | **PASS** (2026-12-10) | R0 difference 0.0; folds identical; 1 196 files, 4 765 segments, same 4 rejected files as v0.4. `docs/results/paderborn-real3-v0.5/G3/` |
+| G6 | Single confirmatory real-data run | **Ready, awaiting the owner's approval** (not run) | Readiness report [`g6-readiness.md`](g6-readiness.md); needs the owner's separate explicit approval (D-14) |
 
 The synthetic gates show that the implementation behaves as the protocol requires on generated
 signals. They are not evidence about Paderborn, pumps or any real machine.
@@ -40,8 +41,8 @@ signals. They are not evidence about Paderborn, pumps or any real machine.
 | 1 | PR #12 merged; amendment frozen; freeze PR merged | PASS, PR #13 merged 2026-12-09, about two weeks late |
 | 2–3 | `bandselect` core, statistics, report writer, L1–L13 | PASS (merged with G1) |
 | 4 | G1 review; G4a/G4b | PASS |
-| 5 | G5; G2/G3 scripts and approval request | G5 PASS; G2/G3 authorized 2026-12-10, scripts in PR #23, not yet run |
-| 6–8 | G6, report, release | BLOCKED by G2/G3 and approval |
+| 5 | G5; G2/G3 scripts and approval request | G5 PASS; G2 PASS (after amendment 2.1) and G3 PASS, 2026-12-10 |
+| 6–8 | G6, report, release | G6 ready; awaiting the owner's approval |
 | 10 | NOTICE, PR #12 follow-ups F1–F4 | NOTICE merged (PR #19, D-15); F1 done for the Python downloader (PR #17); F2–F4 open |
 
 Off-plan work: PR #14 (ESP digital twin) and PR #15 (PHDE) were merged into `main` by the owner
@@ -79,15 +80,15 @@ binding wording is in [`decision-register.md`](decision-register.md); evidence i
 The complete acquisition workflow (download, verify, extract, inventory) is **not validated**
 until it has been run against the actual dataset.
 
-## 6. Test results (`01f63a9` plus this branch's documentation changes, 2026-12-10, Python 3.13, Linux)
+## 6. Test results (this branch, 2026-12-10, Python 3.13, Linux)
 
 | Check | Result |
 |---|---|
-| `pytest` | 415 passed |
+| `pytest` | 426 passed |
 | `ruff check` | Pass |
-| `mypy --strict` (src) | Pass, 48 files |
+| `mypy --strict` (src) | Pass, 49 files |
 | `scripts/protocol/check_amendment2.py` | 99 passed, 0 failed |
-| CI on `main` `01f63a9` | 9 of 10 jobs success; the macOS job was cancelled (macOS now runs on `main` weekly and on demand, PR #18) |
+| CI on PRs #25 and #26 | 9 of 9 Linux and Windows jobs success; macOS skipped on PRs by policy (PR #18) |
 
 ## 7. Scientific evidence on record
 
@@ -97,6 +98,7 @@ until it has been run against the actual dataset.
 | 900 rpm degradation is specific to threshold rules | PASS (from committed JSON) | review findings §2 |
 | K001–K003 kurtosis 15–17 | NOT VERIFIED here (reported in the v0.4 README; feature table not committed) | review findings §1 |
 | `bandselect` behaves as specified on synthetic signals | PASS (synthetic only) | G4a, G4b, G5 |
+| Local Paderborn files reproduce the v0.4 evidence | PASS (counts, folds, R0 exact) | G2 and G3 records |
 | v0.5 hypothesis H1 on Paderborn | NOT VERIFIED (G6 not executed) | freeze record `experimentally_executed: false` |
 | Aliasing of inverter harmonics in the vibration channel | NOT VERIFIED (conditional on U8) | amendment 2 §5; D-24 |
 | Any result on real centrifugal pumps or ESPs | **None exists** | Paderborn is a bearing test rig |
@@ -114,8 +116,11 @@ until it has been run against the actual dataset.
 | #19 | NOTICE for CC BY-NC 4.0 results (D-15) | Merged 2026-12-09 |
 | #21 | PR #15 follow-ups (D-27) | Merged 2026-12-09 |
 | #22 | Synthetic controls G4a, G4b, G5 | Merged 2026-12-09 (`01f63a9`) |
-| #23 | G2 check and D0 cube builder for G3 (code only; no real-data run) | Open |
-| this branch | Owner decisions D-19–D-26, this report | PR to be opened |
+| #23 | G2 check and D0 cube builder for G3 (code only; no real-data run) | Merged 2026-12-10 |
+| #24 | Owner decisions D-19–D-26, this report | Open; its commits are included in the G3 closure PR |
+| #25 | Amendment 2.1 (G2 criteria), frozen | Merged 2026-12-10 (`6c86524`) |
+| #26 | G2 closure record | Merged 2026-12-10 (`486d305`) |
+| this branch | G3 closure, G6 readiness report, §14 documentation | PR to be opened |
 
 The #14 and #15 merges changed no file under `docs/protocol`, `src/pumpguard/bandselect`,
 `src/pumpguard/datasets`, `docs/results/paderborn-real3`, `scripts/protocol` or `NOTICE`
@@ -123,10 +128,9 @@ The #14 and #15 merges changed no file under `docs/protocol`, `src/pumpguard/ban
 
 ## 9. Dependencies and blockers
 
-1. G2/G3 (authorized, D-13): PR #23 (check code and runbook) and a run on the owner's machine, which holds the Paderborn files.
-2. G6: G2/G3 pass, a readiness report, then the owner's separate approval (D-14).
-3. D-24: the owner's review of the email draft and the recipient address.
-4. Live downloader test: a machine that can reach `zenodo.org`.
+1. G6: merge of the G3 closure PR, a tag for the run, then the owner's separate approval (D-14).
+2. D-24: the owner's review of the email draft and the recipient address.
+3. Live downloader test: a machine that can reach `zenodo.org`.
 
 ## 10. Long-term requirements (after v0.5; not started)
 
@@ -149,11 +153,12 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 
 ## 11. Decisions requiring the owner
 
-1. PR #23: review and merge, then run the G2/G3 commands from its runbook on your machine.
-2. D-24: review the email draft to the KAt researchers and supply the recipient address.
-3. D-14: G6, later, after G2/G3 pass and a readiness report.
+1. D-14: approve or decline G6, after reading [`g6-readiness.md`](g6-readiness.md).
+2. Merge the G3 closure PR (it includes PR #24).
+3. D-24: review the email draft to the KAt researchers and supply the recipient address.
+4. Send the first-run `gate_G2.json` (amendment 2, FAIL) so it can be stored unchanged.
 
 ## 12. Recommended next action
 
-Review PR #23, then run G2 and G3 on the machine that holds the Paderborn files and send back the
-gate outputs. After both pass, prepare the G6 readiness report. G6 is not run without separate approval.
+Read the G6 readiness report and decide on G6. If approved: merge the G3 closure PR, then run the
+commands in its section 8 once and send back `g6_results.zip`. G6 is not run without that approval.

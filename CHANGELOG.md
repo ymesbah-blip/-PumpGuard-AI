@@ -6,6 +6,17 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.5 gate G3 closed; G6 readiness report (real data, pre-check only)
+- G3 **PASS** on 2026-12-10 (owner's run, commit `6c86524`): R0 = 0.4685836297141851 exactly
+  (tolerance 1e-9), outer folds identical to v0.4, 1 196 of 1 200 files, 4 765 segments and the same
+  4 rejected files as v0.4. Reports and closure record in `docs/results/paderborn-real3-v0.5/G3/`,
+  listed in `NOTICE`. Only D0 was computed; no V1 outcome.
+- `docs/research/g6-readiness.md`: gates G0–G5, frozen hashes, leakage tests, reproducibility
+  items, G6 commands and possible outcomes. G6 has not been run and needs the owner's approval.
+- Amendment 2 section 14 documentation: pointer in `docs/benchmark-protocol.md`, `ROADMAP.md`
+  v0.5 item, dataset card (inverter, pole pairs, charge-amplifier filter order).
+- `docs/research/progress-report.md`: gate status G2 PASS, G3 PASS, G6 ready.
+
 ### v0.5 gate G2 closed (real data, pre-check only)
 - G2 **PASS** under frozen amendment 2.1 on 2026-12-10 (owner's run on Windows): 300 files,
   1 196 segments, 4 kHz channels equal and 16 000–16 008 samples, phase currents as long as
