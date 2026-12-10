@@ -89,7 +89,7 @@ archive verification for the Paderborn loader.
   SHA-256 check after loading. It now reads floats round-trip exactly. Found while testing the
   cube builder; the G4/G5 runs did not load cubes and are unaffected.
 
-### Added (continued)
+### Added: v0.5 band selection, synthetic controls and earlier entries
 - Synthetic controls of amendment 2 run once from commit `977139c` (synthetic data only):
   G4a, G4b and G5 all pass their frozen criteria. Results, per-gate `gate.json` and a README in
   `docs/results/paderborn-real3-v0.5/synthetic/`; runner `scripts/protocol/run_synthetic_controls.py`.
