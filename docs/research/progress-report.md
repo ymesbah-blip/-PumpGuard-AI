@@ -43,7 +43,7 @@ signals. They are not evidence about Paderborn, pumps or any real machine.
 | 4 | G1 review; G4a/G4b | PASS |
 | 5 | G5; G2/G3 scripts and approval request | G5 PASS; G2 PASS (after amendment 2.1) and G3 PASS, 2026-12-10 |
 | 6 | G6 | Done 2026-12-10 (about three weeks early): executed once, H1 not supported |
-| 7–8 | Report, independent review, release | Report merged (PR #28). Independent review done 2026-12-10: 0 critical, 3 major (M1 §9.4 diagnostic missing, M2 KA16 alternative explanation, M3 macOS CI), all addressed in the report; §9.4 and the C0 threshold check still need the owner's run. v0.5.0 prepared; release BLOCKED until macOS CI succeeds on the tag (hosted macOS runner not acquired on `dae305d`) |
+| 7–8 | Report, independent review, release | Report merged (PR #28). Independent review done 2026-12-10: 0 critical, 3 major (M1 §9.4 diagnostic missing, M2 KA16 alternative explanation, M3 macOS CI), all addressed in the report (PR #29). Follow-up review: Accept with minor revisions (0 critical, 0 major); its wording fixes in the next PR. §9.4 and the C0 threshold check still need the owner's run. Tag `v0.5.0` on `f7971e5`; release BLOCKED until macOS CI succeeds on the tag (hosted macOS runner not acquired so far) |
 | 10 | NOTICE, PR #12 follow-ups F1–F4 | NOTICE merged (PR #19, D-15); F1 done for the Python downloader (PR #17); F2–F4 open |
 
 Off-plan work: PR #14 (ESP digital twin) and PR #15 (PHDE) were merged into `main` by the owner

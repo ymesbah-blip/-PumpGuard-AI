@@ -186,7 +186,8 @@ the demodulation band on training bearings only fixes this. **It did not meet th
 criteria:** selected band 0.584 vs default band 0.525, difference +0.059 with a 95 % interval of
 [−0.033, +0.173] and permutation p = 0.20, so **H1 is not supported**. Behind the balanced
 accuracies are sensitivities of 0.28 (selected band) and 0.12 (default band) at specificities of
-0.89 and 0.93: at 900 rpm this rule is **not a usable detector** in any tested band. The small
+0.89 and 0.93; no arm reached a usable operating point at 900 rpm (best balance: sensitivity 0.49 at specificity
+0.78, the secondary all-condition arm). That is an engineering judgment, not a registered criterion. The small
 gain rests mainly on one bearing, and may partly reflect the default arm's threshold in one fold
 rather than the band. An independent review reproduced every statistic; one registered
 exploratory output (protocol §9.4) was not produced by the run and is recorded as a deviation.

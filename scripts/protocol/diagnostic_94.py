@@ -61,9 +61,11 @@ QUANTITIES = (
     "h5_norm",
     "bpfi_exact_norm",
     "bpfi_rule_peak_norm",
-    "bpfo_peak_nearer_h3",
-    "bpfi_peak_nearer_h5",
 )
+#: 0/1 indicators, summarised as proportions.
+FLAGS = ("bpfo_peak_nearer_h3", "bpfi_peak_nearer_h5", "h3_in_rule_window", "h5_in_rule_window")
+#: Relative tolerance of the optional cross-check against the G6 cube.
+CUBE_RTOL = 1e-9
 
 
 def _git(*args: str) -> str:
@@ -125,7 +127,38 @@ def spectrum_values(
     return out
 
 
-def run(root: Path, out: Path, selected_bands: Path, config: Path) -> dict[str, Any]:
+def cube_check(records: pd.DataFrame, cube_dir: Path) -> dict[str, Any]:
+    """Compare the 1 s rule-peak values with the G6 cube's ``bpfo``/``bpfi`` features."""
+    from pumpguard.bandselect import BandCube
+
+    cube = BandCube.load(cube_dir)
+    meta = cube.meta.reset_index(drop=True)
+    keys = zip(meta["source_file"].astype(str), meta["segment_index"].astype(int), strict=True)
+    pos = {key: j for j, key in enumerate(keys)}
+    seg = records[records["resolution"] == "segment_1s"]
+    ours, theirs = [], []
+    for r in seg.itertuples(index=False):
+        j = pos.get((r.source_file, int(r.segment_index)))
+        if j is None or (r.band_lo_hz, r.band_hi_hz) not in cube.bands:
+            continue
+        b = cube.band_index((r.band_lo_hz, r.band_hi_hz))
+        ours += [r.bpfo_rule_peak_norm, r.bpfi_rule_peak_norm]
+        theirs += [cube.bpfo[b, j], cube.bpfi[b, j]]
+    a, c = np.asarray(ours), np.asarray(theirs)
+    rel = np.abs(a - c) / np.maximum(np.abs(c), 1e-300) if a.size else np.array([np.nan])
+    return {
+        "cube_sha256": cube.sha256(),
+        "n_values_compared": int(a.size),
+        "n_segment_rows": int(len(seg)),
+        "max_relative_difference": float(np.nanmax(rel)),
+        "rtol": CUBE_RTOL,
+        "all_close": bool(a.size > 0 and np.allclose(a, c, rtol=CUBE_RTOL, atol=0.0)),
+    }
+
+
+def run(
+    root: Path, out: Path, selected_bands: Path, config: Path, cube_dir: Path | None = None
+) -> dict[str, Any]:
     protocol = load_frozen_protocol(config)
     geometry = BearingGeometry.from_preset(protocol.bearing_geometry)
     seg_len = int(round(float(protocol.config["segment_seconds"]) * protocol.fs_hz))
@@ -163,6 +196,8 @@ def run(root: Path, out: Path, selected_bands: Path, config: Path) -> dict[str, 
                         "label": prov["label"],
                         "rpm": rpm,
                         "band": f"{lo / 1000:g}-{hi / 1000:g} kHz",
+                        "band_lo_hz": int(lo),
+                        "band_hi_hz": int(hi),
                         "is_D0": (lo, hi) == D0,
                         "resolution": resolution,
                         "segment_index": k,
@@ -173,15 +208,17 @@ def run(root: Path, out: Path, selected_bands: Path, config: Path) -> dict[str, 
         raise SystemExit(f"no usable {CONDITION} recordings under {root}")
     records = pd.DataFrame(rows)
     keys = ["resolution", "band", "label"]
-    summary = (
-        records.groupby(keys, sort=True)[list(QUANTITIES)].quantile([0.25, 0.5, 0.75]).unstack()
-    )
+    groups = records.groupby(keys, sort=True)
+    summary = groups[list(QUANTITIES)].quantile([0.25, 0.5, 0.75]).unstack()
     summary.columns = [f"{q}_q{int(p * 100)}" for q, p in summary.columns]
-    summary.insert(0, "n", records.groupby(keys, sort=True).size())
+    summary = summary.join(groups[list(FLAGS)].mean().add_prefix("share_"))
+    summary.insert(0, "n", groups.size())
     summary = summary.reset_index()
+    by_bearing = records.groupby(["resolution", "band", "label", "bearing"], sort=True)
     per_bearing = (
-        records.groupby(["resolution", "band", "label", "bearing"], sort=True)[list(QUANTITIES)]
+        by_bearing[list(QUANTITIES)]
         .median()
+        .join(by_bearing[list(FLAGS)].mean().add_prefix("share_"))
         .reset_index()
     )
     out.mkdir(parents=True, exist_ok=True)
@@ -204,11 +241,14 @@ def run(root: Path, out: Path, selected_bands: Path, config: Path) -> dict[str, 
         "n_files_used": int(records["source_file"].nunique()),
         "n_bearings": int(records["bearing"].nunique()),
         "rejected_files": rejected,
+        "cube_cross_check": cube_check(records, cube_dir) if cube_dir is not None else None,
         "quantities": {
             "h3_norm, h5_norm": "envelope amplitude at the bin nearest exact 3x / 5x f_r",
             "bpfo_exact_norm, bpfi_exact_norm": "amplitude at the bin nearest exact BPFO / BPFI",
             "*_rule_peak_norm": "max in the rule's window f0 +/- max(3 bins, 2 % f0)",
             "*_peak_nearer_h3/h5": "1 if the rule's peak bin is nearer the shaft harmonic",
+            "h3/h5_in_rule_window": "1 if the shaft harmonic lies inside the rule's window",
+            "share_*": "proportion of records or segments with the indicator equal to 1",
             "normalisation": "divided by the median envelope amplitude over (0, 5 f0], as the rule",
         },
     }
@@ -224,11 +264,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--config", type=Path, default=REPO / "docs/protocol/amendment-v0.5-config.json"
     )
+    parser.add_argument(
+        "--cube", type=Path, help="G6 cube folder: check the 1 s values against its features"
+    )
     args = parser.parse_args(argv)
     if (args.out / "diagnostic_94.json").exists():
         raise SystemExit(f"{args.out} already holds a diagnostic; choose a new folder")
-    report = run(args.root, args.out, args.selected_bands, args.config)
-    print(json.dumps({k: report[k] for k in ("label", "n_files_used", "n_bearings")}, indent=2))
+    report = run(args.root, args.out, args.selected_bands, args.config, args.cube)
+    keys = ("label", "n_files_used", "n_bearings", "cube_cross_check")
+    print(json.dumps({k: report[k] for k in keys}, indent=2))
     return 0
 
 
