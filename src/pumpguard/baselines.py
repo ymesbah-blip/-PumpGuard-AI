@@ -127,7 +127,8 @@ class SingleFeatureThreshold:
             t, d, score = best_threshold(values[:, j], positive)
             if best is None or score > best[0]:
                 best = (score, feature, t, d)
-        assert best is not None
+        if best is None:  # unreachable: __init__ requires at least one feature
+            raise RuntimeError("no feature was evaluated; features must be non-empty")
         self.train_score_, self.feature_, self.threshold_, self.direction_ = best
         return self
 

@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Code-quality cleanup (no change to results)
+- Three `assert` statements that guarded internal invariants in `baselines.py`,
+  `twin/phde.py` and `cli.py` are now explicit checks that raise `RuntimeError` / `ValueError`,
+  so they also hold under `python -O`. Reachable behaviour is unchanged.
+- Direct unit tests for `pumpguard._validation` (`as_signal`, `require_positive`,
+  `require_band`), including boundary and invalid inputs, plus one test per replaced assert.
+- `docs/security-findings.md` records the disposition of each static-analysis security finding.
+  `bandselect/` and `scripts/protocol/` are frozen and were not touched.
+
 ### Post-G6 outputs and records (documentation only)
 - Outputs of `diagnostic_94.py` (§9.4, registered exploratory, D-32) and `c0_threshold_check.py`
   (post hoc, review M2), run once by the owner on 2026-12-10 from `29673c5`, archived in
