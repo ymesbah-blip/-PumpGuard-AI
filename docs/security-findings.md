@@ -54,21 +54,37 @@ There is no injection risk.
 
 These files are **frozen** and were deliberately not edited:
 
-- `src/pumpguard/bandselect/` is covered by the provenance check
-  `bandselect_unchanged_since_G1_merge` in `run_synthetic_controls.py`, which compares the
-  folder with the G1 merge commit. Any edit, even a harmless one, would turn that flag false
-  for every later run.
+- `src/pumpguard/bandselect/` is the band-selection implementation that produced the G6
+  result; it is byte-identical to the tag `v0.5-g6-run`. (The provenance flag
+  `bandselect_unchanged_since_G1_merge` written by `run_synthetic_controls.py` compares the
+  whole folder with the G1 merge. It was `true` for the archived G4a, G4b and G5 runs, but
+  the folder has had additive changes since then, so a new run would record `false` whether
+  or not this cleanup is applied.)
 - `scripts/protocol/` holds the scripts that produced the archived G2 to G6 evidence.
 
-A related robustness note (not a security issue): the git calls in `bandselect/_run.py` and
-`run_synthetic_controls.py` have no `timeout`, so a hung `git` process would block a run
-(`diagnostic_94.py` already uses `timeout=30`). This is recorded for a future protocol
-revision and is not changed here.
+#### Which `git` calls have a timeout
+
+A robustness point, not a security issue: a `git` process that hangs would block the caller.
+
+| Call site | Command | Timeout |
+|---|---|---|
+| `bandselect/_run.py`, `git_commit()` | `git rev-parse HEAD` | **none** |
+| `bandselect/_run.py`, `git_commit()` | `git status --porcelain --untracked-files=no` | **none** |
+| `scripts/protocol/run_synthetic_controls.py`, `_provenance()` | `git diff --quiet <G1 merge> HEAD -- src/pumpguard/bandselect` | **none** |
+| `scripts/protocol/diagnostic_94.py`, `_git()` | `git <args>` | `timeout=30` (already present) |
+
+The three calls without a timeout are recorded here for a future protocol revision and are
+not changed, because both files are frozen.
 
 ### B310: `urllib.request.urlopen` (1, accepted)
 
 `_http_opener` in `src/pumpguard/datasets/paderborn_fetch.py` only opens URLs built from the
 hard-coded constant `ZENODO_URL = "https://zenodo.org/records/15845309"` and archive names
 from the package's own manifest, so a `file:` or custom scheme cannot reach it. The call has a
-60 s timeout, and every downloaded archive is checked against the manifest MD5 before it is
-accepted (SHA-256 is also recorded). No change.
+60 s timeout. Every downloaded archive is compared with the MD5 checksum published for it
+in the manifest before it is accepted, and its SHA-256 is recorded.
+
+MD5 here is an **integrity check** against the published checksums: it detects truncated or
+corrupted downloads. It is **not** a strong cryptographic guarantee of authenticity, because
+MD5 is not collision-resistant and the checksums come from the same source as the data.
+Authenticity rests on HTTPS to the dataset's Zenodo record. No change.
