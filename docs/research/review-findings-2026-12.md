@@ -14,8 +14,9 @@ evaluation condition altered. The frozen amendment 2 (v0.5) and its config are u
 SHA-256 values still equal the freeze record (`34fc3dd2…` and `1d638e67…`), and
 `scripts/protocol/check_amendment2.py` reports 99 passed, 0 failed.
 
-Decision-register entries D-19 to D-26 carry the proposals below. All are **Proposed** until the
-owner accepts them.
+Decision-register entries D-19 to D-26 carry the proposals below. **The owner decided all eight on
+2026-12-10**, D-24 to D-26 with conditions; the register holds the binding wording. This file keeps
+the evidence as it stood on 2026-12-09.
 
 ---
 
@@ -163,7 +164,7 @@ healthy files. Until then the frozen 16 kHz band exclusion stays as it is.
 **Verified gap.** Only `scripts/paderborn/fetch_real3.ps1` (Windows PowerShell, `real3` only)
 downloaded archives. The Python package could verify archives but not fetch them.
 
-**Done on this branch.** `pumpguard.datasets.paderborn_fetch.download_archives` and
+**Done (merged in PR #17, `fc9cfeb`).** `pumpguard.datasets.paderborn_fetch.download_archives` and
 `pumpguard paderborn fetch DEST --task T`: downloads any task's archives from the Zenodo mirror,
 resumes partial files with HTTP range requests, retries, keeps an archive only when size and
 MD5 match the pinned manifest, and records SHA-256 (PR #12 follow-up F1). 10 tests with a fake
