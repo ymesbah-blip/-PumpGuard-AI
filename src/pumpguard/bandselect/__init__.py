@@ -29,6 +29,7 @@ from ._config import (
     load_frozen_protocol,
 )
 from ._features import BandCube, band_feature_cube, segment_band_features
+from ._paderborn import build_paderborn_cube, check_gate_g2
 from ._report import write_results
 from ._run import RunLog, check_gate_g3, run_band_selection
 from ._selection import (
@@ -68,8 +69,10 @@ __all__ = [
     "RunLog",
     "apply_delta_rule",
     "band_feature_cube",
+    "build_paderborn_cube",
     "binary_balanced_accuracy",
     "candidate_bands",
+    "check_gate_g2",
     "check_gate_g3",
     "clopper_pearson",
     "decide",

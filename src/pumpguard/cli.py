@@ -305,6 +305,50 @@ def _cmd_paderborn_features(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_paderborn_g2(args: argparse.Namespace) -> int:
+    from .bandselect import check_gate_g2, load_frozen_protocol
+
+    protocol = load_frozen_protocol(args.config)
+    print(_PADERBORN_NOTICE)
+    result = check_gate_g2(args.root, protocol)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    for name, check in result["checks"].items():
+        print(f"  {name:<26} {'PASS' if check['passed'] else 'FAIL'}")
+    print(f"Gate G2: {'PASS' if result['passed'] else 'FAIL'}. Saved: {out}")
+    return 0 if result["passed"] else 1
+
+
+def _cmd_paderborn_cube(args: argparse.Namespace) -> int:
+    from .bandselect import build_paderborn_cube, load_frozen_protocol
+
+    protocol = load_frozen_protocol(args.config)
+    out = Path(args.out)
+    if (out / "cube.npz").exists():
+        raise ValueError(f"{out} already holds a cube; choose a new folder")
+    bands = [protocol.bands.d0] if args.bands == "d0" else list(protocol.bands.full)
+    provenance = Path(args.config).resolve().parents[2] / "docs/results/paderborn-real3"
+    print(_PADERBORN_NOTICE)
+
+    def progress(i: int, total: int, name: str) -> None:
+        if i == 1 or i == total or i % 100 == 0:
+            print(f"  [{i}/{total}] {name}", file=sys.stderr)
+
+    cube, report = build_paderborn_cube(
+        args.root, protocol, bands=bands,
+        v04_provenance=provenance / "feature_table_provenance.json", progress=progress,
+    )  # fmt: skip
+    cube.save(out)
+    (out / "cube_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    match = report["v04_comparison"]["match"]
+    print(
+        f"Saved {report['n_segments']} segments from {report['n_files_used']} files "
+        f"({len(report['failures'])} rejected, as v0.4: {match}) to {out}"
+    )
+    return 0 if match else 1
+
+
 def _cmd_benchmark(args: argparse.Namespace) -> int:
     import pandas as pd
 
@@ -477,7 +521,10 @@ def _cmd_bandselect(args: argparse.Namespace) -> int:
     cube = BandCube.load(args.features_dir)
     if args.g3_only:
         g3 = check_gate_g3(cube, protocol)
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "gate_G3.json").write_text(json.dumps(g3, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(g3, indent=2))
+        print(f"Gate G3: {'PASS' if g3['passed'] else 'FAIL'}. Saved: {args.out / 'gate_G3.json'}")
         return 0 if g3["passed"] else 1
     out = Path(args.out)
     if (out / "results.json").exists():
@@ -603,6 +650,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="nominal recording length in s for the integrity check (0 disables)",
     )  # fmt: skip
     pb_feats.set_defaults(func=_cmd_paderborn_features)
+    pb_g2 = pb_sub.add_parser(
+        "g2", help="v0.5 gate G2: file, sample and segment counts at 900 rpm (no features)"
+    )
+    pb_g2.add_argument("root", type=Path, help="folder containing the extracted .mat files")
+    pb_g2.add_argument("--config", type=Path, required=True, help="frozen v0.5 config")
+    pb_g2.add_argument("--out", default="outputs/v05/gate_G2.json")
+    pb_g2.set_defaults(func=_cmd_paderborn_g2)
+    pb_cube = pb_sub.add_parser(
+        "cube", help="v0.5 band-feature cube of real3 (d0 for gate G3; full only for G6)"
+    )
+    pb_cube.add_argument("root", type=Path, help="folder containing the extracted .mat files")
+    pb_cube.add_argument("--config", type=Path, required=True, help="frozen v0.5 config")
+    pb_cube.add_argument("--bands", choices=("d0", "full"), default="d0")
+    pb_cube.add_argument("--out", type=Path, default=Path("outputs/v05/cube_d0"))
+    pb_cube.set_defaults(func=_cmd_paderborn_cube)
 
     bench = sub.add_parser("benchmark", help="leakage-safe benchmark of baselines and models")
     bench.add_argument("features", nargs="?", help="feature table CSV (e.g. from paderborn)")

@@ -66,8 +66,10 @@ but each affects the exact numbers, so the owner should accept or change them be
 
 ## Not in this version
 
-- **Building the cube from the Paderborn `.mat` files.** It is the first step that reads real
-  data, so it is left for the G2 preparation (week 5) with the owner's approval.
+- ~~Building the cube from the Paderborn `.mat` files~~: added for G2/G3 as
+  `build_paderborn_cube` and `pumpguard paderborn cube` (see `docs/v05-real-data-prechecks.md`).
+  G2 compares the vibration length with each 4 kHz channel (force, torque, speed); the amendment
+  says "the 4 kHz channel", so all three are required to agree.
 - **The section 9.4 diagnostic** (exploratory, needs the raw 4 s records).
 - **Scripted G4a/G4b/G5 runs** and `docs/results/paderborn-real3-v0.5/synthetic/` (week 4).
 - Documentation updates listed in section 14 (benchmark-protocol pointer, ROADMAP, dataset card).

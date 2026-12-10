@@ -79,6 +79,17 @@ First run on measured data (Paderborn `real3`) under the fixed protocol and amen
 archive verification for the Paderborn loader.
 
 ### Added
+- v0.5 real-data pre-check tooling (authorized 2026-12-10, G2/G3 only): `pumpguard paderborn g2`
+  (gate G2 counts and ratios) and `pumpguard paderborn cube` (D0-only cube for G3, segmented
+  exactly as v0.4 and compared with the stored v0.4 provenance); `bandselect --g3-only` now
+  saves `gate_G3.json`. Runbook: `docs/v05-real-data-prechecks.md`.
+
+### Fixed
+- `BandCube.load` read `rpm` with pandas' default float parser, so a saved cube failed its own
+  SHA-256 check after loading. It now reads floats round-trip exactly. Found while testing the
+  cube builder; the G4/G5 runs did not load cubes and are unaffected.
+
+### Added: v0.5 band selection, synthetic controls and earlier entries
 - Synthetic controls of amendment 2 run once from commit `977139c` (synthetic data only):
   G4a, G4b and G5 all pass their frozen criteria. Results, per-gate `gate.json` and a README in
   `docs/results/paderborn-real3-v0.5/synthetic/`; runner `scripts/protocol/run_synthetic_controls.py`.

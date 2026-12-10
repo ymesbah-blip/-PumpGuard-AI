@@ -665,3 +665,86 @@ def test_synthetic_control_smoke(protocol: FrozenProtocol) -> None:
     assert sorted(healthy.meta["label"].value_counts().tolist()) == [5, 5, 5]
     assert evaluate_g5([0.5] * 17 + [0.01] * 3, protocol)["passed"]
     assert not evaluate_g5([0.5] * 16 + [0.01] * 4, protocol)["passed"]
+
+
+# ---------------------------------------------------------- real-data steps (invented files)
+
+
+@pytest.fixture(scope="module")
+def invented_real3(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One invented 4 s file per real3 bearing at 900 rpm, plus one at 1 500 rpm.
+
+    Not Paderborn data: see ``tests/paderborn_fixtures.py``.
+    """
+    from paderborn_fixtures import write_mat
+
+    root = tmp_path_factory.mktemp("invented_real3")
+    for i, bearing in enumerate(_paderborn_bearings()):
+        write_mat(root / bearing / f"{PRIMARY}_{bearing}_1.mat", seed=i, duration=4.0)
+        write_mat(root / bearing / f"N15_M07_F10_{bearing}_1.mat", seed=50 + i, duration=4.0)
+    write_mat(root / "K001" / f"{PRIMARY}_K001_2.mat", seed=99, duration=4.6)  # rejected
+    return root
+
+
+def test_gate_G2_reports_each_check(invented_real3: Path, protocol: FrozenProtocol) -> None:
+    from pumpguard.bandselect import check_gate_g2
+
+    g2 = check_gate_g2(invented_real3, protocol)
+    checks = g2["checks"]
+    assert checks["files"]["observed"] == 16
+    assert not checks["files"]["passed"]  # 16 invented files, 300 registered
+    assert checks["sample_ratio"]["passed"]
+    assert checks["sample_ratio"]["min"] == checks["sample_ratio"]["max"] == 16.0
+    assert checks["vibration_length"]["files_failing"] == [f"{PRIMARY}_K001_2.mat"]  # 4.6 s
+    assert checks["short_files"]["observed"] == []
+    assert not checks["archive_verification_file"]["passed"]
+    assert not g2["passed"]
+
+
+def test_paderborn_cube_d0_and_gate_G3_folds(
+    invented_real3: Path, protocol: FrozenProtocol
+) -> None:
+    from pumpguard.bandselect import build_paderborn_cube
+
+    cube, report = build_paderborn_cube(
+        invented_real3, protocol, bands=[D0], conditions=[PRIMARY, "N15_M07_F10"],
+        v04_provenance=REPO / "docs/results/paderborn-real3/feature_table_provenance.json",
+    )  # fmt: skip
+    assert report["n_files_selected"] == 31
+    assert [f["file"] for f in report["failures"]] == [f"{PRIMARY}_K001_2.mat"]
+    assert report["n_segments"] == 30 * 4
+    assert not report["v04_comparison"]["match"]  # invented files, not the v0.4 set
+    assert cube.bands == (D0,)
+    first = cube.meta.iloc[0]
+    assert first["sample_id"].endswith("-s00")
+    assert first["rpm_source"] == "measured_speed_channel"
+    g3 = check_gate_g3(cube, protocol)
+    assert g3["folds_match"]  # the fold assignment depends on bearing codes and labels only
+
+
+def test_cli_paderborn_g2_and_cube(invented_real3: Path, tmp_path: Path) -> None:
+    g2_out = tmp_path / "gate_G2.json"
+    assert main(["paderborn", "g2", str(invented_real3), "--config", str(CONFIG),
+                 "--out", str(g2_out)]) == 1  # fmt: skip
+    assert not json.loads(g2_out.read_text())["passed"]
+    cube_dir = tmp_path / "cube_d0"
+    assert (
+        main(
+            [
+                "paderborn",
+                "cube",
+                str(invented_real3),
+                "--config",
+                str(CONFIG),
+                "--out",
+                str(cube_dir),
+            ]
+        )
+        == 1
+    )  # fmt: skip  (invented set != v0.4 set)
+    assert (cube_dir / "cube_report.json").is_file()
+    assert BandCube.load(cube_dir).bands == (D0,)
+    code = main(["bandselect", str(cube_dir), "--config", str(CONFIG), "--g3-only",
+                 "--out", str(tmp_path / "g3")])  # fmt: skip
+    assert code == 1
+    assert json.loads((tmp_path / "g3" / "gate_G3.json").read_text())["folds_match"]
