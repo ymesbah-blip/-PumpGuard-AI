@@ -37,8 +37,12 @@ synthetic conditions, leakage-aware dataset builder, CI, community files.
 - ✅ Training-only demodulation band selection at 900 rpm on Paderborn `real3`, pre-registered as
   [amendment 2](docs/protocol/amendment-v0.5-demodulation-band-selection.md) (G2 criteria:
   amendment 2.1). Run once (G6, 2026-12-10): **H1 not supported** (ΔBA +0.059, 95 % [−0.033,
-  +0.173], p = 0.20). [Results and limitations](docs/results/paderborn-real3-v0.5/README.md).
-  Next on this question: harmonic proximity at 900 rpm (amendment 3, U7).
+  +0.173], p = 0.20; sensitivity 0.28 vs 0.12 at specificity 0.89 vs 0.93, so not a usable
+  detector at 900 rpm). Independently reviewed 2026-12-10.
+  [Results and limitations](docs/results/paderborn-real3-v0.5/README.md). Prepared for release v0.5.0.
+- Next on the real-data bearing track (kept in parallel with v0.6, not displaced by it):
+  amendment 3, shaft-harmonic proximity at 900 rpm (U7: longer records, narrower peak windows),
+  starting from the §9.4 diagnostic; close U5 (sensor response) and U8 (anti-alias filter).
 - Compare model attributions with physically expected features (e.g. BPFI ratio for an
   inner-race fault).
 - Model card for every published baseline.
