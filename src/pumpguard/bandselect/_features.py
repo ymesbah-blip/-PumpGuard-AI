@@ -170,7 +170,11 @@ class BandCube:
                 bpfo=np.asarray(data["bpfo"], dtype=np.float64),
                 bpfi=np.asarray(data["bpfi"], dtype=np.float64),
                 sk=np.asarray(data["sk"], dtype=np.float64),
-                meta=pd.read_csv(src / "segments.csv", dtype={"group_id": str, "label": str}),
+                meta=pd.read_csv(
+                    src / "segments.csv",
+                    dtype={"group_id": str, "label": str},
+                    float_precision="round_trip",
+                ),
             )
         stamp = src / "cube_sha256.txt"
         if stamp.is_file() and stamp.read_text(encoding="utf-8").strip() != cube.sha256():
