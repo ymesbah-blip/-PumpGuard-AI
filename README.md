@@ -178,6 +178,16 @@ MD5s and extracts them. The mirror is labelled CC BY 4.0, but the original licen
 > This is a **bearing test rig**, not a centrifugal pump. Results on it do not validate pump
 > diagnosis.
 
+### v0.5 pre-registered experiment: band selection at 900 rpm (negative result)
+
+The v0.4 envelope rule fails at 900 rpm (balanced accuracy 0.469). v0.5 tested, once and under a
+[frozen protocol](docs/protocol/amendment-v0.5-demodulation-band-selection.md), whether choosing
+the demodulation band on training bearings only fixes this. **It did not meet the pre-registered
+criteria:** selected band 0.584 vs default band 0.525, difference +0.059 with a 95 % interval of
+[−0.033, +0.173] and permutation p = 0.20, so **H1 is not supported**. The small gain rests mainly
+on one bearing. Full results, audit, figures, post-hoc analyses and limitations:
+[docs/results/paderborn-real3-v0.5](docs/results/paderborn-real3-v0.5/README.md).
+
 ## Learned models and the leakage experiment
 
 ```bash
@@ -267,7 +277,8 @@ machine or recording (`group_id`), never by segment, or reported accuracy will b
 v0.3 groundwork added the Paderborn loader, provenance validation and the leakage-safe
 baseline benchmark. v0.4.0 adds: learned models judged against those baselines and
 the random-vs-group split experiment. Still open after v0.4.0: independent real-data validation and a second
-dataset. Then v0.5 robustness
+dataset. v0.5 ran one pre-registered real-data experiment (band selection at 900 rpm;
+H1 not supported). Then v0.5 robustness
 and explainability, v0.6 a digital-twin prototype. Details and good first
 issues are in [ROADMAP.md](ROADMAP.md).
 

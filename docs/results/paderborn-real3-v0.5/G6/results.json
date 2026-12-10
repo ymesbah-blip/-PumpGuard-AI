@@ -1,0 +1,4064 @@
+{
+  "kind": "pumpguard.bandselect results (amendment 2, v0.5)",
+  "synthetic": false,
+  "protocol": {
+    "config_path": "docs\\protocol\\amendment-v0.5-config.json",
+    "config_sha256": "1d638e670cac6568a84ee1d41ee240f6d2528d1c0cf8ff78c8bad64cc63ef9fd",
+    "amendment_sha256": "34fc3dd2522d429c404d7ea5150df18f8631853a0535a646164ebedad1730f0a",
+    "primary_condition": "N09_M07_F10",
+    "delta": 0.05,
+    "inner_k": 4,
+    "inner_seed_base": 1000,
+    "outer_k": 5,
+    "outer_seed": 0,
+    "S1": {
+      "unit": "bearing",
+      "stratified": false,
+      "replicates": 1000,
+      "seed": 0,
+      "level": 0.95
+    },
+    "S2": {
+      "unit": "bearing",
+      "stratified_by_class": true,
+      "per_class_draws": 5,
+      "replicates": 10000,
+      "seed": 0,
+      "level": 0.95
+    },
+    "S3": {
+      "seed": 12345,
+      "permutations_registered": 9999
+    },
+    "deviations": []
+  },
+  "code": {
+    "pumpguard_version": "0.4.0",
+    "commit": "5fc3f8d910d4614cf7274815ccba82bd1a473778"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "data": {
+    "cube_sha256": "e567874200a157fbcb8381584f0cbbd4b5ce718bedf75797544952bc2120324f",
+    "n_segments": 4765,
+    "n_segments_primary": 1196,
+    "conditions": [
+      "N09_M07_F10",
+      "N15_M01_F10",
+      "N15_M07_F04",
+      "N15_M07_F10"
+    ],
+    "bearings": [
+      "K001",
+      "K002",
+      "K003",
+      "K004",
+      "K005",
+      "KA04",
+      "KA15",
+      "KA16",
+      "KA22",
+      "KA30",
+      "KI04",
+      "KI14",
+      "KI16",
+      "KI18",
+      "KI21"
+    ],
+    "bands_in_cube": 45
+  },
+  "outer_folds": {
+    "0": [
+      "K003",
+      "KA04",
+      "KI21"
+    ],
+    "1": [
+      "K005",
+      "KA16",
+      "KI14"
+    ],
+    "2": [
+      "K004",
+      "KA22",
+      "KI16"
+    ],
+    "3": [
+      "K001",
+      "KA30",
+      "KI04"
+    ],
+    "4": [
+      "K002",
+      "KA15",
+      "KI18"
+    ]
+  },
+  "gate_G3": {
+    "folds": {
+      "0": [
+        "K003",
+        "KA04",
+        "KI21"
+      ],
+      "1": [
+        "K005",
+        "KA16",
+        "KI14"
+      ],
+      "2": [
+        "K004",
+        "KA22",
+        "KI16"
+      ],
+      "3": [
+        "K001",
+        "KA30",
+        "KI04"
+      ],
+      "4": [
+        "K002",
+        "KA15",
+        "KI18"
+      ]
+    },
+    "folds_expected": {
+      "0": [
+        "K003",
+        "KA04",
+        "KI21"
+      ],
+      "1": [
+        "K005",
+        "KA16",
+        "KI14"
+      ],
+      "2": [
+        "K004",
+        "KA22",
+        "KI16"
+      ],
+      "3": [
+        "K001",
+        "KA30",
+        "KI04"
+      ],
+      "4": [
+        "K002",
+        "KA15",
+        "KI18"
+      ]
+    },
+    "folds_match": true,
+    "R0_ba_primary": 0.4685836297141851,
+    "R0_expected": 0.4685836297141851,
+    "abs_tolerance": 1e-09,
+    "R0_match": true,
+    "passed": true
+  },
+  "arms": {
+    "V1": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.5841359987169932,
+      "ci95_S1": [
+        0.44009696512919605,
+        0.7224877684040482
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.48327759197324416,
+        "balanced_accuracy": 0.5841359987169932,
+        "macro_f1": 0.4770996578744068,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            354,
+            45
+          ],
+          [
+            573,
+            224
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.3818770226537217,
+            "recall": 0.8872180451127819,
+            "f1": 0.5339366515837104,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.8327137546468402,
+            "recall": 0.2810539523212045,
+            "f1": 0.42026266416510316,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.6835443037974683,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.75,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.9625,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.0759493670886076,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.025,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 0.725,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.012658227848101266,
+          "n": 79
+        }
+      ],
+      "diagnosis": {
+        "balanced_accuracy": 0.4781971679617805,
+        "ci95_S1": [
+          0.3051301804804297,
+          0.6636035416737928
+        ],
+        "metrics": {
+          "n": 1196,
+          "accuracy": 0.4782608695652174,
+          "balanced_accuracy": 0.4781971679617805,
+          "macro_f1": 0.43805445663590553,
+          "labels": [
+            "healthy",
+            "outer",
+            "inner"
+          ],
+          "confusion_matrix": [
+            [
+              354,
+              45,
+              0
+            ],
+            [
+              235,
+              160,
+              3
+            ],
+            [
+              338,
+              3,
+              58
+            ]
+          ],
+          "per_class": {
+            "healthy": {
+              "precision": 0.3818770226537217,
+              "recall": 0.8872180451127819,
+              "f1": 0.5339366515837104,
+              "support": 399
+            },
+            "outer": {
+              "precision": 0.7692307692307693,
+              "recall": 0.4020100502512563,
+              "f1": 0.528052805280528,
+              "support": 398
+            },
+            "inner": {
+              "precision": 0.9508196721311475,
+              "recall": 0.14536340852130325,
+              "f1": 0.2521739130434782,
+              "support": 399
+            }
+          }
+        }
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            1000,
+            5000
+          ],
+          "threshold": 4.710250962202991,
+          "best_band_hz": [
+            1000,
+            5000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.646551724137931,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K001",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K004",
+                "KA16",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K002",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            1000,
+            3000
+          ],
+          "threshold": 4.7660846860924995,
+          "best_band_hz": [
+            1000,
+            3000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6272003858210755,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA04",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA30",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA22",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            1000,
+            5000
+          ],
+          "threshold": 5.012380829798092,
+          "best_band_hz": [
+            1000,
+            5000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6810344827586208,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K003",
+                "KA15",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K002",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            9000,
+            11000
+          ],
+          "threshold": 5.617441235219641,
+          "best_band_hz": [
+            9000,
+            11000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6844608593377066,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA15",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA04",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            2000,
+            4000
+          ],
+          "threshold": 3.7820774467700455,
+          "best_band_hz": [
+            2000,
+            4000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6577341300940439,
+          "inner_folds": [
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K003",
+                "KA30",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA16",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI16"
+              ]
+            }
+          ]
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          1000,
+          5000
+        ],
+        [
+          1000,
+          3000
+        ],
+        [
+          1000,
+          5000
+        ],
+        [
+          9000,
+          11000
+        ],
+        [
+          2000,
+          4000
+        ]
+      ]
+    },
+    "C0": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.5251381276277268,
+      "ci95_S1": [
+        0.4439725036286784,
+        0.6299065967599256
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.3904682274247492,
+        "balanced_accuracy": 0.5251381276277268,
+        "macro_f1": 0.35644390906051193,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            371,
+            28
+          ],
+          [
+            701,
+            96
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.3460820895522388,
+            "recall": 0.9298245614035088,
+            "f1": 0.504418762746431,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.7741935483870968,
+            "recall": 0.12045169385194479,
+            "f1": 0.20846905537459282,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.8607594936708861,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.7875,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.9625,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 0.075,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.0125,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 0.15,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 79
+        }
+      ],
+      "diagnosis": {
+        "balanced_accuracy": 0.3844556953522835,
+        "ci95_S1": [
+          0.29826637133347966,
+          0.5334684637316456
+        ],
+        "metrics": {
+          "n": 1196,
+          "accuracy": 0.38461538461538464,
+          "balanced_accuracy": 0.3844556953522835,
+          "macro_f1": 0.2882579025480327,
+          "labels": [
+            "healthy",
+            "outer",
+            "inner"
+          ],
+          "confusion_matrix": [
+            [
+              371,
+              28,
+              0
+            ],
+            [
+              321,
+              77,
+              0
+            ],
+            [
+              380,
+              7,
+              12
+            ]
+          ],
+          "per_class": {
+            "healthy": {
+              "precision": 0.3460820895522388,
+              "recall": 0.9298245614035088,
+              "f1": 0.504418762746431,
+              "support": 399
+            },
+            "outer": {
+              "precision": 0.6875,
+              "recall": 0.1934673366834171,
+              "f1": 0.30196078431372547,
+              "support": 398
+            },
+            "inner": {
+              "precision": 1.0,
+              "recall": 0.03007518796992481,
+              "f1": 0.058394160583941604,
+              "support": 399
+            }
+          }
+        }
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 6.522936026556792
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 17.74221611963762
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 6.948196628255345
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 8.134956096929516
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 6.924818519134397
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ]
+      ]
+    },
+    "V1-45": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.5841359987169932,
+      "ci95_S1": [
+        0.44009696512919605,
+        0.7224877684040482
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.48327759197324416,
+        "balanced_accuracy": 0.5841359987169932,
+        "macro_f1": 0.4770996578744068,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            354,
+            45
+          ],
+          [
+            573,
+            224
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.3818770226537217,
+            "recall": 0.8872180451127819,
+            "f1": 0.5339366515837104,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.8327137546468402,
+            "recall": 0.2810539523212045,
+            "f1": 0.42026266416510316,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.6835443037974683,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.75,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.9625,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.0759493670886076,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.025,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 0.725,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.012658227848101266,
+          "n": 79
+        }
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            1000,
+            5000
+          ],
+          "threshold": 4.710250962202991,
+          "best_band_hz": [
+            1000,
+            5000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.646551724137931,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K001",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K004",
+                "KA16",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K002",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            1000,
+            3000
+          ],
+          "threshold": 4.7660846860924995,
+          "best_band_hz": [
+            1000,
+            3000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6272003858210755,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA04",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA30",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA22",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            1000,
+            5000
+          ],
+          "threshold": 5.012380829798092,
+          "best_band_hz": [
+            1000,
+            5000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6810344827586208,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K003",
+                "KA15",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K002",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            9000,
+            11000
+          ],
+          "threshold": 5.617441235219641,
+          "best_band_hz": [
+            9000,
+            11000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6844608593377066,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA15",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA04",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            2000,
+            4000
+          ],
+          "threshold": 3.7820774467700455,
+          "best_band_hz": [
+            2000,
+            4000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6577341300940439,
+          "inner_folds": [
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K003",
+                "KA30",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA16",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI16"
+              ]
+            }
+          ]
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          1000,
+          5000
+        ],
+        [
+          1000,
+          3000
+        ],
+        [
+          1000,
+          5000
+        ],
+        [
+          9000,
+          11000
+        ],
+        [
+          2000,
+          4000
+        ]
+      ]
+    },
+    "V2": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.4211265302528593,
+      "ci95_S1": [
+        0.1988105310810066,
+        0.5809828199155882
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.3202341137123746,
+        "balanced_accuracy": 0.4211265302528593,
+        "macro_f1": 0.30167029232449794,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            289,
+            110
+          ],
+          [
+            703,
+            94
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.2913306451612903,
+            "recall": 0.7243107769423559,
+            "f1": 0.41552839683680803,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.46078431372549017,
+            "recall": 0.11794228356336262,
+            "f1": 0.1878121878121878,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.620253164556962,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.425,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.0379746835443038,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 0.025,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 0.05,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.6455696202531646,
+          "n": 79
+        }
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            23000,
+            27000
+          ],
+          "threshold": 3.029850439676643
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            23000,
+            27000
+          ],
+          "threshold": 9.823570332081188
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            21000,
+            25000
+          ],
+          "threshold": 8.581754115173137
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            23000,
+            27000
+          ],
+          "threshold": 7.433486631365208
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            21000,
+            25000
+          ],
+          "threshold": 4.800402287873624
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          23000,
+          27000
+        ],
+        [
+          23000,
+          27000
+        ],
+        [
+          21000,
+          25000
+        ],
+        [
+          23000,
+          27000
+        ],
+        [
+          21000,
+          25000
+        ]
+      ]
+    },
+    "V1_delta0": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.5841359987169932,
+      "ci95_S1": [
+        0.44009696512919605,
+        0.7224877684040482
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.48327759197324416,
+        "balanced_accuracy": 0.5841359987169932,
+        "macro_f1": 0.4770996578744068,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            354,
+            45
+          ],
+          [
+            573,
+            224
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.3818770226537217,
+            "recall": 0.8872180451127819,
+            "f1": 0.5339366515837104,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.8327137546468402,
+            "recall": 0.2810539523212045,
+            "f1": 0.42026266416510316,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.6835443037974683,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.75,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.9625,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.0759493670886076,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.025,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 0.725,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.012658227848101266,
+          "n": 79
+        }
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            1000,
+            5000
+          ],
+          "threshold": 4.710250962202991,
+          "best_band_hz": [
+            1000,
+            5000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.646551724137931,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K001",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K004",
+                "KA16",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K002",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            1000,
+            3000
+          ],
+          "threshold": 4.7660846860924995,
+          "best_band_hz": [
+            1000,
+            3000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6272003858210755,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA04",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA30",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA22",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            1000,
+            5000
+          ],
+          "threshold": 5.012380829798092,
+          "best_band_hz": [
+            1000,
+            5000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6810344827586208,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K003",
+                "KA15",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K002",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            9000,
+            11000
+          ],
+          "threshold": 5.617441235219641,
+          "best_band_hz": [
+            9000,
+            11000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6844608593377066,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA15",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA04",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            2000,
+            4000
+          ],
+          "threshold": 3.7820774467700455,
+          "best_band_hz": [
+            2000,
+            4000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.6577341300940439,
+          "inner_folds": [
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K003",
+                "KA30",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA16",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI16"
+              ]
+            }
+          ]
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          1000,
+          5000
+        ],
+        [
+          1000,
+          3000
+        ],
+        [
+          1000,
+          5000
+        ],
+        [
+          9000,
+          11000
+        ],
+        [
+          2000,
+          4000
+        ]
+      ]
+    },
+    "R0": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.4685836297141851,
+      "ci95_S1": [
+        0.3984272555175917,
+        0.5311547900922231
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.5986622073578596,
+        "balanced_accuracy": 0.4685836297141851,
+        "macro_f1": 0.4274658422259899,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            31,
+            368
+          ],
+          [
+            112,
+            685
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.21678321678321677,
+            "recall": 0.07769423558897243,
+            "f1": 0.11439114391143912,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.6505223171889839,
+            "recall": 0.8594730238393977,
+            "f1": 0.7405405405405406,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.0,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.0,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 0.2,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 0.1875,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.975,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.9240506329113924,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.9113924050632911,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.85,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.7125,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.6875,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.5316455696202531,
+          "n": 79
+        }
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 3.2629134394468635
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 2.8558748271476952
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 2.972031614125566
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 3.5228611376869923
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            6400,
+            25600
+          ],
+          "threshold": 2.784766366324759
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ],
+        [
+          6400,
+          25600
+        ]
+      ],
+      "per_condition": {
+        "N09_M07_F10": 0.4685836297141851,
+        "N15_M01_F10": 0.7714646464646464,
+        "N15_M07_F04": 0.7619382425529473,
+        "N15_M07_F10": 0.7635678391959799
+      },
+      "overall": 0.6913005922952162
+    },
+    "VG": {
+      "condition": "N09_M07_F10",
+      "balanced_accuracy": 0.6356480913702072,
+      "ci95_S1": [
+        0.47446377308504417,
+        0.7839957818770055
+      ],
+      "metrics": {
+        "n": 1196,
+        "accuracy": 0.5886287625418061,
+        "balanced_accuracy": 0.6356480913702072,
+        "macro_f1": 0.5865894784172662,
+        "labels": [
+          "healthy",
+          "damaged"
+        ],
+        "confusion_matrix": [
+          [
+            310,
+            89
+          ],
+          [
+            403,
+            394
+          ]
+        ],
+        "per_class": {
+          "healthy": {
+            "precision": 0.43478260869565216,
+            "recall": 0.7769423558897243,
+            "f1": 0.5575539568345323,
+            "support": 399
+          },
+          "damaged": {
+            "precision": 0.8157349896480331,
+            "recall": 0.49435382685069007,
+            "f1": 0.615625,
+            "support": 797
+          }
+        }
+      },
+      "per_bearing": [
+        {
+          "bearing": "K001",
+          "label": "healthy",
+          "accuracy": 0.7,
+          "n": 80
+        },
+        {
+          "bearing": "K002",
+          "label": "healthy",
+          "accuracy": 0.6455696202531646,
+          "n": 79
+        },
+        {
+          "bearing": "K003",
+          "label": "healthy",
+          "accuracy": 0.5625,
+          "n": 80
+        },
+        {
+          "bearing": "K004",
+          "label": "healthy",
+          "accuracy": 0.975,
+          "n": 80
+        },
+        {
+          "bearing": "K005",
+          "label": "healthy",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA04",
+          "label": "outer",
+          "accuracy": 0.975,
+          "n": 80
+        },
+        {
+          "bearing": "KA15",
+          "label": "outer",
+          "accuracy": 0.012658227848101266,
+          "n": 79
+        },
+        {
+          "bearing": "KA16",
+          "label": "outer",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KA22",
+          "label": "outer",
+          "accuracy": 0.012658227848101266,
+          "n": 79
+        },
+        {
+          "bearing": "KA30",
+          "label": "outer",
+          "accuracy": 0.2625,
+          "n": 80
+        },
+        {
+          "bearing": "KI04",
+          "label": "inner",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI14",
+          "label": "inner",
+          "accuracy": 0.0125,
+          "n": 80
+        },
+        {
+          "bearing": "KI16",
+          "label": "inner",
+          "accuracy": 0.4,
+          "n": 80
+        },
+        {
+          "bearing": "KI18",
+          "label": "inner",
+          "accuracy": 1.0,
+          "n": 80
+        },
+        {
+          "bearing": "KI21",
+          "label": "inner",
+          "accuracy": 0.25316455696202533,
+          "n": 79
+        }
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K004",
+            "K005",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI18"
+          ],
+          "test_bearings": [
+            "K003",
+            "KA04",
+            "KI21"
+          ],
+          "band_hz": [
+            2000,
+            4000
+          ],
+          "threshold": 3.439093321220062,
+          "best_band_hz": [
+            2000,
+            4000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.7460449968342628,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K001",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K004",
+                "KA16",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K002",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 1,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K004",
+            "KA04",
+            "KA15",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K005",
+            "KA16",
+            "KI14"
+          ],
+          "band_hz": [
+            1000,
+            3000
+          ],
+          "threshold": 4.0871934399490835,
+          "best_band_hz": [
+            1000,
+            3000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.7360954042572188,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA15",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K004",
+                "KA15",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA04",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA30",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA22",
+                "KI04"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train_bearings": [
+            "K001",
+            "K002",
+            "K003",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K004",
+            "KA22",
+            "KI16"
+          ],
+          "band_hz": [
+            2000,
+            4000
+          ],
+          "threshold": 3.487911896358021,
+          "best_band_hz": [
+            2000,
+            4000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.8042147842629824,
+          "inner_folds": [
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K003",
+                "KA15",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K002",
+                "K003",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA30",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI18"
+              ],
+              "validation": [
+                "K002",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train_bearings": [
+            "K002",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA15",
+            "KA16",
+            "KA22",
+            "KI14",
+            "KI16",
+            "KI18",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K001",
+            "KA30",
+            "KI04"
+          ],
+          "band_hz": [
+            2000,
+            4000
+          ],
+          "threshold": 3.328274115468476,
+          "best_band_hz": [
+            2000,
+            4000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.7714742659732504,
+          "inner_folds": [
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA16",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI18"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K003",
+                "K004",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI16",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA15",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA15",
+                "KA16",
+                "KA22",
+                "KI14",
+                "KI18",
+                "KI21"
+              ],
+              "validation": [
+                "K002",
+                "KA04",
+                "KI16"
+              ]
+            },
+            {
+              "train": [
+                "K002",
+                "K004",
+                "K005",
+                "KA04",
+                "KA15",
+                "KA22",
+                "KI14",
+                "KI16",
+                "KI18"
+              ],
+              "validation": [
+                "K003",
+                "KA16",
+                "KI21"
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train_bearings": [
+            "K001",
+            "K003",
+            "K004",
+            "K005",
+            "KA04",
+            "KA16",
+            "KA22",
+            "KA30",
+            "KI04",
+            "KI14",
+            "KI16",
+            "KI21"
+          ],
+          "test_bearings": [
+            "K002",
+            "KA15",
+            "KI18"
+          ],
+          "band_hz": [
+            1000,
+            3000
+          ],
+          "threshold": 3.198356288196178,
+          "best_band_hz": [
+            1000,
+            3000
+          ],
+          "fell_back_to_D0": false,
+          "inner_score_selected": 0.7750646679148601,
+          "inner_folds": [
+            {
+              "train": [
+                "K003",
+                "K004",
+                "K005",
+                "KA16",
+                "KA22",
+                "KA30",
+                "KI04",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K001",
+                "KA04",
+                "KI14"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K004",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA22",
+                "KI04",
+                "KI14",
+                "KI16"
+              ],
+              "validation": [
+                "K003",
+                "KA30",
+                "KI21"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K004",
+                "KA04",
+                "KA22",
+                "KA30",
+                "KI14",
+                "KI16",
+                "KI21"
+              ],
+              "validation": [
+                "K005",
+                "KA16",
+                "KI04"
+              ]
+            },
+            {
+              "train": [
+                "K001",
+                "K003",
+                "K005",
+                "KA04",
+                "KA16",
+                "KA30",
+                "KI04",
+                "KI14",
+                "KI21"
+              ],
+              "validation": [
+                "K004",
+                "KA22",
+                "KI16"
+              ]
+            }
+          ]
+        }
+      ],
+      "selected_bands_hz": [
+        [
+          2000,
+          4000
+        ],
+        [
+          1000,
+          3000
+        ],
+        [
+          2000,
+          4000
+        ],
+        [
+          2000,
+          4000
+        ],
+        [
+          1000,
+          3000
+        ]
+      ],
+      "per_condition": {
+        "N09_M07_F10": 0.6356480913702072,
+        "N15_M01_F10": 0.6029040404040404,
+        "N15_M07_F04": 0.8276607549407871,
+        "N15_M07_F10": 0.6195979899497488
+      },
+      "overall": 0.6713031602663251
+    }
+  },
+  "skipped_arms": [],
+  "primary": {
+    "BA_V1": 0.5841359987169932,
+    "BA_C0": 0.5251381276277268,
+    "S2": {
+      "delta_ba": 0.05899787108926635,
+      "ci95": [
+        -0.03266331658291455,
+        0.1733878048607699
+      ],
+      "replicates": 10000,
+      "seed": 0,
+      "per_class_draws": 5
+    },
+    "S3": {
+      "observed_ba": 0.5841359987169932,
+      "seed": 12345,
+      "permutations_requested": 9999,
+      "permutations_completed": 9999,
+      "k": 2005,
+      "p": 0.2006,
+      "exceedance_ci95_clopper_pearson": [
+        0.1927102491372386,
+        0.2085046654776984
+      ],
+      "bearings": [
+        "K001",
+        "K002",
+        "K003",
+        "K004",
+        "K005",
+        "KA04",
+        "KA15",
+        "KA16",
+        "KA22",
+        "KA30",
+        "KI04",
+        "KI14",
+        "KI16",
+        "KI18",
+        "KI21"
+      ]
+    }
+  },
+  "decision": {
+    "P1": false,
+    "P3": false,
+    "P2": false,
+    "H1_supported": false,
+    "outcome": "no_meaningful",
+    "conclusion": "H1 not supported: no meaningful improvement at the pre-registered criteria."
+  },
+  "R1": {
+    "modal_band_hz": [
+      1000,
+      5000
+    ],
+    "folds_overlapping": 4,
+    "folds": 5,
+    "R1": true
+  },
+  "secondary": {
+    "descriptive_only": true,
+    "inner_to_outer_optimism_V1": 0.07526031771288233,
+    "V1-45_selected_band_contains_16kHz": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "delta0_BA_V1": 0.5841359987169932
+  },
+  "run_log": [
+    {
+      "time_utc": "2026-12-10T17:16:45+00:00",
+      "event": "run started"
+    },
+    {
+      "time_utc": "2026-12-10T17:16:45+00:00",
+      "event": "config verified"
+    },
+    {
+      "time_utc": "2026-12-10T17:16:45+00:00",
+      "event": "outer folds built"
+    },
+    {
+      "time_utc": "2026-12-10T17:16:45+00:00",
+      "event": "gate G3 checked"
+    },
+    {
+      "time_utc": "2026-12-10T17:16:45+00:00",
+      "event": "arms started"
+    },
+    {
+      "time_utc": "2026-12-10T17:16:47+00:00",
+      "event": "arms finished"
+    },
+    {
+      "time_utc": "2026-12-10T17:16:47+00:00",
+      "event": "statistics started"
+    },
+    {
+      "time_utc": "2026-12-10T17:17:05+00:00",
+      "event": "permutation test started"
+    },
+    {
+      "time_utc": "2026-12-10T18:33:49+00:00",
+      "event": "permutation test finished"
+    },
+    {
+      "time_utc": "2026-12-10T18:33:49+00:00",
+      "event": "statistics finished"
+    },
+    {
+      "time_utc": "2026-12-10T18:33:49+00:00",
+      "event": "decision applied"
+    },
+    {
+      "time_utc": "2026-12-10T18:33:49+00:00",
+      "event": "run finished"
+    }
+  ]
+}

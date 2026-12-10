@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.5 G6 result: H1 not supported (real data, single pre-registered run)
+- G6 executed once on 2026-12-10 by the owner (tag `v0.5-g6-run` = `5fc3f8d`, no deviation, no
+  rerun). Registered conclusion: **"H1 not supported: no meaningful improvement at the
+  pre-registered criteria."** BA(V1) 0.584 [0.440, 0.722], BA(C0) 0.525 [0.444, 0.630],
+  ΔBA +0.059 (S2 95 % [−0.033, +0.173]), S3 p = 0.2006 (9 999 permutations). R1 holds (1–5 kHz)
+  but no band is adopted. Secondary arms are descriptive only; VG 0.636 at 900 rpm.
+- Original outputs stored byte for byte in `docs/results/paderborn-real3-v0.5/G6/`; write-up,
+  figures, audit and labelled post-hoc tables in `docs/results/paderborn-real3-v0.5/`, listed in
+  `NOTICE`. `scripts/protocol/g6_report.py` recomputes every statistic from the exports (all
+  identical) and regenerates the figures.
+- Decision register D-30 (outcome) and D-31 (review, then v0.5.0 release, then v0.6 twin Phase A); README, ROADMAP, 12-week
+  roadmap and progress report updated.
+
 ### v0.5 gate G3 closed; G6 readiness report (real data, pre-check only)
 - G3 **PASS** on 2026-12-10 (owner's run, commit `6c86524`): R0 = 0.4685836297141851 exactly
   (tolerance 1e-9), outer folds identical to v0.4, 1 196 of 1 200 files, 4 765 segments and the same

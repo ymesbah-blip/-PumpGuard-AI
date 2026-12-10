@@ -39,6 +39,9 @@ At the time of writing, these files are:
                                         implied sampling rates, closure record)
   docs/results/paderborn-real3-v0.5/G3/ (v0.5 gate G3 reports: file and segment
                                         counts, folds, R0, closure record)
+  docs/results/paderborn-real3-v0.5/README.md, G6/, figures/ and
+  g6_audit_posthoc.json                 (v0.5 G6 results, figures, audit and
+                                        post-hoc tables)
 
 The real3 numbers quoted in README.md, CHANGELOG.md,
 docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the
