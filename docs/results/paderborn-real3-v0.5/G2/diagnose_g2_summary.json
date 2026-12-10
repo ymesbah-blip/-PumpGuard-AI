@@ -1,0 +1,76 @@
+{
+  "ratio": {
+    "n_files": 300,
+    "n_outside_tolerance": 33,
+    "outside_tolerance": {
+      "n": 33,
+      "ratio_range": [
+        16.016436472720454,
+        17.32404224735954
+      ],
+      "vib_seconds_range": [
+        4.004359375,
+        4.33128125
+      ],
+      "mech_seconds_range": [
+        4.0,
+        4.002
+      ],
+      "four_khz_channels_equal_length": true,
+      "phase_currents_same_length_as_vibration": true,
+      "rasters_vibration_1": [
+        "HostService"
+      ],
+      "rasters_force": [
+        "Mech_4kHz"
+      ],
+      "implied_fs_hz_median": 64002.99666326996,
+      "implied_fs_hz_range": [
+        63968.620261227145,
+        64026.13615242042
+      ],
+      "fs_if_hypothesis_b_hz_range": [
+        64065.745890881815,
+        69296.16898943816
+      ]
+    },
+    "within_tolerance": {
+      "n": 267,
+      "ratio_range": [
+        15.998188292621977,
+        16.011245782831438
+      ],
+      "vib_seconds_range": [
+        3.999953125,
+        4.0043125
+      ],
+      "mech_seconds_range": [
+        4.00025,
+        4.00175
+      ],
+      "four_khz_channels_equal_length": true,
+      "phase_currents_same_length_as_vibration": true,
+      "rasters_vibration_1": [
+        "HostService"
+      ],
+      "rasters_force": [
+        "Mech_4kHz"
+      ],
+      "implied_fs_hz_median": 64000.86602541917,
+      "implied_fs_hz_range": [
+        63949.53603407627,
+        64093.516389271725
+      ],
+      "fs_if_hypothesis_b_hz_range": [
+        63992.75317048791,
+        64044.98313132575
+      ]
+    }
+  },
+  "provenance": {
+    "frozen_file_sha256": "77ad58199cd0789a78cc28c57b6853bb3d784049977aebac63440d2a17e797aa",
+    "local_inventory_complete": true,
+    "local_inventory_equals_frozen": true,
+    "copy_in_data_folder": false
+  }
+}

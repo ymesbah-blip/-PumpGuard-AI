@@ -3,18 +3,12 @@
 Authorized by the project owner on 2026-12-10 for G2 and G3 only. **G6 is not part of this
 runbook** and needs a separate explicit approval.
 
-> **Status 2026-12-10: G2 FAILED under amendment 2** (sample-ratio rule, 33 of 300 files; see
-> [draft amendment 2.1](protocol/amendment-v0.5.1-g2-recording-length.md)). G3 and G6 are
-> blocked until G2 passes. Amendment 2.1 was signed off and frozen on 2026-12-10. Rerun G2 once
-> under it (after pulling `main` with the frozen amendment):
->
-> ```powershell
-> pumpguard paderborn g2 $DATA --config $CFG --amendment docs\protocol\amendment-v0.5.1-config.json --out outputs\v05\gate_G2_v051.json
-> ```
->
-> The command refuses a draft amendment unless `--allow-draft` is given, and then labels its
-> output "DRAFT, not a gate result". The SHA-256 check of `paderborn_verification.json` described
-> below is now part of a provenance report that does not affect the verdict.
+> **Status 2026-12-10: G2 PASSED under frozen amendment 2.1** (closure record:
+> [`docs/results/paderborn-real3-v0.5/G2/`](results/paderborn-real3-v0.5/G2/README.md)). The first
+> run under amendment 2 failed the sample-ratio rule; see
+> [amendment 2.1](protocol/amendment-v0.5.1-g2-recording-length.md). G3 is next. G6 is blocked
+> until the owner gives separate approval. The SHA-256 check of `paderborn_verification.json`
+> described below is now part of a provenance report that does not affect the verdict.
 
 Neither step computes a V1 outcome or any band other than the v0.4 default D0:
 
@@ -43,8 +37,8 @@ py -m pip install -e ".[dev]"
 $DATA = "D:\path\to\paderborn\real3"     # folder with the extracted .mat files
 $CFG  = "docs\protocol\amendment-v0.5-config.json"
 
-# G2 (exit code 0 = PASS, 1 = FAIL)
-pumpguard paderborn g2 $DATA --config $CFG --out outputs\v05\gate_G2.json
+# G2 under amendment 2.1 (exit code 0 = PASS, 1 = FAIL); the output file is never overwritten
+pumpguard paderborn g2 $DATA --config $CFG --amendment docs\protocol\amendment-v0.5.1-config.json --out outputs\v05\gate_G2_v051.json
 
 # G3, only if G2 passed
 pumpguard paderborn cube $DATA --config $CFG --bands d0 --out outputs\v05\cube_d0
@@ -56,7 +50,7 @@ Do **not** run `pumpguard paderborn verify` on `$DATA` before G2: it rewrites
 
 ## What to send back
 
-`outputs\v05\gate_G2.json`, `outputs\v05\cube_d0\cube_report.json` and `outputs\v05\gate_G3.json`.
+`outputs\v05\gate_G2_v051.json`, `outputs\v05\cube_d0\cube_report.json` and `outputs\v05\gate_G3.json`.
 They hold counts, file names, the R0 value and the folds; no signals. Do not commit the cube
 (`outputs/` is ignored by Git); it is derived from CC BY-NC 4.0 data.
 

@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.5 gate G2 closed (real data, pre-check only)
+- G2 **PASS** under frozen amendment 2.1 on 2026-12-10 (owner's run on Windows): 300 files,
+  1 196 segments, 4 kHz channels equal and 16 000–16 008 samples, phase currents as long as
+  vibration, vibration 4 s ± 10 %, the four registered short files. Implied 64 kHz rate (evidence
+  only) median 64 001 Hz. Closure record, the passing report and the read-only diagnosis of the
+  first (amendment 2, FAIL) run are in `docs/results/paderborn-real3-v0.5/G2/`, listed in `NOTICE`.
+  No V1 outcome was computed. G3 is next; G6 still needs the owner's separate approval.
+
 ### Protocol freeze: amendment 2.1 (v0.5.1), gate G2 criteria
 - **Amendment 2.1 frozen on 2026-12-10** by the project owner (text signed off, decision D-29).
 - SHA-256 of `docs/protocol/amendment-v0.5.1-g2-recording-length.md`:
