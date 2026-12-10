@@ -33,7 +33,7 @@ import json
 import math
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -192,7 +192,7 @@ def run(root: Path, out: Path, selected_bands: Path, config: Path) -> dict[str, 
         "label": LABEL,
         "protocol_section": "amendment 2 section 9.4 (non-confirmatory)",
         "deviation": "D-32: not produced by the G6 run; produced afterwards by this script",
-        "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "pumpguard_version": __version__,
         "git_commit": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
