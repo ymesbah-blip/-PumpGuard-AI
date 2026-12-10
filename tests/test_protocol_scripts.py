@@ -72,6 +72,12 @@ def test_diagnostic_94_reproduces_cube_features_and_resolutions(tmp_path: Path) 
     assert {"healthy", "outer", "inner"} <= set(summary["label"])
     meta = json.loads((out / "diagnostic_94.json").read_text())
     assert "No decision depends on it" in meta["label"]
+    report = _load("post_g6_report")
+    assert report.main(["--diag", str(out), "--out", str(tmp_path / "rep")]) == 0
+    table = (tmp_path / "rep" / "diagnostic_94.md").read_text(encoding="utf-8")
+    assert "No decision depends on it" in table
+    assert "| record_4s | 6.4-25.6 kHz | healthy | 1 |" in table
+    assert (tmp_path / "rep" / "fig9_diagnostic_94.png").stat().st_size > 0
 
 
 def test_c0_threshold_check_shares(tmp_path: Path) -> None:
