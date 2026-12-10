@@ -10,7 +10,7 @@
 | **Primary hypothesis H1** | **Not supported.** Hypothesis acceptance: **no** |
 | **Registered conclusion** (amendment 2 §10.3) | **"H1 not supported: no meaningful improvement at the pre-registered criteria."** |
 
-| **Detection at 900 rpm** | V1: sensitivity **0.281**, specificity 0.887 (BA 0.584). C0: sensitivity **0.120**, specificity 0.930 (BA 0.525). At 900 rpm this rule is **not a usable detector** in any tested band |
+| **Detection at 900 rpm** | V1: sensitivity **0.281**, specificity 0.887 (BA 0.584). C0: sensitivity **0.120**, specificity 0.930 (BA 0.525). **No arm reached a usable operating point** at 900 rpm (best balance: VG, sensitivity 0.494 at specificity 0.777). This is an engineering judgment; no usability criterion was registered |
 
 The experiment ran to completion, and every confirmatory element (hypothesis, arms, folds,
 seeds, statistics, decision rules) followed the frozen protocol. **One registered output is
@@ -148,7 +148,8 @@ direction that the experiment cannot distinguish from chance, and that may come 
 control arm's threshold in one fold. It is not evidence for band selection. It is also not
 evidence against a small real effect that 15 bearings cannot resolve: with these intervals and
 this permutation null, H1 could have passed only if V1 had reached about 0.66–0.67 BA, a ΔBA of
-roughly **+0.14 or more** (minimum detectable effect, section 9).
+roughly **+0.14 or more** (smallest effect that could have met the registered criteria, section 9;
+a power-based minimum detectable effect would be larger).
 
 ## 5. Selected bands (RQ6, RQ7)
 
@@ -258,7 +259,8 @@ not produce (D-32; section 8.7). Testing it is the question reserved for amendme
 **8.2a Bearing-level view.** Calling a bearing damaged when most of its segments are called
 damaged, V1 detects 3 of 10 damaged bearings (KA04, KA16, KI18) and C0 1 of 10 (KA04); both
 clear all 5 healthy bearings. The two bearings on which the arms disagree both favour V1; an
-exact one-sided sign test on 2 of 2 gives p = 0.25. This is the effective sample behind ΔBA.
+exact one-sided sign test on 2 of 2 gives p = 0.25 (post hoc). Only two bearings change their
+majority call between the arms.
 
 **8.3 Dependence on single bearings (leave one bearing out).** ΔBA without each bearing in turn:
 +0.012 without KA16, +0.036 without KI18, +0.054 to +0.076 without any other bearing. The point
@@ -285,16 +287,31 @@ depends on either.
 
 | Script | What it produces | Status |
 |---|---|---|
-| `scripts/protocol/diagnostic_94.py` | **Registered exploratory output (amendment 2 §9.4), produced after G6.** For every 900 rpm recording, D0 and every band selected in G6: envelope amplitude at exact 3× and 5× f_r next to the BPFO and BPFI values (exact bin and the rule's peak), by class and bearing, for 1 s segments (1 Hz bins) and full 4 s records (0.25 Hz bins). Its 1 s peak values reproduce the cube's features | Not yet run; results will be added here unchanged |
-| `scripts/protocol/c0_threshold_check.py` | **Post hoc (review finding M2).** Per bearing at 900 rpm: D0 score quartiles and the share of segments above each of the five C0 thresholds. Checks the cube against the G6 hash first | Not yet run |
+| `scripts/protocol/diagnostic_94.py` | **Registered exploratory output (amendment 2 §9.4), produced after G6.** For every 900 rpm recording, D0 and every band selected in G6: envelope amplitude at exact 3× and 5× f_r next to the BPFO and BPFI values (exact bin and the rule's peak), by class and bearing, for 1 s segments (1 Hz bins) and full 4 s records (0.25 Hz bins). Its 1 s peak values equal the cube's features on invented test files; `--cube` checks this on the real cube | Not yet run; results will be added here unchanged |
+| `scripts/protocol/c0_threshold_check.py` | **Post hoc (review finding M2).** Per bearing at 900 rpm: D0 score quartiles and the share of segments above each of the five C0 thresholds. Checks the cube against the G6 hash first, and that each bearing's share above its own fold's threshold equals C0's G6 outcome | Not yet run |
+
+How to read the §9.4 output, fixed before it is seen:
+
+- **At 4 s the rule's window still holds the shaft harmonic.** The window half-width is
+  max(3 bins, 2 %) = 0.92 Hz at BPFO and 3× f_r is 0.81 Hz away, so the rule-peak values do not
+  separate the two lines at either resolution (column `h3_in_rule_window`). Only the exact-bin
+  values do.
+- **"Exact" BPFO and BPFI ignore rolling-element slip.** Typical slip of 1–2 % moves BPFO by
+  about 0.5–0.9 Hz, as much as the separation, so the exact-bin value can miss the real defect
+  line. Read it next to the rule-peak frequency (`*_rule_peak_hz`).
+- **Peak location is reported as a proportion** of records or segments (`*_peak_nearer_*`).
+- The output describes competing explanation 2 of amendment 2. It tests nothing; amendment 3 is
+  where that question becomes confirmatory.
 
 ## 9. Limitations
 
 - **Small sample.** 15 bearings, 5 per class; every interval is wide and the power to detect a
   small improvement is low. A negative result here does not show that band selection cannot help.
-- **Minimum detectable effect.** From the S1 half-width below V1 (about 0.14) and the permutation
-  null's 95th percentile (0.659), H1 could pass only if V1 reached about 0.66–0.67 BA, a ΔBA of
-  about +0.14 or more. Smaller real effects could not be shown by this design.
+- **Smallest effect that could have met the registered criteria.** From the S1 half-width below
+  V1 (about 0.14) and the permutation null's 95th percentile (0.659), H1 could pass only if V1
+  reached about 0.66–0.67 BA, a ΔBA of about +0.14 or more, with intervals and null as observed.
+  An effect of exactly that size would pass only about half the time, so a power-based (80 %)
+  minimum detectable effect would be larger. Smaller real effects could not be shown.
 - **S1 is the unstratified v0.4 bootstrap** (kept, as registered, for comparability). In 2 of
   1 000 replicates no healthy bearing is drawn, so BA reduces to sensitivity; the effect on the
   interval is negligible.
@@ -322,8 +339,10 @@ depends on either.
   the registered checks L1–L13 (the canaries and batch-invariance checks ran on synthetic data)
   or by the fold records of the real run (bearing-disjoint at both levels); the selected region
   was stable; the v0.4 reference was reproduced exactly.
-- It **does** show that at 900 rpm the envelope peak-ratio rule, in every tested band, is not a
-  usable detector on this rig (sensitivity ≤ 0.28 at specificity ≈ 0.89 for V1).
+- It **does** show, as an engineering judgment (no usability criterion was registered), that no
+  arm reached a usable operating point at 900 rpm on this rig: VG sensitivity 0.49 at specificity
+  0.78, V1 0.28 / 0.89, C0 0.12 / 0.93, R0 0.86 / 0.08. On unseen bearings only D0 and the
+  selected bands were evaluated; the other candidate bands were scored inside training folds only.
 - It **does not** show that band selection is useless in general, that a 1–5 kHz band is better,
   or that VG should replace anything.
 - It **does not** validate or invalidate PumpGuard-AI for pumps, ESPs or industrial diagnosis.
@@ -358,7 +377,7 @@ the registered conclusion. Changes made in response, all to documentation and re
 |---|---|
 | M1 §9.4 diagnostic missing; report claimed no deviation | Deviation recorded (D-32); claims corrected (top, section 2); `diagnostic_94.py` added (section 8.7) |
 | M2 KA16 gain may reflect C0's fold-1 threshold | Per-fold thresholds and the alternative explanation added (section 4); `c0_threshold_check.py` added |
-| M3 macOS CI not green | Release condition: v0.5.0 is published only after the full CI, macOS included, succeeds on the release tag (`release.yml`) |
+| M3 macOS CI not green | Release condition, checked by hand: the GitHub Release is published only after a manually started CI run on the `v0.5.0` tag succeeds, macOS included. `release.yml` runs after publication and gates only the PyPI build |
 | m1 "independent audit" | Renamed recomputation audit (section 3) |
 | m2, m3 S1 unstratified; S2 with 5 clusters | Limitations (section 9) |
 | m4 BA hides false negatives | Sensitivity and specificity added here and in every summary |
@@ -366,9 +385,13 @@ the registered conclusion. Changes made in response, all to documentation and re
 | m6 first G2 output not archived | Recorded in the [G2 record](G2/README.md); still requested from the owner |
 | m7 G6 code labelled 0.4.0 | Stated in the v0.5.0 release notes and CHANGELOG |
 | m8 frozen protocol shows "not yet executed" | Non-hashed pointer in [`docs/protocol/README.md`](../../protocol/README.md) |
-| R2, R3 | Minimum detectable effect (section 9); bearing-level view (section 8.2a) |
+| R2, R3 | Smallest effect that could have met the criteria (section 9); bearing-level view (section 8.2a) |
 | R4 | Section 13 |
 | R6, R7, R8 | Roadmap and progress report |
+
+A [follow-up review](../../research/reviews/2026-12-10-v05-g6-follow-up-review.md) of these
+corrections (Accept with minor revisions; 0 critical, 0 major) led to the wording in sections 4,
+8.2a, 8.7, 9 and 10 and to the cross-checks in the two scripts.
 
 ## 13. Reproduce G6
 

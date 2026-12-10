@@ -59,6 +59,28 @@ def check(cube: BandCube, thresholds: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(["label", "bearing"]).reset_index(drop=True)
 
 
+def self_consistency(table: pd.DataFrame, thresholds: pd.DataFrame, g6: Path) -> pd.DataFrame:
+    """Share above each bearing's own C0 fold threshold vs C0's G6 outcome for that bearing.
+
+    Checks the cube, the thresholds and the comparator together: the two shares must be equal.
+    """
+    folds = json.loads((g6 / "results.json").read_text(encoding="utf-8"))["outer_folds"]
+    fold_of = {b: int(f) for f, members in folds.items() for b in members}
+    pred = pd.read_csv(g6 / "outer_predictions.csv")
+    pred = pred[pred["operating_condition"] == CONDITION]
+    g6_share = pred.assign(d=pred["pred_C0"] == "damaged").groupby("group_id")["d"].mean()
+    t_of = dict(zip(thresholds.fold.astype(int), thresholds.threshold, strict=True))
+    out = table[["bearing"]].copy()
+    out["own_fold"] = out["bearing"].map(fold_of)
+    out["share_above_own"] = [
+        float(table.loc[i, f"share_above_fold{f}_{t_of[f]:.2f}"])
+        for i, f in zip(table.index, out["own_fold"], strict=True)
+    ]
+    out["c0_g6_share_damaged"] = out["bearing"].map(g6_share).astype(float)
+    out["consistent"] = np.isclose(out["share_above_own"], out["c0_g6_share_damaged"], atol=1e-12)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("cube_dir", type=Path, help="folder with cube.npz and segments.csv")
@@ -72,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     bands = pd.read_csv(args.g6 / "selected_bands.csv")
     c0 = bands[bands["arm"] == "C0"][["fold", "threshold"]].sort_values("fold")
     table = check(cube, c0)
+    consistency = self_consistency(table, c0, args.g6)
     args.out.mkdir(parents=True, exist_ok=True)
     table.to_csv(args.out / "c0_threshold_check.csv", index=False, lineterminator="\n")
     report = {
@@ -79,6 +102,8 @@ def main(argv: list[str] | None = None) -> int:
         "review_finding": "M2 (independent G6 review)",
         "cube_sha256": sha,
         "cube_matches_g6": sha == expected_sha,
+        "self_consistent_with_g6_c0": bool(consistency["consistent"].all()),
+        "self_consistency": consistency.to_dict(orient="records"),
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "condition": CONDITION,
         "c0_thresholds": {int(f): float(t) for f, t in zip(c0.fold, c0.threshold, strict=True)},
@@ -90,7 +115,8 @@ def main(argv: list[str] | None = None) -> int:
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print(table.round(3).to_string(index=False))
     print(f"cube matches the G6 cube: {report['cube_matches_g6']}")
-    return 0 if report["cube_matches_g6"] else 1
+    print(f"shares equal C0's G6 outcomes: {report['self_consistent_with_g6_c0']}")
+    return 0 if report["cube_matches_g6"] and report["self_consistent_with_g6_c0"] else 1
 
 
 if __name__ == "__main__":

@@ -6,12 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.5.0] - unreleased (published only after the full CI, macOS included, succeeds on the tag)
+## [0.5.0] - unreleased (to be published only after a manually started CI run on the tag succeeds, macOS included)
 
 v0.5.0 is a research release whose main content is a **negative pre-registered result**: on the
 Paderborn bearing rig at 900 rpm, training-only demodulation band selection did not improve the
-envelope rule at the registered criteria (H1 not supported), and the rule is not a usable
-detector at that speed in any tested band (sensitivity 0.28 at specificity 0.89). Paderborn is a
+envelope rule at the registered criteria (H1 not supported), and no arm reached a usable
+operating point at that speed (selected band: sensitivity 0.28 at specificity 0.89; best balance,
+the secondary all-condition arm: 0.49 at 0.78; a judgment, no usability criterion was registered). Paderborn is a
 bearing test rig; nothing here validates pump or ESP diagnosis. Release notes:
 `docs/releases/v0.5.0.md`.
 
@@ -19,6 +20,19 @@ bearing test rig; nothing here validates pump or ESP diagnosis. Release notes:
 still `pumpguard 0.4.0`; every G6 output records that label. Between `5fc3f8d` and v0.5.0,
 `src/pumpguard/` changes only in `_version.py`; the other changes are documentation and
 read-only scripts under `scripts/protocol/`.
+
+### Follow-up independent review (Accept with minor revisions)
+- Follow-up review of the corrections committed as
+  `docs/research/reviews/2026-12-10-v05-g6-follow-up-review.md`: 0 critical, 0 major, 5 minor.
+- Wording fixed: "minimum detectable effect" renamed (smallest effect that could have met the
+  criteria; a power-based value would be larger); the bearing-level view no longer called the
+  effective sample; "not a usable detector" stated as a judgment with every arm's operating point,
+  VG included; the macOS release condition described as a manual check (`release.yml` gates only
+  PyPI, after publication); interpretation caveats for the §9.4 output written before it is seen.
+- `diagnostic_94.py`: proportions instead of quartiles for 0/1 indicators, harmonic-in-window
+  flags in the summary, optional `--cube` cross-check against the G6 features.
+  `c0_threshold_check.py`: self-consistency check against C0's G6 outcomes.
+  `post_g6_report.py`: tables and a figure from both outputs.
 
 ### Independent review of the G6 result and corrections (decision D-32)
 - Independent review (2026-12-10) committed as
@@ -34,7 +48,7 @@ read-only scripts under `scripts/protocol/`.
   script `scripts/protocol/c0_threshold_check.py` (post hoc, descriptive, needs the cube).
 - Sensitivity and specificity next to BA in every summary; "independent audit" renamed
   recomputation audit; leakage wording limited to what was checked; limitations on S1
-  stratification, S2 small-cluster coverage and the minimum detectable effect (ΔBA ≈ +0.14);
+  stratification, S2 small-cluster coverage and the smallest effect that could have met the criteria (ΔBA ≈ +0.14);
   bearing-level view (V1 3 of 10 damaged bearings, C0 1 of 10; sign test p = 0.25); "Reproduce
   G6" section; `docs/protocol/README.md` records which frozen protocols have been executed.
 - Version 0.5.0 in `_version.py` and `CITATION.cff`.
