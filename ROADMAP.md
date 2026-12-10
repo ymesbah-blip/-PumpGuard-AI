@@ -34,10 +34,11 @@ synthetic conditions, leakage-aware dataset builder, CI, community files.
 - Sensitivity to noise, speed variation and severity (severity sweeps are already
   supported by the generator).
 - Kurtogram / spectral-kurtosis band selection for envelope analysis.
-- 🚧 Training-only demodulation band selection at 900 rpm on Paderborn `real3`, pre-registered as
+- ✅ Training-only demodulation band selection at 900 rpm on Paderborn `real3`, pre-registered as
   [amendment 2](docs/protocol/amendment-v0.5-demodulation-band-selection.md) (G2 criteria:
-  amendment 2.1). Gates G0–G5 passed; the single confirmatory run G6 awaits the owner's approval
-  ([gate records](docs/results/paderborn-real3-v0.5/)).
+  amendment 2.1). Run once (G6, 2026-12-10): **H1 not supported** (ΔBA +0.059, 95 % [−0.033,
+  +0.173], p = 0.20). [Results and limitations](docs/results/paderborn-real3-v0.5/README.md).
+  Next on this question: harmonic proximity at 900 rpm (amendment 3, U7).
 - Compare model attributions with physically expected features (e.g. BPFI ratio for an
   inner-race fault).
 - Model card for every published baseline.

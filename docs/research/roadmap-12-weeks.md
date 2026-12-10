@@ -1,5 +1,10 @@
 # PumpGuard-AI research roadmap: 12 weeks from 2026-11-23
 
+**Status on 2026-12-10:** weeks 1–6 done. G0–G5 passed (G2 after amendment 2.1), G6 executed
+once on 2026-12-10: **H1 not supported** ([results](../results/paderborn-real3-v0.5/README.md)).
+Week 7 (report and independent review) is in progress; weeks 8–12 unchanged. Decision D-31 (what
+follows the report) is open. The original status line follows.
+
 Status on 2026-11-22: v0.4.0 released; PR #12 (real3 evidence) merged into `main` as `0ca01b4`;
 amendment 2 (v0.5 band selection) **frozen** with 9 999 permutations, on branch
 `docs/amendment-2-v0.5` awaiting review and merge. Week 1 is done except that merge. Decisions are tracked in
