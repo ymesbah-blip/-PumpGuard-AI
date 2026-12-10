@@ -18,7 +18,8 @@ missing:** the non-confirmatory diagnostic of amendment 2 §9.4 (shaft harmonics
 defect peaks) was not implemented and was not produced by the run. This is a deviation, recorded
 as [D-32](../../research/decision-register.md); an earlier version of this page wrongly said
 "no deviation … every registered output exists". The diagnostic cannot change any decision. It
-is now produced separately, after G6, by `scripts/protocol/diagnostic_94.py` (section 8.7).
+was produced separately, after G6, by `scripts/protocol/diagnostic_94.py` and is reported as
+registered exploratory output in section 8.7.
 
 The answer to the primary question is negative under the criteria fixed before the run.
 Completing the experiment is not the same as supporting the hypothesis; this page reports both,
@@ -125,9 +126,10 @@ already includes 0.
   and K001–K003 are impulsive healthy bearings (D-19 note, section 7). An alternative
   explanation, **not verified**, is that these training bearings pushed C0's fold-1 threshold
   up, so that C0 missed KA16 because of training composition rather than because of the band.
-  Variability of this kind is not in the S2 interval (limitation 9 of the protocol). Whether
-  KA16's D0 scores exceed the other folds' C0 thresholds needs the feature cube; the descriptive
-  check is `scripts/protocol/c0_threshold_check.py` (section 8.7).
+  Variability of this kind is not in the S2 interval (limitation 9 of the protocol). The
+  post hoc check in section 8.7 found KA16's D0 scores below fold 1's threshold in all 80
+  segments (maximum 14.11) but above each other fold's threshold in 75–79 of 80. That strongly
+  supports this explanation; it is descriptive, not proof of a mechanism.
 - **V1 is not separated from its own null.** Under permuted bearing labels the complete nested
   procedure scores 0.500 on average (SD 0.095); 20 % of permutations reach 0.584 or more. The
   null is wide because 15 bearings in 5 folds of 3 give few distinct outcomes, which also causes
@@ -254,7 +256,8 @@ lie 0.81 Hz from shaft harmonics: BPFO 45.81 Hz vs 3 × f_r = 45.00 Hz, BPFI 74.
 and a peak window of ±max(3 bins, 2 %), the window around each defect frequency also covers a shaft
 harmonic, so healthy and damaged bearings can show similar "defect" peaks. That would cap any
 band choice. The protocol registered a descriptive look at exactly this (§9.4), which the run did
-not produce (D-32; section 8.7). Testing it is the question reserved for amendment 3.
+not produce (D-32). It was produced afterwards (section 8.7) and is consistent with this
+explanation without testing it. Testing it is the question reserved for amendment 3.
 
 **8.2a Bearing-level view.** Calling a bearing damaged when most of its segments are called
 damaged, V1 detects 3 of 10 damaged bearings (KA04, KA16, KI18) and C0 1 of 10 (KA04); both
@@ -280,17 +283,22 @@ energy and spectral content, but it is not tested here.
 
 ![Detection by operating condition](figures/fig8_conditions.png)
 
-**8.7 Outputs produced after G6 (pending the owner's run).** Two read-only scripts produce
-outputs that need the CC BY-NC recordings or the feature cube, so they run on the owner's
-machine. Neither refits a threshold, reselects a band or changes a G6 number, and no decision
-depends on either.
+### 8.7 Outputs produced after G6
+
+Two read-only scripts produce outputs that need the CC BY-NC recordings or the feature cube, so
+they ran on the owner's machine, once, on 2026-12-10 from commit `29673c5` with a clean tree.
+Neither refits a threshold, reselects a band or changes a G6 number. **No decision depends on
+either, and neither changes the registered conclusion "H1 not supported".** Files, hashes and
+the checks made on receipt: [`post-g6/`](post-g6/README.md). Both outputs passed their
+cross-checks against the G6 records: the §9.4 values equal the G6 cube's features (16 744 values,
+maximum relative difference 0.0), and C0's G6 outcomes are reproduced for all 15 bearings.
 
 | Script | What it produces | Status |
 |---|---|---|
-| `scripts/protocol/diagnostic_94.py` | **Registered exploratory output (amendment 2 §9.4), produced after G6.** For every 900 rpm recording, D0 and every band selected in G6: envelope amplitude at exact 3× and 5× f_r next to the BPFO and BPFI values (exact bin and the rule's peak), by class and bearing, for 1 s segments (1 Hz bins) and full 4 s records (0.25 Hz bins). Its 1 s peak values equal the cube's features on invented test files; `--cube` checks this on the real cube | Not yet run; results will be added here unchanged |
-| `scripts/protocol/c0_threshold_check.py` | **Post hoc (review finding M2).** Per bearing at 900 rpm: D0 score quartiles and the share of segments above each of the five C0 thresholds. Checks the cube against the G6 hash first, and that each bearing's share above its own fold's threshold equals C0's G6 outcome | Not yet run |
+| `scripts/protocol/diagnostic_94.py` | **Registered exploratory output (amendment 2 §9.4), produced after G6 (D-32).** For every 900 rpm recording, D0 and every band selected in G6: envelope amplitude at exact 3× and 5× f_r next to the BPFO and BPFI values (exact bin and the rule's peak), by class and bearing, for 1 s segments and full records | Run 2026-12-10; 300 records, 15 bearings, 7 bands, 10 472 rows |
+| `scripts/protocol/c0_threshold_check.py` | **Post hoc (review finding M2).** Per bearing at 900 rpm: D0 score quartiles and the share of segments above each of the five C0 thresholds | Run 2026-12-10 |
 
-How to read the §9.4 output, fixed before it is seen:
+How to read the §9.4 output, fixed before it was seen:
 
 - **At 4 s the rule's window still holds the shaft harmonic.** The window half-width is
   max(3 bins, 2 %) = 0.92 Hz at BPFO and 3× f_r is 0.81 Hz away, so the rule-peak values do not
@@ -302,6 +310,57 @@ How to read the §9.4 output, fixed before it is seen:
 - **Peak location is reported as a proportion** of records or segments (`*_peak_nearer_*`).
 - The output describes competing explanation 2 of amendment 2. It tests nothing; amendment 3 is
   where that question becomes confirmatory.
+
+**Resolution.** The "full record" joins every whole 1 s segment: 4 s (0.25 Hz bins) for 296 of
+300 records and 3 s (0.333 Hz bins) for 4 shorter records (K002, KA15, KA22 and KI21, one record
+each; the same records that leave those bearings with 79 segments in G6). Segment rows use 1 Hz
+bins. In the output files the full-record rows are labelled `record_4s` for all 300 records.
+
+**§9.4 result (registered exploratory, descriptive).**
+
+- **Separation.** With the measured speed of each record (899.3–900.2 rpm), BPFO lies
+  0.814 Hz from 3× f_r and BPFI 0.814 Hz from 5× f_r (median; range 0.8137–0.8145 Hz). The two
+  lines never fall in the same bin, but the rule's search window contains the shaft harmonic in
+  **100 %** of the 10 472 rows, for BPFO and for BPFI, at both resolutions.
+- **Where the rule's BPFO peak sits (D0, full records).** The highest bin in the rule's BPFO
+  window lies nearer 3× f_r than BPFO in **77 %** of healthy, **51 %** of outer-race and **89 %**
+  of inner-race records. In the healthy records, the "defect" peak is mostly the shaft harmonic.
+- **Amplitudes (D0, full records; median, divided by the rule's reference).** At exact 3× f_r:
+  healthy 1.88, outer 3.01, inner 5.13. At exact BPFO: healthy 0.95, outer 2.89, inner 1.44. The
+  3× f_r line is raised in damaged bearings, most in inner-race ones, and the outer-race bearings
+  are the only class with a BPFO line well above healthy. Near BPFI the full-record picture is
+  flat: exact 5× f_r and BPFI medians lie between 0.8 and 1.9 in every band and class.
+- **Selected bands (full records).** The exact-BPFO median is higher for outer-race than
+  healthy records in all seven bands. The 3× f_r median is higher for inner-race than healthy
+  records in all seven, and for outer-race records in all but 1–3 kHz. In the 21–25 and
+  23–27 kHz bands (V2), the BPFO-window peak lies nearer 3× f_r in 85–91 % of damaged and
+  60–61 % of healthy records. Full table:
+  [`post-g6/report/diagnostic_94.md`](post-g6/report/diagnostic_94.md).
+
+![Envelope amplitude at the defect frequency and the nearby shaft harmonic](figures/fig9_diagnostic_94.png)
+
+What this does and does not say. It is consistent with competing explanation 2 of amendment 2:
+at 900 rpm the rule's BPFO and BPFI windows also measure shaft-harmonic content, which is present
+in healthy bearings and raised in damaged ones. Raised shaft-harmonic content is expected for
+inner-race damage, which turns with the shaft and is modulated at the shaft rate; this output cannot separate that from other causes, and slip moves the real defect
+lines by about as much as the separation. It does not show that the shaft harmonic caused the
+negative result, and it does not measure how much any band would gain without it. That question
+is reserved for amendment 3 (open item U7, decision D-12).
+
+**C0 threshold check (post hoc, finding M2; descriptive).** KA16, tested in fold 1, has D0
+scores of median 10.08 (quartiles 9.27–11.32, maximum 14.11). None of its 80 segments exceeds
+fold 1's C0 threshold of 17.74, which matches C0's G6 outcome (0 of 80 detected). Against each of
+the other four folds' thresholds (6.52–8.13), 75 to 79 of its 80 segments lie above. KA04, the
+other strongly detected outer-race bearing, is above all thresholds except fold 1's (96 %
+otherwise, 0 % at 17.74), and no bearing exceeds 17.74. Full table:
+[`post-g6/report/c0_threshold_check.md`](post-g6/report/c0_threshold_check.md).
+
+This strongly supports the alternative explanation in section 4: C0 missed KA16 because fold 1's
+threshold was high, not because D0 carries no KA16 signal. It is not proof of a mechanism and it
+is not independent validation. The other folds' thresholds were fitted on different training
+bearings, so comparing KA16 with them describes what those rules would have done; it is not a
+re-run of C0 and it is not a fair estimate of C0's performance. The registered ΔBA, its interval
+and the conclusion stay as reported.
 
 ## 9. Limitations
 
@@ -367,6 +426,9 @@ Archive received from the owner: `g6_results.zip`, SHA-256
 Derived here (regenerate with `python scripts/protocol/g6_report.py`): `figures/`,
 `g6_audit_posthoc.json`. The 45-band cube is not committed (CC BY-NC data).
 
+Outputs produced after G6 (section 8.7): [`post-g6/`](post-g6/README.md), with provenance,
+hashes and receipt checks; figure `figures/fig9_diagnostic_94.png`.
+
 ## 12. Independent review and corrections
 
 The full review reports are kept outside the repository; this section records their verdicts,
@@ -376,14 +438,14 @@ the registered conclusion. Changes made in response, all to documentation and re
 
 | Finding | Change |
 |---|---|
-| M1 §9.4 diagnostic missing; report claimed no deviation | Deviation recorded (D-32); claims corrected (top, section 2); `diagnostic_94.py` added (section 8.7) |
-| M2 KA16 gain may reflect C0's fold-1 threshold | Per-fold thresholds and the alternative explanation added (section 4); `c0_threshold_check.py` added |
+| M1 §9.4 diagnostic missing; report claimed no deviation | Deviation recorded (D-32); claims corrected (top, section 2); `diagnostic_94.py` added and run 2026-12-10, output reported as registered exploratory (section 8.7). **Resolved** |
+| M2 KA16 gain may reflect C0's fold-1 threshold | Per-fold thresholds and the alternative explanation added (section 4); `c0_threshold_check.py` run 2026-12-10: KA16 below fold 1's threshold in 80 of 80 segments, above the other folds' in 75–79 (section 8.7). **Resolved** (descriptive; conclusion unchanged) |
 | M3 macOS CI not green | Release condition, checked by hand: the GitHub Release is published only after a manually started CI run on the `v0.5.0` tag succeeds, macOS included. `release.yml` runs after publication and gates only the PyPI build |
 | m1 "independent audit" | Renamed recomputation audit (section 3) |
 | m2, m3 S1 unstratified; S2 with 5 clusters | Limitations (section 9) |
 | m4 BA hides false negatives | Sensitivity and specificity added here and in every summary |
 | m5 "no leakage" | Reworded (section 10) |
-| m6 first G2 output not archived | Recorded in the [G2 record](G2/README.md); still requested from the owner |
+| m6 first G2 output not archived | Original first-run report recovered and archived byte for byte, hash checked (`56b9a9a6…`), in the [G2 record](G2/README.md). **Resolved** |
 | m7 G6 code labelled 0.4.0 | Stated in the v0.5.0 release notes and CHANGELOG |
 | m8 frozen protocol shows "not yet executed" | Non-hashed pointer in [`docs/protocol/README.md`](../../protocol/README.md) |
 | R2, R3 | Smallest effect that could have met the criteria (section 9); bearing-level view (section 8.2a) |

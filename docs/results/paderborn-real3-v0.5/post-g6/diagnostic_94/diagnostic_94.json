@@ -1,0 +1,63 @@
+{
+  "label": "Registered exploratory output (amendment 2 section 9.4), produced after G6. No decision depends on it.",
+  "protocol_section": "amendment 2 section 9.4 (non-confirmatory)",
+  "deviation": "D-32: not produced by the G6 run; produced afterwards by this script",
+  "created_utc": "2026-12-10T21:54:44+00:00",
+  "pumpguard_version": "0.5.0",
+  "git_commit": "29673c501b6431d1704682cae846576bdb04cff6",
+  "git_dirty": false,
+  "script_sha256": "c1f4a895259b3360aa3c68770b84d9d75096448a7990e6fb7ace8b8c5218425c",
+  "frozen_config_sha256": "1d638e670cac6568a84ee1d41ee240f6d2528d1c0cf8ff78c8bad64cc63ef9fd",
+  "condition": "N09_M07_F10",
+  "bands": [
+    [
+      6400,
+      25600
+    ],
+    [
+      1000,
+      3000
+    ],
+    [
+      1000,
+      5000
+    ],
+    [
+      2000,
+      4000
+    ],
+    [
+      9000,
+      11000
+    ],
+    [
+      21000,
+      25000
+    ],
+    [
+      23000,
+      27000
+    ]
+  ],
+  "n_files_selected": 300,
+  "n_files_used": 300,
+  "n_bearings": 15,
+  "rejected_files": [],
+  "cube_cross_check": {
+    "cube_sha256": "e567874200a157fbcb8381584f0cbbd4b5ce718bedf75797544952bc2120324f",
+    "n_values_compared": 16744,
+    "n_segment_rows": 8372,
+    "max_relative_difference": 0.0,
+    "rtol": 1e-09,
+    "all_close": true
+  },
+  "quantities": {
+    "h3_norm, h5_norm": "envelope amplitude at the bin nearest exact 3x / 5x f_r",
+    "bpfo_exact_norm, bpfi_exact_norm": "amplitude at the bin nearest exact BPFO / BPFI",
+    "*_rule_peak_norm": "max in the rule's window f0 +/- max(3 bins, 2 % f0)",
+    "*_peak_nearer_h3/h5": "1 if the rule's peak bin is nearer the shaft harmonic",
+    "h3/h5_in_rule_window": "1 if the shaft harmonic lies inside the rule's window",
+    "share_*": "proportion of records or segments with the indicator equal to 1",
+    "normalisation": "divided by the median envelope amplitude over (0, 5 f0], as the rule"
+  }
+}

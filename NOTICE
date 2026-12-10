@@ -42,6 +42,9 @@ At the time of writing, these files are:
   docs/results/paderborn-real3-v0.5/README.md, G6/, figures/ and
   g6_audit_posthoc.json                 (v0.5 G6 results, figures, audit and
                                         post-hoc tables)
+  docs/results/paderborn-real3-v0.5/post-g6/ (outputs produced after G6: the
+                                        amendment 2 section 9.4 diagnostic and
+                                        the C0 threshold check)
 
 The real3 numbers quoted in README.md, CHANGELOG.md, ROADMAP.md,
 docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the

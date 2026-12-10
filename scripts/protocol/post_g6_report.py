@@ -4,9 +4,10 @@ Reads the folders written on the owner's machine by ``diagnostic_94.py`` and
 ``c0_threshold_check.py`` (copied unchanged into the repository) and writes:
 
 * ``diagnostic_94.md``: by band and class, median normalised envelope amplitude at exact 3x f_r
-  next to BPFO and at 5x f_r next to BPFI, for 1 s segments and full 4 s records, and the share of
-  rule peaks found nearer the shaft harmonic than the defect frequency;
-* ``fig9_diagnostic_94.png``: the 4 s record medians by class, D0 and each selected band;
+  next to BPFO and at 5x f_r next to BPFI, for 1 s segments and full records (4 s; 3 s for 4
+  short ones), and the share of rule peaks found nearer the shaft harmonic than the defect
+  frequency;
+* ``fig9_diagnostic_94.png``: the full-record medians by class, D0 and each selected band;
 * ``c0_threshold_check.md``: per bearing, D0 score quartiles and the share above each C0 threshold.
 
 Descriptive only. Nothing here changes a G6 number or feeds a decision.
@@ -100,7 +101,7 @@ def diagnostic_figure(records: pd.DataFrame, path: Path) -> None:
                     label=f"{cls}: {hname}" if i == 0 else None,
                 )
         ax.set_xticks(list(x), bands, rotation=30, ha="right")
-        ax.set_title(f"{dname} vs exact {hname}, 4 s records", fontsize=9, color=INK2)
+        ax.set_title(f"{dname} vs exact {hname}, full records", fontsize=9, color=INK2)
         ax.grid(axis="y", color=GRID)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("Median amplitude / median reference")
@@ -109,14 +110,15 @@ def diagnostic_figure(records: pd.DataFrame, path: Path) -> None:
         lab.replace("3x f_r", "shaft harmonic").replace("BPFO", "defect frequency")
         for lab in labels
     ]
-    fig.legend(handles, labels, fontsize=7, frameon=False, ncol=6, loc="lower center")
+    fig.legend(handles, labels, fontsize=7, frameon=False, ncol=3, loc="lower center")
     fig.suptitle(
         "Envelope amplitude at the defect frequency (dot) and the nearby shaft harmonic (square), "
-        "900 rpm; descriptive, produced after G6",
+        "900 rpm;\nfull records (4 s, 0.25 Hz bins; 3 s for 4 short records); "
+        "descriptive, produced after G6",
         fontsize=8,
         color=INK2,
     )
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.tight_layout(rect=(0, 0.11, 1, 1))
     fig.savefig(path, dpi=200)
     plt.close(fig)
 

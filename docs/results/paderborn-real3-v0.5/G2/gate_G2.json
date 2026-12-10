@@ -1,0 +1,2788 @@
+{
+  "gate": "G2",
+  "condition": "N09_M07_F10",
+  "checks": {
+    "files": {
+      "observed": 300,
+      "expected": 300,
+      "passed": true
+    },
+    "segments": {
+      "observed": 1196,
+      "expected": 1196,
+      "passed": true
+    },
+    "sample_ratio": {
+      "files_failing": [
+        "N09_M07_F10_K001_1.mat",
+        "N09_M07_F10_K001_10.mat",
+        "N09_M07_F10_K001_6.mat",
+        "N09_M07_F10_K001_8.mat",
+        "N09_M07_F10_K002_10.mat",
+        "N09_M07_F10_K002_18.mat",
+        "N09_M07_F10_K003_10.mat",
+        "N09_M07_F10_K003_15.mat",
+        "N09_M07_F10_K003_19.mat",
+        "N09_M07_F10_K003_5.mat",
+        "N09_M07_F10_K004_14.mat",
+        "N09_M07_F10_K004_2.mat",
+        "N09_M07_F10_K004_20.mat",
+        "N09_M07_F10_K004_8.mat",
+        "N09_M07_F10_K005_12.mat",
+        "N09_M07_F10_K005_16.mat",
+        "N09_M07_F10_KA04_7.mat",
+        "N09_M07_F10_KA16_9.mat",
+        "N09_M07_F10_KA22_12.mat",
+        "N09_M07_F10_KA22_13.mat",
+        "N09_M07_F10_KA22_18.mat",
+        "N09_M07_F10_KA30_18.mat",
+        "N09_M07_F10_KA30_5.mat",
+        "N09_M07_F10_KI04_10.mat",
+        "N09_M07_F10_KI04_11.mat",
+        "N09_M07_F10_KI04_15.mat",
+        "N09_M07_F10_KI04_16.mat",
+        "N09_M07_F10_KI14_12.mat",
+        "N09_M07_F10_KI14_8.mat",
+        "N09_M07_F10_KI18_9.mat",
+        "N09_M07_F10_KI21_15.mat",
+        "N09_M07_F10_KI21_17.mat",
+        "N09_M07_F10_KI21_3.mat"
+      ],
+      "min": 15.998188292621977,
+      "max": 17.32404224735954,
+      "expected": 16.0,
+      "tolerance": 0.001,
+      "passed": false
+    },
+    "vibration_length": {
+      "files_failing": [],
+      "min_samples": 255997,
+      "max_samples": 277202,
+      "passed": true
+    },
+    "short_files": {
+      "observed": [
+        "N09_M07_F10_K002_6",
+        "N09_M07_F10_KA15_8",
+        "N09_M07_F10_KA22_10",
+        "N09_M07_F10_KI21_2"
+      ],
+      "expected": [
+        "N09_M07_F10_K002_6",
+        "N09_M07_F10_KA15_8",
+        "N09_M07_F10_KA22_10",
+        "N09_M07_F10_KI21_2"
+      ],
+      "passed": true
+    },
+    "archive_verification_file": {
+      "observed_sha256": null,
+      "expected_sha256": "77ad58199cd0789a78cc28c57b6853bb3d784049977aebac63440d2a17e797aa",
+      "passed": false,
+      "note": "paderborn_verification.json not found in the data folder"
+    }
+  },
+  "passed": false,
+  "per_file": [
+    {
+      "file": "N09_M07_F10_K001_1.mat",
+      "bearing": "K001",
+      "vibration_samples": 256823,
+      "segments": 4,
+      "ratio_force": 16.043415792103946,
+      "ratio_torque": 16.043415792103946,
+      "ratio_speed": 16.043415792103946
+    },
+    {
+      "file": "N09_M07_F10_K001_10.mat",
+      "bearing": "K001",
+      "vibration_samples": 256608,
+      "segments": 4,
+      "ratio_force": 16.030986443430997,
+      "ratio_torque": 16.030986443430997,
+      "ratio_speed": 16.030986443430997
+    },
+    {
+      "file": "N09_M07_F10_K001_11.mat",
+      "bearing": "K001",
+      "vibration_samples": 256096,
+      "segments": 4,
+      "ratio_force": 15.999000437308677,
+      "ratio_torque": 15.999000437308677,
+      "ratio_speed": 15.999000437308677
+    },
+    {
+      "file": "N09_M07_F10_K001_12.mat",
+      "bearing": "K001",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K001_13.mat",
+      "bearing": "K001",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K001_14.mat",
+      "bearing": "K001",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_K001_15.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_16.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_17.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_18.mat",
+      "bearing": "K001",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K001_19.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_2.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_20.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_3.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_4.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_5.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K001_6.mat",
+      "bearing": "K001",
+      "vibration_samples": 257462,
+      "segments": 4,
+      "ratio_force": 16.085342996376358,
+      "ratio_torque": 16.085342996376358,
+      "ratio_speed": 16.085342996376358
+    },
+    {
+      "file": "N09_M07_F10_K001_7.mat",
+      "bearing": "K001",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_K001_8.mat",
+      "bearing": "K001",
+      "vibration_samples": 256813,
+      "segments": 4,
+      "ratio_force": 16.044795701611896,
+      "ratio_torque": 16.044795701611896,
+      "ratio_speed": 16.044795701611896
+    },
+    {
+      "file": "N09_M07_F10_K001_9.mat",
+      "bearing": "K001",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_1.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_10.mat",
+      "bearing": "K002",
+      "vibration_samples": 256279,
+      "segments": 4,
+      "ratio_force": 16.016436472720454,
+      "ratio_torque": 16.016436472720454,
+      "ratio_speed": 16.016436472720454
+    },
+    {
+      "file": "N09_M07_F10_K002_11.mat",
+      "bearing": "K002",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K002_12.mat",
+      "bearing": "K002",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_K002_13.mat",
+      "bearing": "K002",
+      "vibration_samples": 256008,
+      "segments": 4,
+      "ratio_force": 15.999500031248047,
+      "ratio_torque": 15.999500031248047,
+      "ratio_speed": 15.999500031248047
+    },
+    {
+      "file": "N09_M07_F10_K002_14.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_15.mat",
+      "bearing": "K002",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_K002_16.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_17.mat",
+      "bearing": "K002",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K002_18.mat",
+      "bearing": "K002",
+      "vibration_samples": 256387,
+      "segments": 4,
+      "ratio_force": 16.02318605087182,
+      "ratio_torque": 16.02318605087182,
+      "ratio_speed": 16.02318605087182
+    },
+    {
+      "file": "N09_M07_F10_K002_19.mat",
+      "bearing": "K002",
+      "vibration_samples": 256006,
+      "segments": 4,
+      "ratio_force": 15.999375039060059,
+      "ratio_torque": 15.999375039060059,
+      "ratio_speed": 15.999375039060059
+    },
+    {
+      "file": "N09_M07_F10_K002_2.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_20.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_3.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_4.mat",
+      "bearing": "K002",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K002_5.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_6.mat",
+      "bearing": "K002",
+      "vibration_samples": 255999,
+      "segments": 3,
+      "ratio_force": 15.9989375664021,
+      "ratio_torque": 15.9989375664021,
+      "ratio_speed": 15.9989375664021
+    },
+    {
+      "file": "N09_M07_F10_K002_7.mat",
+      "bearing": "K002",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K002_8.mat",
+      "bearing": "K002",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K002_9.mat",
+      "bearing": "K002",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K003_1.mat",
+      "bearing": "K003",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K003_10.mat",
+      "bearing": "K003",
+      "vibration_samples": 256501,
+      "segments": 4,
+      "ratio_force": 16.026304279912527,
+      "ratio_torque": 16.026304279912527,
+      "ratio_speed": 16.026304279912527
+    },
+    {
+      "file": "N09_M07_F10_K003_11.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_12.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_13.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_14.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_15.mat",
+      "bearing": "K003",
+      "vibration_samples": 256435,
+      "segments": 4,
+      "ratio_force": 16.020178671831072,
+      "ratio_torque": 16.020178671831072,
+      "ratio_speed": 16.020178671831072
+    },
+    {
+      "file": "N09_M07_F10_K003_16.mat",
+      "bearing": "K003",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K003_17.mat",
+      "bearing": "K003",
+      "vibration_samples": 256084,
+      "segments": 4,
+      "ratio_force": 15.99925028114457,
+      "ratio_torque": 15.99925028114457,
+      "ratio_speed": 15.99925028114457
+    },
+    {
+      "file": "N09_M07_F10_K003_18.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_19.mat",
+      "bearing": "K003",
+      "vibration_samples": 256867,
+      "segments": 4,
+      "ratio_force": 16.048169436461325,
+      "ratio_torque": 16.048169436461325,
+      "ratio_speed": 16.048169436461325
+    },
+    {
+      "file": "N09_M07_F10_K003_2.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_20.mat",
+      "bearing": "K003",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_K003_3.mat",
+      "bearing": "K003",
+      "vibration_samples": 256084,
+      "segments": 4,
+      "ratio_force": 15.99925028114457,
+      "ratio_torque": 15.99925028114457,
+      "ratio_speed": 15.99925028114457
+    },
+    {
+      "file": "N09_M07_F10_K003_4.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_5.mat",
+      "bearing": "K003",
+      "vibration_samples": 261167,
+      "segments": 4,
+      "ratio_force": 16.32191738016374,
+      "ratio_torque": 16.32191738016374,
+      "ratio_speed": 16.32191738016374
+    },
+    {
+      "file": "N09_M07_F10_K003_6.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_7.mat",
+      "bearing": "K003",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K003_8.mat",
+      "bearing": "K003",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K003_9.mat",
+      "bearing": "K003",
+      "vibration_samples": 256090,
+      "segments": 4,
+      "ratio_force": 15.999625140572286,
+      "ratio_torque": 15.999625140572286,
+      "ratio_speed": 15.999625140572286
+    },
+    {
+      "file": "N09_M07_F10_K004_1.mat",
+      "bearing": "K004",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_K004_10.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_11.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_12.mat",
+      "bearing": "K004",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K004_13.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_14.mat",
+      "bearing": "K004",
+      "vibration_samples": 257685,
+      "segments": 4,
+      "ratio_force": 16.104305980876195,
+      "ratio_torque": 16.104305980876195,
+      "ratio_speed": 16.104305980876195
+    },
+    {
+      "file": "N09_M07_F10_K004_15.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_16.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_17.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_18.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_19.mat",
+      "bearing": "K004",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K004_2.mat",
+      "bearing": "K004",
+      "vibration_samples": 259996,
+      "segments": 4,
+      "ratio_force": 16.24873445409662,
+      "ratio_torque": 16.24873445409662,
+      "ratio_speed": 16.24873445409662
+    },
+    {
+      "file": "N09_M07_F10_K004_20.mat",
+      "bearing": "K004",
+      "vibration_samples": 260910,
+      "segments": 4,
+      "ratio_force": 16.30585588400725,
+      "ratio_torque": 16.30585588400725,
+      "ratio_speed": 16.30585588400725
+    },
+    {
+      "file": "N09_M07_F10_K004_3.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_4.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_5.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_6.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K004_7.mat",
+      "bearing": "K004",
+      "vibration_samples": 256141,
+      "segments": 4,
+      "ratio_force": 16.00281144570786,
+      "ratio_torque": 16.00281144570786,
+      "ratio_speed": 16.00281144570786
+    },
+    {
+      "file": "N09_M07_F10_K004_8.mat",
+      "bearing": "K004",
+      "vibration_samples": 256399,
+      "segments": 4,
+      "ratio_force": 16.02393600399975,
+      "ratio_torque": 16.02393600399975,
+      "ratio_speed": 16.02393600399975
+    },
+    {
+      "file": "N09_M07_F10_K004_9.mat",
+      "bearing": "K004",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_1.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_10.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_11.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_12.mat",
+      "bearing": "K005",
+      "vibration_samples": 256855,
+      "segments": 4,
+      "ratio_force": 16.047419717605898,
+      "ratio_torque": 16.047419717605898,
+      "ratio_speed": 16.047419717605898
+    },
+    {
+      "file": "N09_M07_F10_K005_13.mat",
+      "bearing": "K005",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_K005_14.mat",
+      "bearing": "K005",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_K005_15.mat",
+      "bearing": "K005",
+      "vibration_samples": 256088,
+      "segments": 4,
+      "ratio_force": 15.999500187429714,
+      "ratio_torque": 15.999500187429714,
+      "ratio_speed": 15.999500187429714
+    },
+    {
+      "file": "N09_M07_F10_K005_16.mat",
+      "bearing": "K005",
+      "vibration_samples": 261915,
+      "segments": 4,
+      "ratio_force": 16.368664458471347,
+      "ratio_torque": 16.368664458471347,
+      "ratio_speed": 16.368664458471347
+    },
+    {
+      "file": "N09_M07_F10_K005_17.mat",
+      "bearing": "K005",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_K005_18.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_19.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_2.mat",
+      "bearing": "K005",
+      "vibration_samples": 256089,
+      "segments": 4,
+      "ratio_force": 15.999562664001,
+      "ratio_torque": 15.999562664001,
+      "ratio_speed": 15.999562664001
+    },
+    {
+      "file": "N09_M07_F10_K005_20.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_3.mat",
+      "bearing": "K005",
+      "vibration_samples": 256096,
+      "segments": 4,
+      "ratio_force": 15.999000437308677,
+      "ratio_torque": 15.999000437308677,
+      "ratio_speed": 15.999000437308677
+    },
+    {
+      "file": "N09_M07_F10_K005_4.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_5.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_6.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_K005_7.mat",
+      "bearing": "K005",
+      "vibration_samples": 256276,
+      "segments": 4,
+      "ratio_force": 16.011245782831438,
+      "ratio_torque": 16.011245782831438,
+      "ratio_speed": 16.011245782831438
+    },
+    {
+      "file": "N09_M07_F10_K005_8.mat",
+      "bearing": "K005",
+      "vibration_samples": 256089,
+      "segments": 4,
+      "ratio_force": 15.999562664001,
+      "ratio_torque": 15.999562664001,
+      "ratio_speed": 15.999562664001
+    },
+    {
+      "file": "N09_M07_F10_K005_9.mat",
+      "bearing": "K005",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_1.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_10.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_11.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256078,
+      "segments": 4,
+      "ratio_force": 15.998875421716857,
+      "ratio_torque": 15.998875421716857,
+      "ratio_speed": 15.998875421716857
+    },
+    {
+      "file": "N09_M07_F10_KA04_12.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_13.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KA04_14.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256097,
+      "segments": 4,
+      "ratio_force": 15.999062909976885,
+      "ratio_torque": 15.999062909976885,
+      "ratio_speed": 15.999062909976885
+    },
+    {
+      "file": "N09_M07_F10_KA04_15.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256096,
+      "segments": 4,
+      "ratio_force": 15.999000437308677,
+      "ratio_torque": 15.999000437308677,
+      "ratio_speed": 15.999000437308677
+    },
+    {
+      "file": "N09_M07_F10_KA04_16.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA04_17.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256082,
+      "segments": 4,
+      "ratio_force": 15.999125328002,
+      "ratio_torque": 15.999125328002,
+      "ratio_speed": 15.999125328002
+    },
+    {
+      "file": "N09_M07_F10_KA04_18.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256082,
+      "segments": 4,
+      "ratio_force": 15.999125328002,
+      "ratio_torque": 15.999125328002,
+      "ratio_speed": 15.999125328002
+    },
+    {
+      "file": "N09_M07_F10_KA04_19.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_2.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256078,
+      "segments": 4,
+      "ratio_force": 15.998875421716857,
+      "ratio_torque": 15.998875421716857,
+      "ratio_speed": 15.998875421716857
+    },
+    {
+      "file": "N09_M07_F10_KA04_20.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256079,
+      "segments": 4,
+      "ratio_force": 15.998937898288142,
+      "ratio_torque": 15.998937898288142,
+      "ratio_speed": 15.998937898288142
+    },
+    {
+      "file": "N09_M07_F10_KA04_3.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_4.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA04_5.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA04_6.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256089,
+      "segments": 4,
+      "ratio_force": 15.998563128631224,
+      "ratio_torque": 15.998563128631224,
+      "ratio_speed": 15.998563128631224
+    },
+    {
+      "file": "N09_M07_F10_KA04_7.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256949,
+      "segments": 4,
+      "ratio_force": 16.054295532646048,
+      "ratio_torque": 16.054295532646048,
+      "ratio_speed": 16.054295532646048
+    },
+    {
+      "file": "N09_M07_F10_KA04_8.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA04_9.mat",
+      "bearing": "KA04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_1.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_10.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_11.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_12.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_13.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_14.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_15.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KA15_16.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA15_17.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA15_18.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_19.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA15_2.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_20.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_3.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_4.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA15_5.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_6.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA15_7.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA15_8.mat",
+      "bearing": "KA15",
+      "vibration_samples": 255999,
+      "segments": 3,
+      "ratio_force": 15.9989375664021,
+      "ratio_torque": 15.9989375664021,
+      "ratio_speed": 15.9989375664021
+    },
+    {
+      "file": "N09_M07_F10_KA15_9.mat",
+      "bearing": "KA15",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA16_1.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256086,
+      "segments": 4,
+      "ratio_force": 15.999375234287143,
+      "ratio_torque": 15.999375234287143,
+      "ratio_speed": 15.999375234287143
+    },
+    {
+      "file": "N09_M07_F10_KA16_10.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA16_11.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA16_12.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA16_13.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA16_14.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256088,
+      "segments": 4,
+      "ratio_force": 15.999500187429714,
+      "ratio_torque": 15.999500187429714,
+      "ratio_speed": 15.999500187429714
+    },
+    {
+      "file": "N09_M07_F10_KA16_15.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256083,
+      "segments": 4,
+      "ratio_force": 15.998188292621977,
+      "ratio_torque": 15.998188292621977,
+      "ratio_speed": 15.998188292621977
+    },
+    {
+      "file": "N09_M07_F10_KA16_16.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256095,
+      "segments": 4,
+      "ratio_force": 15.999937523428715,
+      "ratio_torque": 15.999937523428715,
+      "ratio_speed": 15.999937523428715
+    },
+    {
+      "file": "N09_M07_F10_KA16_17.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256091,
+      "segments": 4,
+      "ratio_force": 15.999687617143572,
+      "ratio_torque": 15.999687617143572,
+      "ratio_speed": 15.999687617143572
+    },
+    {
+      "file": "N09_M07_F10_KA16_18.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256004,
+      "segments": 4,
+      "ratio_force": 15.99925004687207,
+      "ratio_torque": 15.99925004687207,
+      "ratio_speed": 15.99925004687207
+    },
+    {
+      "file": "N09_M07_F10_KA16_19.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA16_2.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256087,
+      "segments": 4,
+      "ratio_force": 15.999437710858428,
+      "ratio_torque": 15.999437710858428,
+      "ratio_speed": 15.999437710858428
+    },
+    {
+      "file": "N09_M07_F10_KA16_20.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256008,
+      "segments": 4,
+      "ratio_force": 15.999500031248047,
+      "ratio_torque": 15.999500031248047,
+      "ratio_speed": 15.999500031248047
+    },
+    {
+      "file": "N09_M07_F10_KA16_3.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA16_4.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256004,
+      "segments": 4,
+      "ratio_force": 15.99925004687207,
+      "ratio_torque": 15.99925004687207,
+      "ratio_speed": 15.99925004687207
+    },
+    {
+      "file": "N09_M07_F10_KA16_5.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256085,
+      "segments": 4,
+      "ratio_force": 15.999312757715856,
+      "ratio_torque": 15.999312757715856,
+      "ratio_speed": 15.999312757715856
+    },
+    {
+      "file": "N09_M07_F10_KA16_6.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KA16_7.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256087,
+      "segments": 4,
+      "ratio_force": 15.999437710858428,
+      "ratio_torque": 15.999437710858428,
+      "ratio_speed": 15.999437710858428
+    },
+    {
+      "file": "N09_M07_F10_KA16_8.mat",
+      "bearing": "KA16",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA16_9.mat",
+      "bearing": "KA16",
+      "vibration_samples": 261421,
+      "segments": 4,
+      "ratio_force": 16.337791388038248,
+      "ratio_torque": 16.337791388038248,
+      "ratio_speed": 16.337791388038248
+    },
+    {
+      "file": "N09_M07_F10_KA22_1.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_10.mat",
+      "bearing": "KA22",
+      "vibration_samples": 255999,
+      "segments": 3,
+      "ratio_force": 15.9989375664021,
+      "ratio_torque": 15.9989375664021,
+      "ratio_speed": 15.9989375664021
+    },
+    {
+      "file": "N09_M07_F10_KA22_11.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_12.mat",
+      "bearing": "KA22",
+      "vibration_samples": 263736,
+      "segments": 4,
+      "ratio_force": 16.482469845634647,
+      "ratio_torque": 16.482469845634647,
+      "ratio_speed": 16.482469845634647
+    },
+    {
+      "file": "N09_M07_F10_KA22_13.mat",
+      "bearing": "KA22",
+      "vibration_samples": 263530,
+      "segments": 4,
+      "ratio_force": 16.46959565027186,
+      "ratio_torque": 16.46959565027186,
+      "ratio_speed": 16.46959565027186
+    },
+    {
+      "file": "N09_M07_F10_KA22_14.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_15.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_16.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_17.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256113,
+      "segments": 4,
+      "ratio_force": 16.00606212111743,
+      "ratio_torque": 16.00606212111743,
+      "ratio_speed": 16.00606212111743
+    },
+    {
+      "file": "N09_M07_F10_KA22_18.mat",
+      "bearing": "KA22",
+      "vibration_samples": 277202,
+      "segments": 4,
+      "ratio_force": 17.32404224735954,
+      "ratio_torque": 17.32404224735954,
+      "ratio_speed": 17.32404224735954
+    },
+    {
+      "file": "N09_M07_F10_KA22_19.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_2.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_20.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_3.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KA22_4.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_5.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA22_6.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA22_7.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA22_8.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA22_9.mat",
+      "bearing": "KA22",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_1.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256082,
+      "segments": 4,
+      "ratio_force": 15.999125328002,
+      "ratio_torque": 15.999125328002,
+      "ratio_speed": 15.999125328002
+    },
+    {
+      "file": "N09_M07_F10_KA30_10.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_11.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA30_12.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256088,
+      "segments": 4,
+      "ratio_force": 15.999500187429714,
+      "ratio_torque": 15.999500187429714,
+      "ratio_speed": 15.999500187429714
+    },
+    {
+      "file": "N09_M07_F10_KA30_13.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256004,
+      "segments": 4,
+      "ratio_force": 15.99925004687207,
+      "ratio_torque": 15.99925004687207,
+      "ratio_speed": 15.99925004687207
+    },
+    {
+      "file": "N09_M07_F10_KA30_14.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_15.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_16.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA30_17.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA30_18.mat",
+      "bearing": "KA30",
+      "vibration_samples": 261266,
+      "segments": 4,
+      "ratio_force": 16.329125,
+      "ratio_torque": 16.329125,
+      "ratio_speed": 16.329125
+    },
+    {
+      "file": "N09_M07_F10_KA30_19.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_2.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256005,
+      "segments": 4,
+      "ratio_force": 15.999312542966065,
+      "ratio_torque": 15.999312542966065,
+      "ratio_speed": 15.999312542966065
+    },
+    {
+      "file": "N09_M07_F10_KA30_20.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256087,
+      "segments": 4,
+      "ratio_force": 15.999437710858428,
+      "ratio_torque": 15.999437710858428,
+      "ratio_speed": 15.999437710858428
+    },
+    {
+      "file": "N09_M07_F10_KA30_3.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KA30_4.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_5.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256387,
+      "segments": 4,
+      "ratio_force": 16.02318605087182,
+      "ratio_torque": 16.02318605087182,
+      "ratio_speed": 16.02318605087182
+    },
+    {
+      "file": "N09_M07_F10_KA30_6.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KA30_7.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256082,
+      "segments": 4,
+      "ratio_force": 15.999125328002,
+      "ratio_torque": 15.999125328002,
+      "ratio_speed": 15.999125328002
+    },
+    {
+      "file": "N09_M07_F10_KA30_8.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KA30_9.mat",
+      "bearing": "KA30",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI04_1.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256087,
+      "segments": 4,
+      "ratio_force": 15.999437710858428,
+      "ratio_torque": 15.999437710858428,
+      "ratio_speed": 15.999437710858428
+    },
+    {
+      "file": "N09_M07_F10_KI04_10.mat",
+      "bearing": "KI04",
+      "vibration_samples": 260166,
+      "segments": 4,
+      "ratio_force": 16.25935879007562,
+      "ratio_torque": 16.25935879007562,
+      "ratio_speed": 16.25935879007562
+    },
+    {
+      "file": "N09_M07_F10_KI04_11.mat",
+      "bearing": "KI04",
+      "vibration_samples": 260758,
+      "segments": 4,
+      "ratio_force": 16.296356477720142,
+      "ratio_torque": 16.296356477720142,
+      "ratio_speed": 16.296356477720142
+    },
+    {
+      "file": "N09_M07_F10_KI04_12.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_13.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_14.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256075,
+      "segments": 4,
+      "ratio_force": 15.999687597625742,
+      "ratio_torque": 15.999687597625742,
+      "ratio_speed": 15.999687597625742
+    },
+    {
+      "file": "N09_M07_F10_KI04_15.mat",
+      "bearing": "KI04",
+      "vibration_samples": 262172,
+      "segments": 4,
+      "ratio_force": 16.384725954627836,
+      "ratio_torque": 16.384725954627836,
+      "ratio_speed": 16.384725954627836
+    },
+    {
+      "file": "N09_M07_F10_KI04_16.mat",
+      "bearing": "KI04",
+      "vibration_samples": 261934,
+      "segments": 4,
+      "ratio_force": 16.369851884257233,
+      "ratio_torque": 16.369851884257233,
+      "ratio_speed": 16.369851884257233
+    },
+    {
+      "file": "N09_M07_F10_KI04_17.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_18.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI04_19.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_2.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256088,
+      "segments": 4,
+      "ratio_force": 15.998500655963015,
+      "ratio_torque": 15.998500655963015,
+      "ratio_speed": 15.998500655963015
+    },
+    {
+      "file": "N09_M07_F10_KI04_20.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_3.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_4.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256086,
+      "segments": 4,
+      "ratio_force": 15.9983757106266,
+      "ratio_torque": 15.9983757106266,
+      "ratio_speed": 15.9983757106266
+    },
+    {
+      "file": "N09_M07_F10_KI04_5.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_6.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256077,
+      "segments": 4,
+      "ratio_force": 15.99881294514557,
+      "ratio_torque": 15.99881294514557,
+      "ratio_speed": 15.99881294514557
+    },
+    {
+      "file": "N09_M07_F10_KI04_7.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI04_8.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256082,
+      "segments": 4,
+      "ratio_force": 15.999125328002,
+      "ratio_torque": 15.999125328002,
+      "ratio_speed": 15.999125328002
+    },
+    {
+      "file": "N09_M07_F10_KI04_9.mat",
+      "bearing": "KI04",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_1.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_10.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KI14_11.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KI14_12.mat",
+      "bearing": "KI14",
+      "vibration_samples": 257753,
+      "segments": 4,
+      "ratio_force": 16.108555715267794,
+      "ratio_torque": 16.108555715267794,
+      "ratio_speed": 16.108555715267794
+    },
+    {
+      "file": "N09_M07_F10_KI14_13.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_14.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_15.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256084,
+      "segments": 4,
+      "ratio_force": 15.99925028114457,
+      "ratio_torque": 15.99925028114457,
+      "ratio_speed": 15.99925028114457
+    },
+    {
+      "file": "N09_M07_F10_KI14_16.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_17.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KI14_18.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_19.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256083,
+      "segments": 4,
+      "ratio_force": 15.999187804573285,
+      "ratio_torque": 15.999187804573285,
+      "ratio_speed": 15.999187804573285
+    },
+    {
+      "file": "N09_M07_F10_KI14_2.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256088,
+      "segments": 4,
+      "ratio_force": 15.998500655963015,
+      "ratio_torque": 15.998500655963015,
+      "ratio_speed": 15.998500655963015
+    },
+    {
+      "file": "N09_M07_F10_KI14_20.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256087,
+      "segments": 4,
+      "ratio_force": 15.999437710858428,
+      "ratio_torque": 15.999437710858428,
+      "ratio_speed": 15.999437710858428
+    },
+    {
+      "file": "N09_M07_F10_KI14_3.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256092,
+      "segments": 4,
+      "ratio_force": 15.998750546635847,
+      "ratio_torque": 15.998750546635847,
+      "ratio_speed": 15.998750546635847
+    },
+    {
+      "file": "N09_M07_F10_KI14_4.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_5.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256086,
+      "segments": 4,
+      "ratio_force": 15.999375234287143,
+      "ratio_torque": 15.999375234287143,
+      "ratio_speed": 15.999375234287143
+    },
+    {
+      "file": "N09_M07_F10_KI14_6.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_7.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI14_8.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256359,
+      "segments": 4,
+      "ratio_force": 16.021436160239986,
+      "ratio_torque": 16.021436160239986,
+      "ratio_speed": 16.021436160239986
+    },
+    {
+      "file": "N09_M07_F10_KI14_9.mat",
+      "bearing": "KI14",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_1.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_10.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI16_11.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_12.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_13.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256112,
+      "segments": 4,
+      "ratio_force": 16.0,
+      "ratio_torque": 16.0,
+      "ratio_speed": 16.0
+    },
+    {
+      "file": "N09_M07_F10_KI16_14.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_15.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256005,
+      "segments": 4,
+      "ratio_force": 15.998312710911136,
+      "ratio_torque": 15.998312710911136,
+      "ratio_speed": 15.998312710911136
+    },
+    {
+      "file": "N09_M07_F10_KI16_16.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI16_17.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_18.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_19.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_2.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_20.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI16_3.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_4.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_5.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI16_6.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256092,
+      "segments": 4,
+      "ratio_force": 15.998750546635847,
+      "ratio_torque": 15.998750546635847,
+      "ratio_speed": 15.998750546635847
+    },
+    {
+      "file": "N09_M07_F10_KI16_7.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI16_8.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI16_9.mat",
+      "bearing": "KI16",
+      "vibration_samples": 256091,
+      "segments": 4,
+      "ratio_force": 15.999687617143572,
+      "ratio_torque": 15.999687617143572,
+      "ratio_speed": 15.999687617143572
+    },
+    {
+      "file": "N09_M07_F10_KI18_1.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI18_10.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KI18_11.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI18_12.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KI18_13.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256004,
+      "segments": 4,
+      "ratio_force": 15.99925004687207,
+      "ratio_torque": 15.99925004687207,
+      "ratio_speed": 15.99925004687207
+    },
+    {
+      "file": "N09_M07_F10_KI18_14.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI18_15.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KI18_16.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256004,
+      "segments": 4,
+      "ratio_force": 15.99925004687207,
+      "ratio_torque": 15.99925004687207,
+      "ratio_speed": 15.99925004687207
+    },
+    {
+      "file": "N09_M07_F10_KI18_17.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI18_18.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI18_19.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI18_2.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KI18_20.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI18_3.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KI18_4.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI18_5.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KI18_6.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI18_7.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI18_8.mat",
+      "bearing": "KI18",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI18_9.mat",
+      "bearing": "KI18",
+      "vibration_samples": 262201,
+      "segments": 4,
+      "ratio_force": 16.386538341353667,
+      "ratio_torque": 16.386538341353667,
+      "ratio_speed": 16.386538341353667
+    },
+    {
+      "file": "N09_M07_F10_KI21_1.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256003,
+      "segments": 4,
+      "ratio_force": 15.999187550778077,
+      "ratio_torque": 15.999187550778077,
+      "ratio_speed": 15.999187550778077
+    },
+    {
+      "file": "N09_M07_F10_KI21_10.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI21_11.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256087,
+      "segments": 4,
+      "ratio_force": 15.999437710858428,
+      "ratio_torque": 15.999437710858428,
+      "ratio_speed": 15.999437710858428
+    },
+    {
+      "file": "N09_M07_F10_KI21_12.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256096,
+      "segments": 4,
+      "ratio_force": 15.999000437308677,
+      "ratio_torque": 15.999000437308677,
+      "ratio_speed": 15.999000437308677
+    },
+    {
+      "file": "N09_M07_F10_KI21_13.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256092,
+      "segments": 4,
+      "ratio_force": 15.998750546635847,
+      "ratio_torque": 15.998750546635847,
+      "ratio_speed": 15.998750546635847
+    },
+    {
+      "file": "N09_M07_F10_KI21_14.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI21_15.mat",
+      "bearing": "KI21",
+      "vibration_samples": 257333,
+      "segments": 4,
+      "ratio_force": 16.082307355790263,
+      "ratio_torque": 16.082307355790263,
+      "ratio_speed": 16.082307355790263
+    },
+    {
+      "file": "N09_M07_F10_KI21_16.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI21_17.mat",
+      "bearing": "KI21",
+      "vibration_samples": 272336,
+      "segments": 4,
+      "ratio_force": 17.019936253984127,
+      "ratio_torque": 17.019936253984127,
+      "ratio_speed": 17.019936253984127
+    },
+    {
+      "file": "N09_M07_F10_KI21_18.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI21_19.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI21_2.mat",
+      "bearing": "KI21",
+      "vibration_samples": 255997,
+      "segments": 3,
+      "ratio_force": 15.998812574214112,
+      "ratio_torque": 15.998812574214112,
+      "ratio_speed": 15.998812574214112
+    },
+    {
+      "file": "N09_M07_F10_KI21_20.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI21_3.mat",
+      "bearing": "KI21",
+      "vibration_samples": 257635,
+      "segments": 4,
+      "ratio_force": 16.10118117617649,
+      "ratio_torque": 16.10118117617649,
+      "ratio_speed": 16.10118117617649
+    },
+    {
+      "file": "N09_M07_F10_KI21_4.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256004,
+      "segments": 4,
+      "ratio_force": 15.99925004687207,
+      "ratio_torque": 15.99925004687207,
+      "ratio_speed": 15.99925004687207
+    },
+    {
+      "file": "N09_M07_F10_KI21_5.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256086,
+      "segments": 4,
+      "ratio_force": 15.999375234287143,
+      "ratio_torque": 15.999375234287143,
+      "ratio_speed": 15.999375234287143
+    },
+    {
+      "file": "N09_M07_F10_KI21_6.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256002,
+      "segments": 4,
+      "ratio_force": 15.999125054684082,
+      "ratio_torque": 15.999125054684082,
+      "ratio_speed": 15.999125054684082
+    },
+    {
+      "file": "N09_M07_F10_KI21_7.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    },
+    {
+      "file": "N09_M07_F10_KI21_8.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256000,
+      "segments": 4,
+      "ratio_force": 15.999000062496094,
+      "ratio_torque": 15.999000062496094,
+      "ratio_speed": 15.999000062496094
+    },
+    {
+      "file": "N09_M07_F10_KI21_9.mat",
+      "bearing": "KI21",
+      "vibration_samples": 256001,
+      "segments": 4,
+      "ratio_force": 15.999062558590088,
+      "ratio_torque": 15.999062558590088,
+      "ratio_speed": 15.999062558590088
+    }
+  ]
+}
