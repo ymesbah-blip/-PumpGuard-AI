@@ -29,7 +29,7 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 | G5 | Synthetic negative control, ≤ 3 of 20 at p ≤ 0.05 | **PASS** (synthetic only) | `…/synthetic/G5/gate.json`; 0 of 20 (smallest p 0.065); seeds registered beforehand (D-28) |
 | G2 | Real-file counts (300 files, 1 196 segments at 900 rpm) | **PASS** (2026-12-10, under amendment 2.1) | First run under amendment 2 **FAILED** the sample-ratio rule (33 of 300 files; false premise, D-29); rerun under frozen amendment 2.1 passed G2.1–G2.6. Both on record: `docs/results/paderborn-real3-v0.5/G2/` (PR #26) |
 | G3 | R0 = 0.4685836297141851 ± 1e-9 and v0.4 folds | **PASS** (2026-12-10) | R0 difference 0.0; folds identical; 1 196 files, 4 765 segments, same 4 rejected files as v0.4. `docs/results/paderborn-real3-v0.5/G3/` |
-| G6 | Single confirmatory real-data run | **Ready, awaiting the owner's approval** (not run) | Readiness report [`g6-readiness.md`](g6-readiness.md); needs the owner's separate explicit approval (D-14) |
+| G6 | Single confirmatory real-data run | **Approved by the owner 2026-12-10, not yet run** | Readiness report [`g6-readiness.md`](g6-readiness.md); needs the owner's separate explicit approval (D-14) |
 
 The synthetic gates show that the implementation behaves as the protocol requires on generated
 signals. They are not evidence about Paderborn, pumps or any real machine.
@@ -153,7 +153,7 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 
 ## 11. Decisions requiring the owner
 
-1. D-14: approve or decline G6, after reading [`g6-readiness.md`](g6-readiness.md).
+1. D-14: G6 approved 2026-12-10; run the commands of [`g6-readiness.md`](g6-readiness.md) section 8 once, after merging this PR and tagging.
 2. Merge the G3 closure PR (it includes PR #24).
 3. D-24: review the email draft to the KAt researchers and supply the recipient address.
 4. Send the first-run `gate_G2.json` (amendment 2, FAIL) so it can be stored unchanged.

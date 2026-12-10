@@ -1,6 +1,6 @@
 # v0.5 G6 readiness report
 
-Date: 2026-12-10. Base: `main` at `486d305` plus this branch (gate records and documentation
+Date: 2026-12-10. **Owner decision: G6 approved on 2026-12-10, 16:09 UTC (decision D-14), including implementation choices 1–12.** Base: `main` at `486d305` plus this branch (gate records and documentation
 only; no code, protocol or config change). Prepared before any G6 computation. **G6 has not
 been run.** It runs once, only after the project owner's separate explicit approval (decision
 D-14).
