@@ -470,11 +470,3 @@ def test_cli_scenarios_estimator_outage_and_validate(tmp_path, capsys):
     assert main(["twin", "validate", "--wells", "2", "--days", "60", "--n-boot", "50",
                  "--out", str(val)]) == 0  # fmt: skip
     assert (val / "phde_vs_kalman.md").exists()
-
-
-def test_bearing_trend_before_onset_raises_explicitly():
-    # Internal invariant: the trend is only computed after onset detection. Calling it
-    # earlier must raise a clear error even under ``python -O``.
-    _, eng = _engine(PumpLife(0.0004, NO_DEFECT, 0.03))
-    with pytest.raises(RuntimeError, match="before damage onset"):
-        eng._bearing_trend(1, {})

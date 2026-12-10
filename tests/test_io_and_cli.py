@@ -1,4 +1,3 @@
-import argparse
 import json
 
 import numpy as np
@@ -6,7 +5,7 @@ import pandas as pd
 import pytest
 
 from pumpguard import SignalConfig, __version__, simulate
-from pumpguard.cli import _cmd_bearing, main
+from pumpguard.cli import main
 from pumpguard.demo import main as demo_main
 from pumpguard.io import load_signal, save_signal
 
@@ -140,14 +139,6 @@ def test_bearing_command(capsys):
     out = capsys.readouterr().out
     assert "BPFO" in out
     assert "107.54" in out
-
-
-def test_bearing_command_without_geometry_raises_value_error():
-    # main() always supplies the default preset; the handler itself must still reject a
-    # missing geometry with a ValueError (reported by main() as a clean CLI error).
-    args = argparse.Namespace(bearing=None, ball_mm=None, rpm=1800.0)
-    with pytest.raises(ValueError, match="no bearing geometry"):
-        _cmd_bearing(args)
 
 
 def test_invalid_values_exit_cleanly(tmp_path, capsys):

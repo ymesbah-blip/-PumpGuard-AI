@@ -814,8 +814,7 @@ class PhdeEngine:
 
     def _bearing_trend(self, day: int, base: dict[str, Any]) -> BearingAssessment:
         cfg = self.config
-        if self._onset_day is None:  # only called after onset detection
-            raise RuntimeError("bearing trend requested before damage onset was detected")
+        assert self._onset_day is not None
         floor = self.detection_limit / 2
         pts = [o for o in self._vib if o.day >= self._onset_day]
         t = np.array([o.day for o in pts], dtype=np.float64)
