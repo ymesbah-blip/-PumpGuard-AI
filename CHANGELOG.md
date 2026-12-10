@@ -11,7 +11,8 @@ All notable changes are documented here. The format follows
   D-24 to D-26 with conditions (email to the KAt researchers before any U8 claim; five separate
   statuses for the Python downloader; a registered protocol before any `artificial_to_real` run).
 - `docs/research/progress-report.md`: status of 2026-12-10 (G0, G1, G4a, G4b, G5 pass; G2, G3, G6
-  blocked on approval and real files). Frozen amendment 2 and its config are unchanged.
+  blocked until they run on the owner's machine); D-13 recorded as decided (G2 and G3 authorized,
+  G6 not). Frozen amendment 2 and its config are unchanged.
 
 ### Changed: PR #15 follow-ups (decision D-27)
 - README: the ESP twin section is marked as a synthetic preview outside the v0.5 evidence.

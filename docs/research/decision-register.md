@@ -19,7 +19,7 @@ recommendation, not yet accepted). Last update: 2026-12-10 (owner decisions on D
 | D-10 | Freeze only after PR #12 is merged (G0 a′) | Decided and done 2026-11-22 (merge `0ca01b4`, then freeze) | Owner | Frozen protocol must point at evidence on `main` | Amendment 2, section 13 |
 | D-11 | Acquisition-system anti-alias filter is not documented (U8) | Open (investigation decided in D-24) | — | Only the 30 kHz charge-amplifier low-pass is documented | Amendment 2, sections 5, 6, 15 |
 | D-12 | Harmonic proximity (BPFO/BPFI near 3× and 5× f_r at 900 rpm) handled by a separate amendment 3 | Decided (U7) | Owner | 0.81 Hz separation at 1 s segments | Amendment 2, section 15 |
-| D-13 | Running G2 and G3 on the real files (no V1 outcome) needs explicit approval | Proposed | Owner | Real-data access rule | Roadmap week 5 |
+| D-13 | Running G2 and G3 on the real files (no V1 outcome) needs explicit approval | Decided 2026-12-10 (owner: G2 and G3 authorized; G6 not) | Owner | Real-data access rule | Roadmap week 5 |
 | D-14 | The confirmatory real-data run (G6) needs explicit approval and runs once | Decided (master instructions) | Owner | Pre-registration | Amendment 2, section 13; roadmap week 6 |
 | D-15 | Add a NOTICE stating that derived results and figures come from CC BY-NC 4.0 data | Proposed | Owner | MIT covers code only | PR #12 review |
 | D-16 | Publish branch `docs/amendment-2-v0.5` | Approved 2026-11-22 | Owner | Public upload needs approval | This session |
