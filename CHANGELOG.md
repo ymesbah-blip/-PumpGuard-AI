@@ -6,6 +6,18 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Post-G6 outputs and records (documentation only)
+- Outputs of `diagnostic_94.py` (§9.4, registered exploratory, D-32) and `c0_threshold_check.py`
+  (post hoc, review M2), run once by the owner on 2026-12-10 from `29673c5`, archived in
+  `docs/results/paderborn-real3-v0.5/post-g6/` with hashes and receipt checks, and reported in
+  section 8.7 of the results page with figure 9. Both cross-checks against the G6 records pass.
+  No G6 number, frozen file or conclusion changes.
+- First-run G2 report (`gate_G2.json`, amendment 2 criteria, FAIL) archived byte for byte in
+  `docs/results/paderborn-real3-v0.5/G2/` (review m6).
+- `post_g6_report.py`: figure legend no longer cut off; title states the full-record lengths.
+- The two review reports are no longer in the repository; their findings and responses stay in
+  section 12 of the results page.
+
 ## [0.5.0] - unreleased (to be published only after a manually started CI run on the tag succeeds, macOS included)
 
 v0.5.0 is a research release whose main content is a **negative pre-registered result**: on the

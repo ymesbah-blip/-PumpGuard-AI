@@ -12,7 +12,7 @@ authorized by the project owner on 2026-12-10. G6 still requires the owner's sep
 
 | Date (2026-12-10) | Run | Criteria | Verdict | Record |
 |---|---|---|---|---|
-| 1st run | `pumpguard paderborn g2` (amendment 2 criteria) | amendment 2, section 13 | **FAIL**: sample ratio outside 16 ± 0.1 % in 33 of 300 files (16.016–17.324); every other amendment 2 criterion passed. A data-folder copy of `paderborn_verification.json` was also absent; that check was an implementation addition, not a frozen criterion | Owner's `outputs\v05\gate_G2.json` (see "Missing record" below); numbers in amendment 2.1, section 1 |
+| 1st run | `pumpguard paderborn g2` (amendment 2 criteria) | amendment 2, section 13 | **FAIL**: sample ratio outside 16 ± 0.1 % in 33 of 300 files (16.016–17.324); every other amendment 2 criterion passed. A data-folder copy of `paderborn_verification.json` was also absent; that check was an implementation addition, not a frozen criterion | [`gate_G2.json`](gate_G2.json) (see "First run, archived" below); numbers also in amendment 2.1, section 1 |
 | Diagnosis | `scripts/protocol/diagnose_g2.py` (read-only) | none (diagnosis) | The 33 files have 64 kHz recordings of 4.004–4.331 s and 4 kHz channels of 4.000–4.002 s; implied 64 kHz rate from the motor current 63 969–64 026 Hz. The ratio rule's equal-length premise is false; the data and code are not at fault | [`diagnose_g2_summary.json`](diagnose_g2_summary.json) |
 | Amendment | [amendment 2.1](../../../protocol/amendment-v0.5.1-g2-recording-length.md), decision D-29 | replaces the ratio rule with G2.3 and G2.4 | Signed off and frozen by the owner; merged as PR #25 (`6c86524`) | `amendment-v0.5.1-freeze-record.json` |
 | 2nd run | `pumpguard paderborn g2 ... --amendment docs\protocol\amendment-v0.5.1-config.json` | amendment 2.1, G2.1–G2.6 | **PASS** | [`gate_G2_v051.json`](gate_G2_v051.json) |
@@ -57,15 +57,31 @@ Evidence, not criteria:
   the owner's statement that `main` was pulled after PR #25.
 - The report was written on Windows with CRLF line endings and is stored byte for byte as received.
 
-## Missing record
+## First run, archived
 
-The first run's `gate_G2.json` (amendment 2 criteria, FAIL) has not been uploaded, so it is not
-stored here. Its numbers are preserved in amendment 2.1, section 1, and in
-`diagnose_g2_summary.json`. It should be added here unchanged when available.
+The first run's `gate_G2.json` (amendment 2 criteria, FAIL) was recovered by the owner and
+received on 2026-12-10, after G6. It is stored byte for byte as received: 82 210 bytes, SHA-256
+`56b9a9a6a185ac0480ef94ab3830f8d66de323d22b5b3c3d15a74b892463aec0`, equal to the hash the owner
+stated. It was not regenerated or edited. Checked against its own `per_file` rows and the other
+G2 records:
+
+| Item in the report | Value | Agrees with |
+|---|---|---|
+| `passed` | **false** | the FAIL recorded above and in amendment 2.1, section 1 |
+| files | 300 (15 bearings × 20); passed | second run |
+| segments | 1 196; passed | second run |
+| sample ratio 16 ± 0.1 % | **failed**: 33 files outside, the same 33 found when recomputed from `per_file`; ratio 15.998–17.324 overall, 16.016–17.324 in the 33 | `diagnose_g2_summary.json`; amendment 2.1, section 1 |
+| vibration length | 255 997–277 202 samples; passed | second run (per-file vibration sample counts identical in all 300 files) |
+| short files | K002_6, KA15_8, KA22_10, KI21_2; passed | second run |
+| `archive_verification_file` | **failed**: `paderborn_verification.json` not found in the data folder | the note in the history table: an implementation addition, not a frozen criterion |
+
+Like the second run's report, it records no Git commit or library versions. It contains no
+feature, label beyond the bearing code, or V1 outcome.
 
 ## Files
 
 | File | SHA-256 |
 |---|---|
-| `gate_G2_v051.json` | `7450bc2e5d6db00f1e530f8bb55c777bf5c8b11f88064961d8a6643851f206a8` |
+| `gate_G2.json` (first run, amendment 2 criteria, FAIL) | `56b9a9a6a185ac0480ef94ab3830f8d66de323d22b5b3c3d15a74b892463aec0` |
+| `gate_G2_v051.json` (second run, amendment 2.1, PASS) | `7450bc2e5d6db00f1e530f8bb55c777bf5c8b11f88064961d8a6643851f206a8` |
 | `diagnose_g2_summary.json` | `70032e0b3ed90ee905e8c8104ae674c6cd0a1060fa35b1fcb86fa85288bd72f9` |

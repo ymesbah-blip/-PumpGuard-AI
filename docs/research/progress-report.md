@@ -159,17 +159,17 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 
 ## 11. Decisions requiring the owner
 
-1. Run `scripts/protocol/diagnostic_94.py` (§9.4, D-32) and `scripts/protocol/c0_threshold_check.py`
-   (review M2) on the machine holding the data and cube, and send the outputs.
+1. Done 2026-12-10: the §9.4 output (D-32) and the C0 threshold check (review M2) were run by the
+   owner and are archived and reported (results page, section 8.7).
 2. Publish the v0.5.0 release once macOS CI succeeds on the tag (D-31 order: review done, release,
    then v0.6 twin Phase A).
 3. Phase A needs a public definition (scope, data, entry and exit criteria, gates) before it
    starts (review R8).
 4. D-24: review the email draft to the KAt researchers and supply the recipient address.
-5. Send the first-run `gate_G2.json` (amendment 2, FAIL) so it can be stored unchanged.
+5. Done 2026-12-10: the first-run `gate_G2.json` (amendment 2, FAIL) is archived unchanged (G2 record).
 
 ## 12. Recommended next action
 
-Merge the review-corrections PR, run the two read-only scripts, then tag and publish v0.5.0 once
-macOS CI is green on the tag. Keep amendment 3 (U7) and U5/U8 on the real-data track in parallel
+Merge the PR with the post-G6 records, tag that commit as v0.5.0 (owner's approval needed to move
+the tag), and publish once macOS CI is green on the tag. Keep amendment 3 (U7) and U5/U8 on the real-data track in parallel
 with v0.6. G6 is not rerun.
