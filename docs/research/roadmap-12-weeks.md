@@ -2,8 +2,11 @@
 
 **Status on 2026-12-10:** weeks 1–6 done. G0–G5 passed (G2 after amendment 2.1), G6 executed
 once on 2026-12-10: **H1 not supported** ([results](../results/paderborn-real3-v0.5/README.md)).
-Week 7 (report and independent review) is in progress; weeks 8–12 unchanged. Decision D-31: independent
-review, then the v0.5.0 release, then v0.6 twin Phase A. The original status line follows.
+Week 7 done: report merged and independently reviewed (0 critical; corrections and deviation D-32
+in the results page). Week 8: v0.5.0 release prepared, blocked until macOS CI succeeds on the tag.
+Decision D-31: review, then the v0.5.0 release, then v0.6 twin Phase A, which needs a public
+definition first. Amendment 3 (U7, week 9) and U5/U8 stay on the plan in parallel with v0.6.
+The original status line follows.
 
 Status on 2026-11-22: v0.4.0 released; PR #12 (real3 evidence) merged into `main` as `0ca01b4`;
 amendment 2 (v0.5 band selection) **frozen** with 9 999 permutations, on branch

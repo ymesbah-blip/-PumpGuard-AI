@@ -43,10 +43,11 @@ At the time of writing, these files are:
   g6_audit_posthoc.json                 (v0.5 G6 results, figures, audit and
                                         post-hoc tables)
 
-The real3 numbers quoted in README.md, CHANGELOG.md,
+The real3 numbers quoted in README.md, CHANGELOG.md, ROADMAP.md,
 docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the
-frozen R0 reference value) and docs/research/ come from the same results and
-carry the same attribution.
+frozen R0 reference value), docs/research/ (including the independent G6
+review in docs/research/reviews/) and docs/releases/v0.5.0.md come from the
+same results and carry the same attribution.
 
 The same rule applies to any later result, report or figure computed from
 Paderborn files (for example a v0.5 band-selection run): it is CC BY-NC 4.0

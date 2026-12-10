@@ -6,12 +6,46 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - unreleased (published only after the full CI, macOS included, succeeds on the tag)
+
+v0.5.0 is a research release whose main content is a **negative pre-registered result**: on the
+Paderborn bearing rig at 900 rpm, training-only demodulation band selection did not improve the
+envelope rule at the registered criteria (H1 not supported), and the rule is not a usable
+detector at that speed in any tested band (sensitivity 0.28 at specificity 0.89). Paderborn is a
+bearing test rig; nothing here validates pump or ESP diagnosis. Release notes:
+`docs/releases/v0.5.0.md`.
+
+**Version labels.** The G6 run used commit `5fc3f8d` (tag `v0.5-g6-run`), whose package label is
+still `pumpguard 0.4.0`; every G6 output records that label. Between `5fc3f8d` and v0.5.0,
+`src/pumpguard/` changes only in `_version.py`; the other changes are documentation and
+read-only scripts under `scripts/protocol/`.
+
+### Independent review of the G6 result and corrections (decision D-32)
+- Independent review (2026-12-10) committed as
+  `docs/research/reviews/2026-12-10-v05-g6-independent-review.md`: every registered statistic
+  reproduced with separate code, 0 critical findings, verdict "major revisions to the report, not
+  to the experiment".
+- **Deviation recorded (D-32):** the amendment 2 §9.4 exploratory diagnostic was registered but
+  not produced by the run. The results page's "no deviation … every registered output exists"
+  is corrected; D-30 annotated. New read-only script `scripts/protocol/diagnostic_94.py`
+  produces it after G6 on the machine holding the data (labelled; no decision depends on it).
+- KA16: per-fold C0 thresholds (fold 1: 17.74 vs 6.52–8.13) and the alternative explanation
+  (control-threshold composition) added; ΔBA without KA16 and KI18 is −0.020. New read-only
+  script `scripts/protocol/c0_threshold_check.py` (post hoc, descriptive, needs the cube).
+- Sensitivity and specificity next to BA in every summary; "independent audit" renamed
+  recomputation audit; leakage wording limited to what was checked; limitations on S1
+  stratification, S2 small-cluster coverage and the minimum detectable effect (ΔBA ≈ +0.14);
+  bearing-level view (V1 3 of 10 damaged bearings, C0 1 of 10; sign test p = 0.25); "Reproduce
+  G6" section; `docs/protocol/README.md` records which frozen protocols have been executed.
+- Version 0.5.0 in `_version.py` and `CITATION.cff`.
+
 ### v0.5 G6 result: H1 not supported (real data, single pre-registered run)
-- G6 executed once on 2026-12-10 by the owner (tag `v0.5-g6-run` = `5fc3f8d`, no deviation, no
-  rerun). Registered conclusion: **"H1 not supported: no meaningful improvement at the
+- G6 executed once on 2026-12-10 by the owner (tag `v0.5-g6-run` = `5fc3f8d`, no rerun; one
+  exploratory output missing, see D-32). Registered conclusion: **"H1 not supported: no meaningful improvement at the
   pre-registered criteria."** BA(V1) 0.584 [0.440, 0.722], BA(C0) 0.525 [0.444, 0.630],
   ΔBA +0.059 (S2 95 % [−0.033, +0.173]), S3 p = 0.2006 (9 999 permutations). R1 holds (1–5 kHz)
-  but no band is adopted. Secondary arms are descriptive only; VG 0.636 at 900 rpm.
+  but no band is adopted. Sensitivity 0.281 (V1) vs 0.120 (C0) at specificity 0.887 vs 0.930.
+  Secondary arms are descriptive only; VG 0.636 at 900 rpm.
 - Original outputs stored byte for byte in `docs/results/paderborn-real3-v0.5/G6/`; write-up,
   figures, audit and labelled post-hoc tables in `docs/results/paderborn-real3-v0.5/`, listed in
   `NOTICE`. `scripts/protocol/g6_report.py` recomputes every statistic from the exports (all

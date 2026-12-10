@@ -11,11 +11,11 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 
 | Item | Value | Evidence |
 |---|---|---|
-| `main` | `5fc3f8d` (merge of PR #27, 2026-12-10 16:16 UTC); tag `v0.5-g6-run` on it | `git log origin/main`; GitHub tag API |
+| `main` | `dae305d` (merge of PR #28, G6 results, 2026-12-10 19:54 UTC); tag `v0.5-g6-run` = `5fc3f8d` | `git log origin/main`; GitHub tag API |
 | Frozen amendment 2 and config | Unchanged: SHA-256 `34fc3dd2…` and `1d638e67…` equal the freeze record | `sha256sum` and `check_amendment2.py`, 2026-12-10 |
 | Frozen amendment 2.1 (G2 criteria, D-29) | Frozen 2026-12-10: `59b99a54…` and `301c3bc5…`, merged in PR #25 (`6c86524`) | `amendment-v0.5.1-freeze-record.json` |
 | `pumpguard.bandselect` | On `main` since the PR #16 merge `54226a8` | GitHub API; `src/pumpguard/bandselect/` |
-| This report's branch | `claude/project-thread-t1vn24`, from `5fc3f8d` | `git log` |
+| This report's branch | `claude/project-thread-t1vn24`, from `dae305d` | `git log` |
 | Repository visibility | **Public** | GitHub API `private: false`, 2026-12-10 |
 
 ## 2. Gate status (G0–G6, amendment 2 section 13)
@@ -29,7 +29,7 @@ met), **BLOCKED** (cannot be checked until a named prerequisite is done), **NOT 
 | G5 | Synthetic negative control, ≤ 3 of 20 at p ≤ 0.05 | **PASS** (synthetic only) | `…/synthetic/G5/gate.json`; 0 of 20 (smallest p 0.065); seeds registered beforehand (D-28) |
 | G2 | Real-file counts (300 files, 1 196 segments at 900 rpm) | **PASS** (2026-12-10, under amendment 2.1) | First run under amendment 2 **FAILED** the sample-ratio rule (33 of 300 files; false premise, D-29); rerun under frozen amendment 2.1 passed G2.1–G2.6. Both on record: `docs/results/paderborn-real3-v0.5/G2/` (PR #26) |
 | G3 | R0 = 0.4685836297141851 ± 1e-9 and v0.4 folds | **PASS** (2026-12-10) | R0 difference 0.0; folds identical; 1 196 files, 4 765 segments, same 4 rejected files as v0.4. `docs/results/paderborn-real3-v0.5/G3/` |
-| G6 | Single confirmatory real-data run | **Executed once, 2026-12-10 (complete). H1 NOT SUPPORTED** | Registered conclusion "no meaningful improvement": ΔBA +0.059 [−0.033, +0.173], p = 0.2006; every statistic independently recomputed and identical. `docs/results/paderborn-real3-v0.5/README.md` (D-30) |
+| G6 | Single confirmatory real-data run | **Executed once, 2026-12-10 (complete). H1 NOT SUPPORTED** | Registered conclusion "no meaningful improvement": ΔBA +0.059 [−0.033, +0.173], p = 0.2006; sensitivity 0.281 (V1) vs 0.120 (C0); every statistic recomputed, and reproduced by the independent review with separate code. Deviation found afterwards: §9.4 diagnostic not produced (D-32). `docs/results/paderborn-real3-v0.5/README.md` (D-30) |
 
 The synthetic gates show that the implementation behaves as the protocol requires on generated
 signals. They are not evidence about Paderborn, pumps or any real machine.
@@ -43,7 +43,7 @@ signals. They are not evidence about Paderborn, pumps or any real machine.
 | 4 | G1 review; G4a/G4b | PASS |
 | 5 | G5; G2/G3 scripts and approval request | G5 PASS; G2 PASS (after amendment 2.1) and G3 PASS, 2026-12-10 |
 | 6 | G6 | Done 2026-12-10 (about three weeks early): executed once, H1 not supported |
-| 7–8 | Report, independent review, release | Report written (this PR); next: independent review, then v0.5.0 release (D-31 decided) |
+| 7–8 | Report, independent review, release | Report merged (PR #28). Independent review done 2026-12-10: 0 critical, 3 major (M1 §9.4 diagnostic missing, M2 KA16 alternative explanation, M3 macOS CI), all addressed in the report; §9.4 and the C0 threshold check still need the owner's run. v0.5.0 prepared; release BLOCKED until macOS CI succeeds on the tag (hosted macOS runner not acquired on `dae305d`) |
 | 10 | NOTICE, PR #12 follow-ups F1–F4 | NOTICE merged (PR #19, D-15); F1 done for the Python downloader (PR #17); F2–F4 open |
 
 Off-plan work: PR #14 (ESP digital twin) and PR #15 (PHDE) were merged into `main` by the owner
@@ -85,7 +85,7 @@ until it has been run against the actual dataset.
 
 | Check | Result |
 |---|---|
-| `pytest` | 426 passed |
+| `pytest` | 428 passed |
 | `ruff check` | Pass |
 | `mypy --strict` (src) | Pass, 49 files |
 | `scripts/protocol/check_amendment2.py` | 99 passed, 0 failed |
@@ -124,7 +124,8 @@ until it has been run against the actual dataset.
 | #25 | Amendment 2.1 (G2 criteria), frozen | Merged 2026-12-10 (`6c86524`) |
 | #26 | G2 closure record | Merged 2026-12-10 (`486d305`) |
 | #27 | G3 closure, G6 readiness report, §14 documentation (included #24) | Merged 2026-12-10 (`5fc3f8d`) |
-| this branch | G6 results, audit, figures, post-hoc analyses, documentation | PR for scientific review |
+| #28 | G6 results, audit, figures, post-hoc analyses, documentation | Merged 2026-12-10 (`dae305d`) |
+| this branch | Independent-review corrections (D-32), §9.4 and C0-threshold scripts, v0.5.0 preparation | Open PR |
 
 The #14 and #15 merges changed no file under `docs/protocol`, `src/pumpguard/bandselect`,
 `src/pumpguard/datasets`, `docs/results/paderborn-real3`, `scripts/protocol` or `NOTICE`
@@ -132,7 +133,8 @@ The #14 and #15 merges changed no file under `docs/protocol`, `src/pumpguard/ban
 
 ## 9. Dependencies and blockers
 
-1. Independent review of the G6 report (roadmap week 7), then the v0.5.0 release decision (D-31).
+1. v0.5.0 release: needs a successful macOS CI job on the release tag. On 2026-12-10 GitHub did not
+   acquire a hosted macOS runner for `main` ("not acquired … after multiple attempts").
 2. D-24: the owner's review of the email draft and the recipient address.
 3. Live downloader test: a machine that can reach `zenodo.org`.
 
@@ -157,12 +159,17 @@ would **not** validate PumpGuard-AI on real pumps or ESP installations.
 
 ## 11. Decisions requiring the owner
 
-1. Review the G6 results PR; arrange the independent review (roadmap week 7).
-2. D-31 decided: independent review, then v0.5.0 release, then v0.6 twin Phase A.
-3. D-24: review the email draft to the KAt researchers and supply the recipient address.
-4. Send the first-run `gate_G2.json` (amendment 2, FAIL) so it can be stored unchanged.
+1. Run `scripts/protocol/diagnostic_94.py` (§9.4, D-32) and `scripts/protocol/c0_threshold_check.py`
+   (review M2) on the machine holding the data and cube, and send the outputs.
+2. Publish the v0.5.0 release once macOS CI succeeds on the tag (D-31 order: review done, release,
+   then v0.6 twin Phase A).
+3. Phase A needs a public definition (scope, data, entry and exit criteria, gates) before it
+   starts (review R8).
+4. D-24: review the email draft to the KAt researchers and supply the recipient address.
+5. Send the first-run `gate_G2.json` (amendment 2, FAIL) so it can be stored unchanged.
 
 ## 12. Recommended next action
 
-Review the G6 results PR (results, audit, figures, post-hoc analyses, limitations), have it
-checked by an independent reviewer, then decide D-31. G6 is not rerun.
+Merge the review-corrections PR, run the two read-only scripts, then tag and publish v0.5.0 once
+macOS CI is green on the tag. Keep amendment 3 (U7) and U5/U8 on the real-data track in parallel
+with v0.6. G6 is not rerun.

@@ -10,10 +10,21 @@
 | **Primary hypothesis H1** | **Not supported.** Hypothesis acceptance: **no** |
 | **Registered conclusion** (amendment 2 §10.3) | **"H1 not supported: no meaningful improvement at the pre-registered criteria."** |
 
-The experiment ran to completion with no deviation from the frozen protocol, and every
-registered output exists. Its answer to the primary question is negative under the criteria fixed
-before the run. Completing the experiment is not the same as supporting the hypothesis; this
-page reports both, and keeps every unfavourable number.
+| **Detection at 900 rpm** | V1: sensitivity **0.281**, specificity 0.887 (BA 0.584). C0: sensitivity **0.120**, specificity 0.930 (BA 0.525). At 900 rpm this rule is **not a usable detector** in any tested band |
+
+The experiment ran to completion, and every confirmatory element (hypothesis, arms, folds,
+seeds, statistics, decision rules) followed the frozen protocol. **One registered output is
+missing:** the non-confirmatory diagnostic of amendment 2 §9.4 (shaft harmonics next to the
+defect peaks) was not implemented and was not produced by the run. This is a deviation, recorded
+as [D-32](../../research/decision-register.md); an earlier version of this page wrongly said
+"no deviation … every registered output exists". The diagnostic cannot change any decision. It
+is now produced separately, after G6, by `scripts/protocol/diagnostic_94.py` (section 8.7).
+
+The answer to the primary question is negative under the criteria fixed before the run.
+Completing the experiment is not the same as supporting the hypothesis; this page reports both,
+and keeps every unfavourable number. An [independent review](../../research/reviews/2026-12-10-v05-g6-independent-review.md)
+(2026-12-10) reproduced every registered statistic with separate code, found no critical issue,
+and asked for the corrections made on this page (section 12).
 
 Protocol: [amendment 2](../../protocol/amendment-v0.5-demodulation-band-selection.md) (frozen
 2026-11-22), with gate G2 per [amendment 2.1](../../protocol/amendment-v0.5.1-g2-recording-length.md).
@@ -43,13 +54,18 @@ H1 is supported only if **P1** (S1 lower bound of BA(V1) > BA(C0)), **P3** (S2 l
 | Feature cube | 45 bands × 4 765 segments (all four conditions), SHA-256 `e5678742…324f`; same 1 196 files, 4 765 segments and 4 rejected files as v0.4 (`cube_report.json`) |
 | Run log | started 17:16:45 UTC; G3 re-checked on the 45-band cube (pass, R0 exact); arms 17:16:45–17:16:47; permutations 17:17:05–18:33:49; finished 18:33:49 |
 | Permutations | 9 999 of 9 999, seed 12345 |
-| Deviations recorded | none |
+| Deviations recorded by the run | none (`results.json`: `deviations: []`) |
+| Deviations found afterwards | **one:** the §9.4 exploratory diagnostic was not produced (D-32). No confirmatory element is affected |
 | Reruns | none (this is the only G6 run) |
 
-## 3. Independent audit of the exported results
+## 3. Recomputation audit of the exported results
 
 `scripts/protocol/g6_report.py` recomputes every registered statistic from the exported files
 with the frozen code paths (no data, no refitting). Output: [`g6_audit_posthoc.json`](g6_audit_posthoc.json).
+It was written by the same authors as the code and reuses the frozen functions, so it is a
+recomputation, not an independent check. The [independent review](../../research/reviews/2026-12-10-v05-g6-independent-review.md)
+reimplemented the BA, S1, S2 and S3 computations separately and obtained identical values
+(S2 also stable across seeds 1–3 to ±0.001).
 
 | Check | Result |
 |---|---|
@@ -70,11 +86,15 @@ re-check of G3 inside the run tie it to the v0.4 evidence.
 
 ## 4. Primary result
 
-| Arm | Detection BA, unseen bearings | S1 95 % interval |
-|---|---|---|
-| **V1** (selected band) | **0.584** | [0.440, 0.722] |
-| **C0** (D0, 900 rpm threshold) | **0.525** | [0.444, 0.630] |
-| R0 (v0.4 rule, frozen reference) | 0.469 | [0.398, 0.531] |
+| Arm | Detection BA, unseen bearings | S1 95 % interval | Sensitivity | Specificity |
+|---|---|---|---|---|
+| **V1** (selected band) | **0.584** | [0.440, 0.722] | 0.281 (224 / 797) | 0.887 (354 / 399) |
+| **C0** (D0, 900 rpm threshold) | **0.525** | [0.444, 0.630] | 0.120 (96 / 797) | 0.930 (371 / 399) |
+| R0 (v0.4 rule, frozen reference) | 0.469 | [0.398, 0.531] | 0.859 (685 / 797) | 0.078 (31 / 399) |
+
+Segment level, outer-test predictions at 900 rpm. S2 intervals with 5 bearings per class are
+somewhat narrow (see section 9); the conclusion does not depend on that, because the interval
+already includes 0.
 
 | Criterion | Value | Required | Holds |
 |---|---|---|---|
@@ -95,8 +115,19 @@ re-check of G3 inside the run tie it to the v0.4 evidence.
   distinguish +0.059 from no effect.
 - **It rests on two bearings.** V1 detects all of KA16 (C0: none) and 72 % of KI18 (C0: 15 %).
   On every other damaged bearing, V1 and C0 both miss nearly everything. Removing KA16 alone
-  reduces ΔBA to +0.012 (post-hoc table in section 7). A difference carried by one or two of 15
-  units is what the bearing-level statistics are designed not to over-read.
+  reduces ΔBA to +0.012, and removing KA16 and KI18 gives **−0.020** (section 8.3). A difference
+  carried by one or two of 15 units is what the bearing-level statistics are designed not to
+  over-read.
+- **The KA16 difference need not come from the band.** KA16 is tested in outer fold 1, where
+  C0's fitted threshold is **17.74**, against 6.52–8.13 in the other four folds (table below).
+  With the same D0 band and a threshold of 2.86, R0 detects KA16 in 100 % of segments, so KA16
+  does have raised D0 scores. Fold 1 is the only fold whose training set holds all of K001–K004,
+  and K001–K003 are impulsive healthy bearings (D-19 note, section 7). An alternative
+  explanation, **not verified**, is that these training bearings pushed C0's fold-1 threshold
+  up, so that C0 missed KA16 because of training composition rather than because of the band.
+  Variability of this kind is not in the S2 interval (limitation 9 of the protocol). Whether
+  KA16's D0 scores exceed the other folds' C0 thresholds needs the feature cube; the descriptive
+  check is `scripts/protocol/c0_threshold_check.py` (section 8.7).
 - **V1 is not separated from its own null.** Under permuted bearing labels the complete nested
   procedure scores 0.500 on average (SD 0.095); 20 % of permutations reach 0.584 or more. The
   null is wide because 15 bearings in 5 folds of 3 give few distinct outcomes, which also causes
@@ -104,9 +135,20 @@ re-check of G3 inside the run tie it to the v0.4 evidence.
 - **Selection is optimistic.** The inner score of the selected band exceeded V1's outer score by
   0.075 on average (inner-to-outer optimism, secondary).
 
+Fitted thresholds on the envelope-peak score, by outer fold (from `G6/selected_bands.csv`):
+
+| Arm | Fold 0 | Fold 1 (KA16 tested) | Fold 2 | Fold 3 | Fold 4 |
+|---|---|---|---|---|---|
+| C0 (D0) | 6.52 | **17.74** | 6.95 | 8.13 | 6.92 |
+| V1 (selected band) | 4.71 | 4.77 | 5.01 | 5.62 | 3.78 |
+| R0 (D0, v0.4 fit) | 3.26 | 2.86 | 2.97 | 3.52 | 2.78 |
+
 The numerical gain is therefore reported as what it is: a point difference in the expected
-direction that the experiment cannot distinguish from chance. It is not evidence for band
-selection, and it is not evidence against a small real effect that 15 bearings cannot resolve.
+direction that the experiment cannot distinguish from chance, and that may come partly from the
+control arm's threshold in one fold. It is not evidence for band selection. It is also not
+evidence against a small real effect that 15 bearings cannot resolve: with these intervals and
+this permutation null, H1 could have passed only if V1 had reached about 0.66–0.67 BA, a ΔBA of
+roughly **+0.14 or more** (minimum detectable effect, section 9).
 
 ## 5. Selected bands (RQ6, RQ7)
 
@@ -210,8 +252,13 @@ lie 0.81 Hz from shaft harmonics: BPFO 45.81 Hz vs 3 × f_r = 45.00 Hz, BPFI 74.
 5 × f_r = 75.00 Hz (amendment 2 §6; open item U7, decision D-12). With 1 s segments (1 Hz bins)
 and a peak window of ±max(3 bins, 2 %), the window around each defect frequency also covers a shaft
 harmonic, so healthy and damaged bearings can show similar "defect" peaks. That would cap any
-band choice. This is the question reserved for amendment 3 (roadmap week 9). It has not been
-tested here, and the feature values needed to check it stay on the owner's machine.
+band choice. The protocol registered a descriptive look at exactly this (§9.4), which the run did
+not produce (D-32; section 8.7). Testing it is the question reserved for amendment 3.
+
+**8.2a Bearing-level view.** Calling a bearing damaged when most of its segments are called
+damaged, V1 detects 3 of 10 damaged bearings (KA04, KA16, KI18) and C0 1 of 10 (KA04); both
+clear all 5 healthy bearings. The two bearings on which the arms disagree both favour V1; an
+exact one-sided sign test on 2 of 2 gives p = 0.25. This is the effective sample behind ΔBA.
 
 **8.3 Dependence on single bearings (leave one bearing out).** ΔBA without each bearing in turn:
 +0.012 without KA16, +0.036 without KI18, +0.054 to +0.076 without any other bearing. The point
@@ -231,10 +278,29 @@ energy and spectral content, but it is not tested here.
 
 ![Detection by operating condition](figures/fig8_conditions.png)
 
+**8.7 Outputs produced after G6 (pending the owner's run).** Two read-only scripts produce
+outputs that need the CC BY-NC recordings or the feature cube, so they run on the owner's
+machine. Neither refits a threshold, reselects a band or changes a G6 number, and no decision
+depends on either.
+
+| Script | What it produces | Status |
+|---|---|---|
+| `scripts/protocol/diagnostic_94.py` | **Registered exploratory output (amendment 2 §9.4), produced after G6.** For every 900 rpm recording, D0 and every band selected in G6: envelope amplitude at exact 3× and 5× f_r next to the BPFO and BPFI values (exact bin and the rule's peak), by class and bearing, for 1 s segments (1 Hz bins) and full 4 s records (0.25 Hz bins). Its 1 s peak values reproduce the cube's features | Not yet run; results will be added here unchanged |
+| `scripts/protocol/c0_threshold_check.py` | **Post hoc (review finding M2).** Per bearing at 900 rpm: D0 score quartiles and the share of segments above each of the five C0 thresholds. Checks the cube against the G6 hash first | Not yet run |
+
 ## 9. Limitations
 
 - **Small sample.** 15 bearings, 5 per class; every interval is wide and the power to detect a
   small improvement is low. A negative result here does not show that band selection cannot help.
+- **Minimum detectable effect.** From the S1 half-width below V1 (about 0.14) and the permutation
+  null's 95th percentile (0.659), H1 could pass only if V1 reached about 0.66–0.67 BA, a ΔBA of
+  about +0.14 or more. Smaller real effects could not be shown by this design.
+- **S1 is the unstratified v0.4 bootstrap** (kept, as registered, for comparability). In 2 of
+  1 000 replicates no healthy bearing is drawn, so BA reduces to sensitivity; the effect on the
+  interval is negligible.
+- **S2 with 5 bearings per class is somewhat anti-conservative.** A percentile bootstrap over 5
+  clusters underestimates variance by about (n−1)/n and under-covers at small n. This works
+  against the null; the interval still includes 0, so the conclusion is unaffected.
 - **One rig, one bearing type, one speed for the primary question.** Nothing transfers to pumps,
   ESPs or other machines without new data.
 - **One feature family.** The envelope peak-ratio rule with one threshold; nothing is said about
@@ -252,8 +318,12 @@ energy and spectral content, but it is not tested here.
 
 - It **does** show, on this rig, that nested training-only band selection did not produce a
   pre-registered meaningful improvement of the envelope rule at 900 rpm.
-- It **does** show that the selection procedure behaved as designed (no leakage, stable region,
-  full reproduction of the v0.4 reference).
+- It **does** show that the selection procedure behaved as designed: no leakage was detected by
+  the registered checks L1–L13 (the canaries and batch-invariance checks ran on synthetic data)
+  or by the fold records of the real run (bearing-disjoint at both levels); the selected region
+  was stable; the v0.4 reference was reproduced exactly.
+- It **does** show that at 900 rpm the envelope peak-ratio rule, in every tested band, is not a
+  usable detector on this rig (sensitivity ≤ 0.28 at specificity ≈ 0.89 for V1).
 - It **does not** show that band selection is useless in general, that a 1–5 kHz band is better,
   or that VG should replace anything.
 - It **does not** validate or invalidate PumpGuard-AI for pumps, ESPs or industrial diagnosis.
@@ -277,3 +347,45 @@ Archive received from the owner: `g6_results.zip`, SHA-256
 `b53c87a10377d27f15c731759c60261774f63128466d107c22458116aa09d24f`.
 Derived here (regenerate with `python scripts/protocol/g6_report.py`): `figures/`,
 `g6_audit_posthoc.json`. The 45-band cube is not committed (CC BY-NC data).
+
+## 12. Independent review and corrections
+
+The [independent review](../../research/reviews/2026-12-10-v05-g6-independent-review.md)
+(verdict: major revisions to the report, not to the experiment; 0 critical findings) confirmed
+the registered conclusion. Changes made in response, all to documentation and read-only scripts:
+
+| Finding | Change |
+|---|---|
+| M1 §9.4 diagnostic missing; report claimed no deviation | Deviation recorded (D-32); claims corrected (top, section 2); `diagnostic_94.py` added (section 8.7) |
+| M2 KA16 gain may reflect C0's fold-1 threshold | Per-fold thresholds and the alternative explanation added (section 4); `c0_threshold_check.py` added |
+| M3 macOS CI not green | Release condition: v0.5.0 is published only after the full CI, macOS included, succeeds on the release tag (`release.yml`) |
+| m1 "independent audit" | Renamed recomputation audit (section 3) |
+| m2, m3 S1 unstratified; S2 with 5 clusters | Limitations (section 9) |
+| m4 BA hides false negatives | Sensitivity and specificity added here and in every summary |
+| m5 "no leakage" | Reworded (section 10) |
+| m6 first G2 output not archived | Recorded in the [G2 record](G2/README.md); still requested from the owner |
+| m7 G6 code labelled 0.4.0 | Stated in the v0.5.0 release notes and CHANGELOG |
+| m8 frozen protocol shows "not yet executed" | Non-hashed pointer in [`docs/protocol/README.md`](../../protocol/README.md) |
+| R2, R3 | Minimum detectable effect (section 9); bearing-level view (section 8.2a) |
+| R4 | Section 13 |
+| R6, R7, R8 | Roadmap and progress report |
+
+## 13. Reproduce G6
+
+The single G6 run is not to be repeated as a confirmatory run (L10). To check it on another
+machine:
+
+1. Download the real3 archives from the Zenodo mirror (`pumpguard paderborn fetch <rar-dir>`),
+   extract them, and check MD5s and completeness (`pumpguard paderborn verify <data> --archives <rar-dir>`);
+   see the [dataset card](../../datasets/paderborn-kat.md).
+2. Check out tag `v0.5-g6-run` (`5fc3f8d`) and install it (`pip install -e .`).
+3. Build the cube: `pumpguard paderborn cube <data> --config docs/protocol/amendment-v0.5-config.json --bands full --out <cube>`.
+   Expected SHA-256 `e567874200a157fbcb8381584f0cbbd4b5ce718bedf75797544952bc2120324f`
+   (in `<cube>/cube_sha256.txt`).
+4. Run `pumpguard bandselect <cube> --config docs/protocol/amendment-v0.5-config.json --out <out>`
+   and compare `results.json` with `G6/results.json`.
+
+The cube holds floating-point features; a different platform, NumPy or SciPy version can change
+the last bits and therefore the hash. If the hash differs, compare the arrays with a tolerance
+(for example `numpy.allclose`, rtol 1e-9) and compare predictions and statistics, which depend
+on thresholds and are normally unaffected by such differences.

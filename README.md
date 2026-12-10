@@ -184,8 +184,13 @@ The v0.4 envelope rule fails at 900 rpm (balanced accuracy 0.469). v0.5 tested, 
 [frozen protocol](docs/protocol/amendment-v0.5-demodulation-band-selection.md), whether choosing
 the demodulation band on training bearings only fixes this. **It did not meet the pre-registered
 criteria:** selected band 0.584 vs default band 0.525, difference +0.059 with a 95 % interval of
-[−0.033, +0.173] and permutation p = 0.20, so **H1 is not supported**. The small gain rests mainly
-on one bearing. Full results, audit, figures, post-hoc analyses and limitations:
+[−0.033, +0.173] and permutation p = 0.20, so **H1 is not supported**. Behind the balanced
+accuracies are sensitivities of 0.28 (selected band) and 0.12 (default band) at specificities of
+0.89 and 0.93: at 900 rpm this rule is **not a usable detector** in any tested band. The small
+gain rests mainly on one bearing, and may partly reflect the default arm's threshold in one fold
+rather than the band. An independent review reproduced every statistic; one registered
+exploratory output (protocol §9.4) was not produced by the run and is recorded as a deviation.
+Full results, audits, figures, post-hoc analyses and limitations:
 [docs/results/paderborn-real3-v0.5](docs/results/paderborn-real3-v0.5/README.md).
 
 ## Learned models and the leakage experiment
