@@ -11,7 +11,7 @@ hashed, records what happened afterwards.
 | [Amendment 2.1 (v0.5.1)](amendment-v0.5.1-g2-recording-length.md): gate G2 recording-length criteria ([config](amendment-v0.5.1-config.json), [freeze record](amendment-v0.5.1-freeze-record.json)) | Frozen 2026-12-10 (text `59b99a54…`, config `301c3bc5…`) | Yes, gate G2 passed 2026-12-10 | [G2 record](../results/paderborn-real3-v0.5/G2/README.md) |
 | Amendment 3: shaft-harmonic proximity at 900 rpm (open item U7, decision D-12) | Not drafted | No | — |
 
-Reviews of these protocols are in [`review/`](review/); the independent review of the G6 result
-is in [`docs/research/reviews/`](../research/reviews/2026-12-10-v05-g6-independent-review.md).
+Reviews of these protocols are in [`review/`](review/); the independent reviews of the G6 result
+are summarized, finding by finding, in [section 12 of the results page](../results/paderborn-real3-v0.5/README.md#12-independent-review-and-corrections).
 Decisions are in the [decision register](../research/decision-register.md). The general benchmark
 protocol is [`docs/benchmark-protocol.md`](../benchmark-protocol.md).

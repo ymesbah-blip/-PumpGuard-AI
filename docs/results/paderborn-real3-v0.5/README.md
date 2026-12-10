@@ -22,7 +22,7 @@ is now produced separately, after G6, by `scripts/protocol/diagnostic_94.py` (se
 
 The answer to the primary question is negative under the criteria fixed before the run.
 Completing the experiment is not the same as supporting the hypothesis; this page reports both,
-and keeps every unfavourable number. An [independent review](../../research/reviews/2026-12-10-v05-g6-independent-review.md)
+and keeps every unfavourable number. An independent review
 (2026-12-10) reproduced every registered statistic with separate code, found no critical issue,
 and asked for the corrections made on this page (section 12).
 
@@ -63,7 +63,7 @@ H1 is supported only if **P1** (S1 lower bound of BA(V1) > BA(C0)), **P3** (S2 l
 `scripts/protocol/g6_report.py` recomputes every registered statistic from the exported files
 with the frozen code paths (no data, no refitting). Output: [`g6_audit_posthoc.json`](g6_audit_posthoc.json).
 It was written by the same authors as the code and reuses the frozen functions, so it is a
-recomputation, not an independent check. The [independent review](../../research/reviews/2026-12-10-v05-g6-independent-review.md)
+recomputation, not an independent check. The independent review
 reimplemented the BA, S1, S2 and S3 computations separately and obtained identical values
 (S2 also stable across seeds 1–3 to ±0.001).
 
@@ -369,7 +369,8 @@ Derived here (regenerate with `python scripts/protocol/g6_report.py`): `figures/
 
 ## 12. Independent review and corrections
 
-The [independent review](../../research/reviews/2026-12-10-v05-g6-independent-review.md)
+The full review reports are kept outside the repository; this section records their verdicts,
+every finding and the change made for it. The independent review
 (verdict: major revisions to the report, not to the experiment; 0 critical findings) confirmed
 the registered conclusion. Changes made in response, all to documentation and read-only scripts:
 
@@ -389,7 +390,7 @@ the registered conclusion. Changes made in response, all to documentation and re
 | R4 | Section 13 |
 | R6, R7, R8 | Roadmap and progress report |
 
-A [follow-up review](../../research/reviews/2026-12-10-v05-g6-follow-up-review.md) of these
+A follow-up review of these
 corrections (Accept with minor revisions; 0 critical, 0 major) led to the wording in sections 4,
 8.2a, 8.7, 9 and 10 and to the cross-checks in the two scripts.
 

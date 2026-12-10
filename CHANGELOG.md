@@ -22,8 +22,8 @@ still `pumpguard 0.4.0`; every G6 output records that label. Between `5fc3f8d` a
 read-only scripts under `scripts/protocol/`.
 
 ### Follow-up independent review (Accept with minor revisions)
-- Follow-up review of the corrections committed as
-  `docs/research/reviews/2026-12-10-v05-g6-follow-up-review.md`: 0 critical, 0 major, 5 minor.
+- Follow-up review of the corrections (full report kept outside the repository; findings
+  summarized in section 12 of the results page): 0 critical, 0 major, 5 minor.
 - Wording fixed: "minimum detectable effect" renamed (smallest effect that could have met the
   criteria; a power-based value would be larger); the bearing-level view no longer called the
   effective sample; "not a usable detector" stated as a judgment with every arm's operating point,
@@ -35,8 +35,8 @@ read-only scripts under `scripts/protocol/`.
   `post_g6_report.py`: tables and a figure from both outputs.
 
 ### Independent review of the G6 result and corrections (decision D-32)
-- Independent review (2026-12-10) committed as
-  `docs/research/reviews/2026-12-10-v05-g6-independent-review.md`: every registered statistic
+- Independent review (2026-12-10; full report kept outside the repository, findings and
+  responses in section 12 of the results page): every registered statistic
   reproduced with separate code, 0 critical findings, verdict "major revisions to the report, not
   to the experiment".
 - **Deviation recorded (D-32):** the amendment 2 §9.4 exploratory diagnostic was registered but
