@@ -18,8 +18,11 @@ import pytest
 from pumpguard.twin import simulation
 from pumpguard.twin.simulation import Policy, TwinScenario, operational_timeline, run_unit
 from pumpguard.twin.timeline_schema import (
+    EVIDENCE_LAYERS,
     FIELDS,
     LAYERS,
+    METADATA_LAYERS,
+    NOT_APPLICABLE,
     TIMESTAMPS,
     classify,
     leaf_paths,
@@ -58,6 +61,44 @@ def test_rule_table_is_well_formed():
         assert rule.source, rule
     patterns = [r.pattern for r in FIELDS]
     assert len(patterns) == len(set(patterns)), "duplicate rule"
+    assert "-" not in {r.unit for r in FIELDS}, "use the explicit n/a marker"
+
+
+def test_six_evidence_layers_are_preserved_and_context_is_metadata():
+    assert list(EVIDENCE_LAYERS) == [
+        "truth", "measurement", "physics_prediction", "estimate", "uncertainty", "illustration",
+    ]  # fmt: skip
+    assert list(METADATA_LAYERS) == ["context"]
+    assert "not evidence" in METADATA_LAYERS["context"]
+    assert set(LAYERS) == set(EVIDENCE_LAYERS) | set(METADATA_LAYERS)
+
+
+def test_context_rules_never_cover_or_derive_from_truth():
+    context = [r for r in FIELDS if r.layer == "context"]
+    assert context
+    for r in context:
+        assert not r.pattern.startswith("truth"), r
+        for text in (r.pattern, r.source):
+            assert not any(w in text.lower() for w in ("truth", "true_", "hidden")), r
+
+
+def test_a_context_rule_naming_truth_is_rejected():
+    from pumpguard.twin.timeline_schema import _parse
+
+    with pytest.raises(ValueError, match="metadata rule"):
+        _parse("site/x | context | n/a | hidden pump life")
+    with pytest.raises(ValueError, match="metadata rule"):
+        _parse("truth/x | context | n/a | generator")
+
+
+def test_not_applicable_markers():
+    assert classify("site/pump_name").unit == NOT_APPLICABLE
+    assert classify("scenario/seed").unit == NOT_APPLICABLE
+    assert classify("decisions/*/day").unit == "day"
+    for path in ("synthetic", "schema_version", "generator_version", "indices/swi", "truth/note"):
+        assert classify(path).timestamp == NOT_APPLICABLE, path
+    assert classify("start_date").timestamp == "run"
+    assert classify("days/*/date").timestamp == "day"
 
 
 @pytest.mark.parametrize("path", WEB_DATA, ids=lambda p: p.name)
@@ -66,6 +107,7 @@ def test_committed_viewer_timelines_are_fully_tagged(path):
     assert rep.errors == ()
     assert rep.untagged == ()
     assert rep.truth_outside_block == ()
+    assert rep.context_violations == ()
     assert rep.tagged_share == 1.0
 
 
@@ -113,6 +155,11 @@ def test_validator_rejects_truth_outside_the_block():
     leaked = copy.deepcopy(doc)
     leaked["summary"] = doc["truth"]["summary"]
     assert not validate(leaked).ok
+    leaked = copy.deepcopy(doc)
+    leaked["site"]["true_trip_wear"] = 0.4  # truth-named value in a context (metadata) block
+    rep = validate(leaked)
+    assert not rep.ok
+    assert "site/true_trip_wear" in rep.untagged + rep.truth_outside_block
     unknown = copy.deepcopy(doc)
     unknown["days"][0]["measured"]["new_channel"] = 1.0
     assert validate(unknown).untagged == ("days/*/measured/new_channel",)
@@ -173,6 +220,57 @@ def test_operational_part_is_byte_identical_whatever_the_truth():
             t[k] = rng.random()
         t["sensor_bias"] = {k: rng.random() for k in t["sensor_bias"]}
     assert json.dumps(operational_timeline(sc, res), sort_keys=True) == ref
+
+
+def _context_values(doc: dict) -> list:
+    """Every (path, value) of the operational document that is tagged ``context``."""
+    out = []
+
+    def walk(o, p):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{p}/{k}" if p else k)
+        elif isinstance(o, list) and o and all(isinstance(x, (dict, list)) for x in o):
+            for x in o:
+                walk(x, f"{p}/*")
+        else:
+            key = f"{p}/[]" if isinstance(o, list) else p
+            rule = classify(key)
+            if rule is not None and rule.layer == "context":
+                out.append((key, json.dumps(o, sort_keys=True)))
+
+    walk(doc, "")
+    return out
+
+
+def test_context_metadata_is_independent_of_hidden_truth():
+    """Configuration, identifiers and decision bookkeeping do not move with the truth."""
+    sc = TwinScenario.named("story", days=200)
+    res = run_unit(sc, Policy("twin"), record=True)
+    doc = json.loads(json.dumps(operational_timeline(sc, res)))
+    ref = _context_values(doc)
+    assert len(ref) > 50
+    rng = random.Random(11)
+    for t in res.truth_days:
+        t["wear"], t["bearing"], t["lost_production_usd"] = rng.random(), rng.random(), rng.random()
+    again = json.loads(json.dumps(operational_timeline(sc, res)))
+    assert _context_values(again) == ref
+    assert validate({**again, "truth": simulation.truth_document(sc, res)}).context_violations == ()
+
+
+def test_context_uses_the_twins_assumed_prior_not_the_hidden_one():
+    from dataclasses import replace
+
+    from pumpguard.twin.plant import FleetPrior
+
+    assumed = replace(FleetPrior(), failure_severity=FleetPrior().failure_severity * 0.8)
+    sc = replace(TwinScenario.named("wear", days=60), twin_prior=assumed)
+    res = run_unit(sc, Policy("twin"), record=True)
+    doc = operational_timeline(sc, res)
+    assert doc["site"]["failure_severity"] == assumed.failure_severity
+    assert doc["site"]["failure_severity"] != sc.prior.failure_severity
+    truth = simulation.truth_document(sc, res)
+    assert truth["scenario"]["prior"]["failure_severity"] == sc.prior.failure_severity
 
 
 def test_schema_doc_matches_rule_table():

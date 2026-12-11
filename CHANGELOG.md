@@ -21,6 +21,10 @@ All notable changes are documented here. The format follows
   schema-2 files, which moves their truth (including the pre-A2 `true_bias` evidence) into the
   `truth` block and changes nothing else. Rule table and layer definitions in
   `docs/twin-timeline-schema.md`; tests in `tests/test_timeline_schema.py`.
+- Seventh schema category `context` for non-evidential metadata only (owner clarification,
+  D-34): the six evidence layers are unchanged, `context` may never cover or derive from truth
+  (checked at import and by the validator), its values are tested to be independent of the
+  truth, and units and timestamps that do not apply are marked `n/a`.
 - 3D viewer: truth is split from the file in one place (`splitTruth`), older files get the same
   split, and "Lost production" (simulator truth) is shown only with the hidden-truth toggle on.
 - `web/data/*.json` regenerated with the same commands (schema 3).

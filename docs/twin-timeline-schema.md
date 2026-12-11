@@ -10,6 +10,8 @@ repeated inside every record) and the table at the end of this page is generated
 
 ## Layers
 
+The six scientific evidence layers of the Phase A definition:
+
 | Layer | Meaning |
 |---|---|
 | `truth` | simulator ground truth or a quantity computed from it; evaluation only |
@@ -18,16 +20,37 @@ repeated inside every record) and the table at the end of this page is generated
 | `estimate` | a condition estimate, finding or advice from the twin's engines |
 | `uncertainty` | the spread or interval belonging to an estimate or reference |
 | `illustration` | a value that only drives a display, with no physical meaning |
-| `context` | configuration, identifiers, provenance and event or decision bookkeeping |
 
-`context` is not one of the evidence layers named in the Phase A definition. It holds
-configuration, identifiers, provenance and event or decision bookkeeping (for example the
-site description, the run's seed, a recommendation's id or an operator's comment), which
-describe a run rather than the pump's condition. No timeline field is currently tagged
-`illustration`: the viewer's illustrative animation (pump spin, fluid particles) is computed
-in the browser and is not written to the file.
+One metadata category, added by the owner's clarification of 2026-12-11 (D-34):
 
-## Timestamps
+| Category | Meaning |
+|---|---|
+| `context` | metadata: configuration, identifiers, provenance and event or decision bookkeeping; not evidence |
+
+`context` is **metadata, not scientific evidence**. It holds configuration, identifiers,
+provenance and event or decision bookkeeping: for example the site description, the run's
+seed, a recommendation's id or an operator's comment. These describe a run rather than the
+pump's condition. The following rules apply to it:
+
+* It never holds hidden simulator truth or a truth-derived research metric. A `context` rule
+  may not cover a path under `truth/`, and its pattern and source may not name truth or hidden
+  state. The rule table is rejected at import if one does.
+* `validate()` reports any `context` value inside the truth block, or named like truth, as a
+  context violation.
+* Its values do not depend on the truth. The tests show that:
+  * every `context` value is unchanged when all truth values are randomised;
+  * site settings such as `failure_severity` come from the twin's *assumed* prior, never from
+    the hidden one.
+
+No timeline field is currently tagged `illustration`: the viewer's illustrative animation
+(pump spin, fluid particles) is computed in the browser and is not written to the file.
+
+## Units and timestamps
+
+A value with no physical unit has the explicit unit `n/a`: text, an identifier, a flag, a
+version or an empty-list marker. A value that describes the file itself rather than a moment
+of the run has the explicit timestamp `n/a`: the format flags, provenance and the index
+definitions.
 
 | Timestamp | Meaning |
 |---|---|
@@ -36,6 +59,7 @@ in the browser and is not written to the file.
 | `event` | the event's simulation day |
 | `recommendation` | the recommendation's simulation day |
 | `decision` | `decided_at`, on the run's simulated calendar |
+| `n/a` | not time-dependent: file format, provenance or definitions |
 
 ## Truth isolation
 
@@ -50,7 +74,8 @@ in the browser and is not written to the file.
   the scenario's `first_life`, `drifts` and `twin_prior_differs_from_truth` are no longer at
   the top level.
 * `validate()` fails a file if any value is untagged, if a truth-layer value is outside
-  `truth/`, or if any path outside `truth/` has a segment containing `truth` or `true_`.
+  `truth/`, if any path outside `truth/` has a segment containing `truth` or `true_`, or if a
+  `context` value breaks the rules above.
 
 ## Files from earlier schemas
 
@@ -78,24 +103,24 @@ values. The first matching rule wins.
 <!-- rules:start -->
 | Path | Layer | Unit | Source | Timestamp |
 |---|---|---|---|---|
-| `truth/truth_schema_version` | truth | - | pumpguard.twin.truth | run |
-| `truth/note` | truth | - | pumpguard.twin.truth | run |
+| `truth/truth_schema_version` | truth | n/a | pumpguard.twin.truth | n/a |
+| `truth/note` | truth | n/a | pumpguard.twin.truth | n/a |
 | `truth/scenario/first_life/wear_rate_per_day` | truth | fraction of head/d | hidden pump life | run |
 | `truth/scenario/first_life/bearing_onset_day` | truth | day | hidden pump life | run |
 | `truth/scenario/first_life/bearing_growth_per_day` | truth | severity/d | hidden pump life | run |
-| `truth/scenario/first_life` | truth | - | hidden pump life (drawn from the prior) | run |
-| `truth/scenario/drifts/*/sensor` | truth | - | injected sensor drift | run |
+| `truth/scenario/first_life` | truth | n/a | hidden pump life (drawn from the prior) | run |
+| `truth/scenario/drifts/*/sensor` | truth | n/a | injected sensor drift | run |
 | `truth/scenario/drifts/*/start_day` | truth | day | injected sensor drift | run |
 | `truth/scenario/drifts/*/rate_per_day` | truth | bar/d (flow: fraction/d) | injected sensor drift | run |
-| `truth/scenario/drifts/[]` | truth | - | injected sensor drift (none) | run |
+| `truth/scenario/drifts/[]` | truth | n/a | injected sensor drift (none) | run |
 | `truth/scenario/prior/*_range/[]` | truth | as named | true fleet prior | run |
 | `truth/scenario/prior/*` | truth | as named | true fleet prior | run |
-| `truth/scenario/prior` | truth | - | true fleet prior (unknown for migrated files) | run |
-| `truth/scenario/twin_prior_differs_from_truth` | truth | - | scenario | run |
+| `truth/scenario/prior` | truth | n/a | true fleet prior (unknown for migrated files) | run |
+| `truth/scenario/twin_prior_differs_from_truth` | truth | n/a | scenario | run |
 | `truth/summary/*_usd` | truth | USD | true cost accounting (evaluation only) | run |
 | `truth/summary/produced_bbl` | truth | bbl | true production (evaluation only) | run |
 | `truth/summary/*` | truth | as named | true cost accounting (evaluation only) | run |
-| `truth/summary` | truth | - | true cost accounting (evaluation only) | run |
+| `truth/summary` | truth | n/a | true cost accounting (evaluation only) | run |
 | `truth/days/*/day` | truth | day | simulation calendar | day |
 | `truth/days/*/wear` | truth | fraction of head | hidden plant state | day |
 | `truth/days/*/bearing` | truth | severity | hidden plant state | day |
@@ -104,19 +129,19 @@ values. The first matching rule wins.
 | `truth/days/*/sensor_bias/*` | truth | bar | injected sensor drift | day |
 | `truth/days/*/lost_production_usd` | truth | USD | true cost accounting (cumulative) | day |
 | `truth/legacy_evidence/*/*` | truth | as named | truth found in a pre-schema-3 recommendation | recommendation |
-| `truth/days/[]` | truth | - | (no recorded days) | day |
-| `synthetic` | context | - | generator | run |
-| `schema_version` | context | - | generator | run |
-| `migrated_from_schema` | context | - | timeline_schema.migrate | run |
-| `disclaimer` | context | - | generator | run |
-| `generator` | context | - | generator | run |
-| `generator_version` | context | - | generator | run |
-| `policy` | context | - | scenario | run |
-| `estimator` | context | - | scenario | run |
+| `truth/days/[]` | truth | n/a | (no recorded days) | day |
+| `synthetic` | context | n/a | generator | n/a |
+| `schema_version` | context | n/a | generator | n/a |
+| `migrated_from_schema` | context | n/a | timeline_schema.migrate | n/a |
+| `disclaimer` | context | n/a | generator | n/a |
+| `generator` | context | n/a | generator | n/a |
+| `generator_version` | context | n/a | generator | n/a |
+| `policy` | context | n/a | scenario | run |
+| `estimator` | context | n/a | scenario | run |
 | `start_date` | context | date | scenario | run |
 | `site/speed_rpm` | context | rpm | site description | run |
 | `site/n_stages` | context | count | site description | run |
-| `site/pump_name` | context | - | site description | run |
+| `site/pump_name` | context | n/a | site description | run |
 | `site/lift_height_m` | context | m | site description | run |
 | `site/density_kg_m3` | context | kg/m3 | site description | run |
 | `site/new_flow_bpd` | physics_prediction | bbl/d | operating-point model (new pump) | run |
@@ -124,39 +149,39 @@ values. The first matching rule wins.
 | `site/trip_wear` | physics_prediction | fraction of head | operating-point model | run |
 | `site/catalog_flow_bpd/[]` | context | bbl/d | pump curve | run |
 | `site/recommended_flow_bpd/[]` | context | bbl/d | pump curve | run |
-| `site/recommended_flow_bpd` | context | - | pump curve (no recommended range) | run |
+| `site/recommended_flow_bpd` | context | n/a | pump curve (no recommended range) | run |
 | `site/bpfo_healthy_ref` | physics_prediction | ratio | vibration calibration (signal model) | run |
 | `site/bpfo_healthy_sd` | uncertainty | ratio | vibration calibration (signal model) | run |
 | `site/failure_severity` | context | severity | twin's assumed fleet prior | run |
 | `phde_config/inspection_thresholds/[]` | context | fraction of head | PHDE configuration | run |
 | `phde_config/*` | context | as named | PHDE configuration | run |
-| `phde_config` | context | - | (Kalman run: no PHDE configuration) | run |
+| `phde_config` | context | n/a | (Kalman run: no PHDE configuration) | run |
 | `phde_reference/vibration_features/*/ref` | physics_prediction | feature units | PHDE healthy reference | run |
 | `phde_reference/vibration_features/*/ref_sd` | uncertainty | feature units | PHDE healthy reference | run |
-| `phde_reference/vibration_features/*/responsive` | context | - | PHDE healthy reference | run |
+| `phde_reference/vibration_features/*/responsive` | context | n/a | PHDE healthy reference | run |
 | `phde_reference/*` | context | as named | PHDE configuration | run |
-| `phde_reference` | context | - | (Kalman run: no PHDE reference) | run |
-| `indices/*` | context | - | definitions | run |
+| `phde_reference` | context | n/a | (Kalman run: no PHDE reference) | run |
+| `indices/*` | context | n/a | definitions | n/a |
 | `economics/*_usd` | context | USD | economics (invented) | run |
 | `economics/*_usd_bbl` | context | USD/bbl | economics (invented) | run |
 | `economics/*_days` | context | d | economics (invented) | run |
 | `economics/water_cut` | context | fraction | economics (invented) | run |
-| `scenario/name` | context | - | scenario | run |
+| `scenario/name` | context | n/a | scenario | run |
 | `scenario/days` | context | d | scenario | run |
-| `scenario/seed` | context | - | scenario | run |
-| `scenario/vibration_mode` | context | - | scenario | run |
+| `scenario/seed` | context | n/a | scenario | run |
+| `scenario/vibration_mode` | context | n/a | scenario | run |
 | `scenario/vibration_outages/*/[]` | context | day | scenario (channel outage) | run |
-| `scenario/vibration_outages/[]` | context | - | scenario (no outage) | run |
-| `events/[]` | context | - | event log (empty) | event |
-| `decisions/[]` | context | - | decision log (empty) | recommendation |
+| `scenario/vibration_outages/[]` | context | n/a | scenario (no outage) | run |
+| `events/[]` | context | n/a | event log (empty) | event |
+| `decisions/[]` | context | n/a | decision log (empty) | recommendation |
 | `events/*/reference_head_deficit` | measurement | fraction of head | reference well test | event |
 | `events/*/twin_head_deficit` | estimate | fraction of head | condition engine | event |
-| `events/*/finding` | estimate | - | comparison of reference test and engine | event |
+| `events/*/finding` | estimate | n/a | comparison of reference test and engine | event |
 | `events/*/threshold` | context | fraction of head | PHDE configuration | event |
 | `events/*/*` | context | as named | event log | event |
-| `decisions/*/message` | estimate | - | advisor or condition engine | recommendation |
-| `decisions/*/evidence/component` | context | - | recommendation | recommendation |
-| `decisions/*/evidence/engine` | context | - | recommendation | recommendation |
+| `decisions/*/message` | estimate | n/a | advisor or condition engine | recommendation |
+| `decisions/*/evidence/component` | context | n/a | recommendation | recommendation |
+| `decisions/*/evidence/engine` | context | n/a | recommendation | recommendation |
 | `decisions/*/evidence/threshold` | context | fraction of head | PHDE configuration | recommendation |
 | `decisions/*/evidence/limit_sigma` | context | sigma | PHDE configuration | recommendation |
 | `decisions/*/evidence/rul_interval` | context | probability | advisor configuration | recommendation |
@@ -175,10 +200,11 @@ values. The first matching rule wins.
 | `decisions/*/evidence/*_sigma` | estimate | sigma | condition engine | recommendation |
 | `decisions/*/evidence/fault_match/*` | estimate | match score 0-1 | condition engine | recommendation |
 | `decisions/*/evidence/*` | estimate | as named | condition engine or advisor | recommendation |
-| `decisions/*/*` | context | - | decision log | recommendation |
+| `decisions/*/day` | context | day | decision log | recommendation |
+| `decisions/*/*` | context | n/a | decision log | recommendation |
 | `days/*/day` | context | day | simulation calendar | day |
 | `days/*/date` | context | date | simulation calendar | day |
-| `days/*/status` | context | - | operations log | day |
+| `days/*/status` | context | n/a | operations log | day |
 | `days/*/pump` | context | index | operations log | day |
 | `days/*/age_days` | context | d | operations log | day |
 | `days/*/cost_usd/interventions` | context | USD | operations log (cumulative spend) | day |
@@ -195,7 +221,7 @@ values. The first matching rule wins.
 | `days/*/phde/sensors/*/z` | estimate | sigma | PHDE sensor check | day |
 | `days/*/phde/sensors/*/flag_day` | estimate | day | PHDE sensor check | day |
 | `days/*/phde/sensors/*/match/*` | estimate | match score 0-1 | PHDE sensor check | day |
-| `days/*/phde/sensors/*/*` | estimate | - | PHDE sensor check | day |
+| `days/*/phde/sensors/*/*` | estimate | n/a | PHDE sensor check | day |
 | `days/*/phde/hydraulic/expected_head_m` | physics_prediction | m | pump curve at measured flow | day |
 | `days/*/phde/hydraulic/measured_head_m` | measurement | m | gauges via well model | day |
 | `days/*/phde/hydraulic/measured_head_raw_m` | measurement | m | gauges via well model (unvalidated) | day |
@@ -206,8 +232,8 @@ values. The first matching rule wins.
 | `days/*/phde/hydraulic/*_days` | estimate | d | PHDE hydraulic | day |
 | `days/*/phde/hydraulic/n_obs` | estimate | count | PHDE hydraulic | day |
 | `days/*/phde/hydraulic/*deficit*` | estimate | fraction of head | PHDE hydraulic | day |
-| `days/*/phde/hydraulic/readings/*` | estimate | - | PHDE hydraulic | day |
-| `days/*/phde/hydraulic/*` | estimate | - | PHDE hydraulic | day |
+| `days/*/phde/hydraulic/readings/*` | estimate | n/a | PHDE hydraulic | day |
+| `days/*/phde/hydraulic/*` | estimate | n/a | PHDE hydraulic | day |
 | `days/*/phde/bearing/features/*/value` | measurement | feature units | accelerometer features | day |
 | `days/*/phde/bearing/features/*/z` | estimate | sigma | PHDE bearing | day |
 | `days/*/phde/bearing/features/*/*` | estimate | severity | PHDE bearing | day |
@@ -218,18 +244,18 @@ values. The first matching rule wins.
 | `days/*/phde/bearing/days_since_reading` | estimate | d | PHDE bearing | day |
 | `days/*/phde/bearing/n_readings` | estimate | count | PHDE bearing | day |
 | `days/*/phde/bearing/damage*` | estimate | severity | PHDE bearing | day |
-| `days/*/phde/bearing/*` | estimate | - | PHDE bearing | day |
+| `days/*/phde/bearing/*` | estimate | n/a | PHDE bearing | day |
 | `days/*/phde/health/phi_lo` | uncertainty | index 0-100 | PHDE health | day |
 | `days/*/phde/health/phi_hi` | uncertainty | index 0-100 | PHDE health | day |
 | `days/*/phde/health/phi` | estimate | index 0-100 | PHDE health | day |
-| `days/*/phde/health/*` | estimate | - | PHDE health | day |
+| `days/*/phde/health/*` | estimate | n/a | PHDE health | day |
 | `days/*/estimate/*_sd` | uncertainty | as named | condition engine (legacy view) | day |
 | `days/*/estimate/wear` | estimate | fraction of head | condition engine (legacy view) | day |
 | `days/*/estimate/bearing` | estimate | severity | condition engine (legacy view) | day |
 | `days/*/estimate/*_health` | estimate | 0-1 | condition engine (legacy view) | day |
 | `days/*/estimate/health` | estimate | 0-1 | condition engine (legacy view) | day |
 | `days/*/estimate/ewma_*` | estimate | sigma | condition engine (legacy view) | day |
-| `days/*/estimate/flagged/[]` | estimate | - | condition engine (legacy view) | day |
+| `days/*/estimate/flagged/[]` | estimate | n/a | condition engine (legacy view) | day |
 | `days/*/kalman/[]` | estimate | [wear, wear sd, bearing, bearing sd] | Kalman benchmark | day |
 | `days/*/advice/rul/low_days` | uncertainty | d | advisor | day |
 | `days/*/advice/rul/high_days` | uncertainty | d | advisor | day |
