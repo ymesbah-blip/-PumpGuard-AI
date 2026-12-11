@@ -84,8 +84,11 @@ def test_injected_drift_is_recorded_in_the_truth_block() -> None:
     assert day["truth"]["sensor_bias"]["intake_bar"] == 0
 
 
-def _log(res: simulation.UnitResult) -> str:
-    return json.dumps(res.log.records(), sort_keys=True)
+def _log(res: simulation.UnitResult, path: Path) -> bytes:
+    """The whole decision log as written to disk: every recommendation, its evidence and
+    every decision, with no field excluded. The log has no non-deterministic metadata:
+    ``decided_at`` comes from the scenario's simulated calendar, not from the clock."""
+    return res.log.write_jsonl(path).read_bytes()
 
 
 def _without_truth(doc: dict[str, Any]) -> str:
@@ -101,8 +104,10 @@ def test_non_truth_export_is_identical_when_truth_block_changes(
 ) -> None:
     """The truth block is written in one place, and nothing else in the export reads it."""
     sc = _story(days=200)
-    ref = write_timeline(sc, run_unit(sc, Policy("twin"), record=True), tmp_path / "a.json")
-    ref_log = _log(run_unit(sc, Policy("twin"), record=True))
+    ref_res = run_unit(sc, Policy("twin"), record=True)
+    ref = write_timeline(sc, ref_res, tmp_path / "a.json")
+    ref_log = _log(ref_res, tmp_path / "a.jsonl")
+    assert ref_res.log.records(), "the comparison must cover a non-empty decision log"
 
     rng = random.Random(2026)
 
@@ -117,26 +122,36 @@ def test_non_truth_export_is_identical_when_truth_block_changes(
     out = write_timeline(sc, res, tmp_path / "b.json")
     a, b = json.loads(ref.read_text()), json.loads(out.read_text())
     assert a["days"][50]["truth"] != b["days"][50]["truth"]
-    assert _without_truth(a) == _without_truth(b)
-    assert _log(res) == ref_log
+    assert _without_truth(a) == _without_truth(b)  # includes events, advice and decisions
+    assert _log(res, tmp_path / "b.jsonl") == ref_log
 
 
-def test_engine_outputs_depend_only_on_measurements(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_engine_outputs_depend_only_on_measurements(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """Fixed measurements, inputs, initialisation and seeds: a different hidden pump life
     and no injected drift give byte-identical estimates, findings, advice and decisions."""
     days = 120
     stream: dict[int, Any] = {}
-    original = EspPlant.measure
+    reference: dict[int, float] = {}
+    measure, ref_test = EspPlant.measure, EspPlant.reference_head_test
 
     def capture(self: EspPlant, day: int) -> Any:
-        stream[day] = original(self, day)
+        stream[day] = measure(self, day)
         return stream[day]
 
+    def capture_ref(self: EspPlant, day: int) -> float:
+        reference[day] = ref_test(self, day)
+        return reference[day]
+
     monkeypatch.setattr(EspPlant, "measure", capture)
+    monkeypatch.setattr(EspPlant, "reference_head_test", capture_ref)
     sc_a = _story(days=days)
     a = run_unit(sc_a, Policy("twin"), record=True)
 
+    # Replay every measurement, including any reference test, under different hidden truth.
     monkeypatch.setattr(EspPlant, "measure", lambda self, day: stream[day])
+    monkeypatch.setattr(EspPlant, "reference_head_test", lambda self, day: reference[day])
     sc_b = replace(sc_a, first_life=PumpLife(0.0001, 5000.0, 0.03), drifts=())
     b = run_unit(sc_b, Policy("twin"), record=True)
 
@@ -147,4 +162,6 @@ def test_engine_outputs_depend_only_on_measurements(monkeypatch: pytest.MonkeyPa
         assert json.dumps({k: da.get(k) for k in keys}, sort_keys=True) == json.dumps(
             {k: db.get(k) for k in keys}, sort_keys=True
         )
-    assert _log(a) == _log(b)
+    assert a.log.records(), "the comparison must cover a non-empty decision log"
+    assert _log(a, tmp_path / "a.jsonl") == _log(b, tmp_path / "b.jsonl")
+    assert a.events == b.events  # alerts: sensor flags, findings, approvals
