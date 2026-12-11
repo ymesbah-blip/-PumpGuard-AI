@@ -521,6 +521,28 @@ def _cmd_twin_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_twin_a4(args: argparse.Namespace) -> int:
+    import shlex
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    from .twin.a4 import REGISTERED, SMOKE, check_can_run_registered, run_a4, write_a4
+
+    command = "pumpguard " + shlex.join(sys.argv[1:]) if sys.argv[1:] else "pumpguard twin a4"
+    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if args.registered:
+        # D-35: runs once, only after the owner's separate execution approval
+        commit = check_can_run_registered(Path(args.out))
+        result = run_a4(REGISTERED, registered=True)
+    else:
+        commit = "smoke (not a registered run)"
+        result = run_a4(SMOKE)
+    paths = write_a4(result, args.out, command=command, started=started, commit=commit)
+    print(paths["markdown"].read_text(encoding="utf-8"))
+    print(f"Saved: {paths['manifest']}")
+    return 0 if result.identity_ok else 1
+
+
 def _cmd_twin_evaluate(args: argparse.Namespace) -> int:
     from .twin.evaluation import MISMATCHED_PRIOR, evaluate_policies, write_comparison
 
@@ -828,6 +850,20 @@ def build_parser() -> argparse.ArgumentParser:
     t_val.add_argument("--n-boot", type=int, default=2000)
     t_val.add_argument("--out", default="outputs/phde_validation")
     t_val.set_defaults(func=_cmd_twin_validate)
+    t_a4 = twin_sub.add_parser(
+        "a4", help="v0.6 Phase A, A4: oracle vs independent twin prior (registered, D-35)"
+    )
+    mode = t_a4.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--smoke", action="store_true", help="seeds 900-902, outputs discarded (pre-run check)"
+    )
+    mode.add_argument(
+        "--registered",
+        action="store_true",
+        help="the registered run: once, only after owner approval",
+    )
+    t_a4.add_argument("--out", default="outputs/a4_smoke")
+    t_a4.set_defaults(func=_cmd_twin_a4)
     return parser
 
 
