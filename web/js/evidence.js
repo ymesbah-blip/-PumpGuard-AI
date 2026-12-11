@@ -15,6 +15,27 @@ export const f = {
   signed: (v, d = 1) => (ok(v) ? `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}` : "–"),
 };
 
+// Evidence layers (docs/twin-timeline-schema.md). Every number the viewer renders sits inside
+// an element tagged with its layer, so the page never shows an untagged value (Phase A, A3).
+export const LAYER_LABEL = {
+  measurement: "measurement",
+  physics_prediction: "physics prediction",
+  estimate: "estimate",
+  uncertainty: "uncertainty",
+  illustration: "illustration",
+  truth: "simulator truth",
+  context: "context: configuration, calendar or bookkeeping",
+};
+/** Wrap rendered HTML in its evidence layer. */
+export const L = (layer, html) => `<span class="ly ly-${layer}" data-layer="${layer}" title="${LAYER_LABEL[layer]}">${html}</span>`;
+const M_ = (h) => L("measurement", h);
+const P_ = (h) => L("physics_prediction", h);
+const E_ = (h) => L("estimate", h);
+const U_ = (h) => L("uncertainty", h);
+const C_ = (h) => L("context", h);
+/** "estimate ± uncertainty" with each part tagged. */
+export const pm = (est, sd) => `${E_(est)} ± ${U_(sd)}`;
+
 export function chip(st, extra = "") {
   const s = st || STATUS.unknown;
   return `<span class="chip s-${s.key}"><span class="sym" aria-hidden="true">${s.sym}</span>${esc(s.label)}${extra ? ` · ${extra}` : ""}</span>`;
@@ -47,7 +68,7 @@ export function renderEvidence(el, comp, M, idx, opts) {
   else [html, chart] = gaugePanel(M, idx, v, d, COMPONENT_SENSOR[comp]);
   el.querySelector(".ev-body").innerHTML = html + recList(M, comp, d.day, opts);
   el.querySelector(".ev-title").textContent = COMPONENT_NAMES[comp];
-  el.querySelector(".ev-kicker").textContent = `Evidence · day ${d.day} · ${M.engine === "phde" ? "PHDE" : "Kalman (legacy)"}`;
+  el.querySelector(".ev-kicker").innerHTML = `Evidence · ${C_(`day ${d.day}`)} · ${M.engine === "phde" ? "PHDE" : "Kalman (legacy)"}`;
   const canvas = el.querySelector("canvas.mini");
   if (canvas && chart) drawMini(canvas, chart, M, idx);
 }
@@ -57,7 +78,7 @@ function notRunning(v) {
 }
 
 function legacyNote(M) {
-  return `<p class="ev-legacy">⊘ Recorded by an older twin (${M.schema === 1 ? "schema 1" : "Kalman estimator"}): only the Kalman estimate was saved. Head, feature and sensor evidence was not recorded for this run.</p>`;
+  return `<p class="ev-legacy">⊘ Recorded by an older twin (${M.schema === 1 ? C_("schema 1") : "Kalman estimator"}): only the Kalman estimate was saved. Head, feature and sensor evidence was not recorded for this run.</p>`;
 }
 
 // ------------------------------------------------------------------ pump
@@ -68,10 +89,10 @@ function pumpPanel(M, idx, v, d, opts) {
   if (!v.running) return [notRunning(v), null];
   if (v.legacy) {
     const html = `
-      <p class="ev-sum">${chip(STATUS[v.stage], `SWI ${f.d1(v.swi)} ± ${f.d1(2 * v.swiSd)}`)}</p>
+      <p class="ev-sum">${chip(STATUS[v.stage], `SWI ${pm(f.d1(v.swi), f.d1(2 * v.swiSd))}`)}</p>
       ${legacyNote(M)}
-      <table class="ev-table">${row("Wear estimate (Kalman)", `${f.pct((v.swi * trip) / 100)} ± ${f.pct((2 * v.swiSd * trip) / 100)}`)}
-      ${row("Stage Wear Index", `${f.d1(v.swi)} / 100`, "0 = new stages · 100 = underload trip")}</table>
+      <table class="ev-table">${row("Wear estimate (Kalman)", pm(f.pct((v.swi * trip) / 100), f.pct((2 * v.swiSd * trip) / 100)))}
+      ${row("Stage Wear Index", `${E_(f.d1(v.swi))} / ${C_("100")}`, C_("0 = new stages · 100 = underload trip"))}</table>
       <canvas class="mini" height="120" aria-label="Stage wear chart"></canvas>`;
     return [html, { window, kind: "swi", opts }];
   }
@@ -84,30 +105,30 @@ function pumpPanel(M, idx, v, d, opts) {
   const parts = [];
   if (ok(h.expected_head_m) && ok(h.measured_head_m)) {
     parts.push(
-      `Measured head is <b>${f.int(Math.abs(h.head_residual_m))} m (${f.pct(Math.abs(h.head_deficit))}) ${below ? "below" : "above"}</b> the catalog curve at the measured ${f.int(flow)} BPD.`
+      `Measured head is <b>${E_(`${f.int(Math.abs(h.head_residual_m))} m (${f.pct(Math.abs(h.head_deficit))})`)} ${below ? "below" : "above"}</b> the catalog curve at the measured ${M_(f.int(flow))} BPD.`
     );
   }
   if (h.status === "insufficient_history") {
     parts.push(
-      `<b>Insufficient history:</b> ${h.n_obs ?? 0} of ${cfg.min_history_obs ?? 14} valid readings over ${f.int(h.span_days ?? 0)} of ${cfg.min_history_span_days ?? 10} days since installation. No trend, wear rate or SWI yet.`
+      `<b>Insufficient history:</b> ${E_(h.n_obs ?? 0)} of ${C_(cfg.min_history_obs ?? 14)} valid readings over ${E_(f.int(h.span_days ?? 0))} of ${C_(cfg.min_history_span_days ?? 10)} days since installation. No trend, wear rate or SWI yet.`
     );
   } else if (ok(h.trend_deficit)) {
     parts.push(
-      `Robust ${h.window_days ?? cfg.trend_window_days ?? 90}-day trend: <b>${f.pct(h.trend_deficit)} ± ${f.pct(2 * h.trend_deficit_sd)}</b>, changing ${f.signed(h.wear_rate_per_day * 3000, 2)} pp per 30 days.`
+      `Robust ${C_(h.window_days ?? cfg.trend_window_days ?? 90)}-day trend: <b>${pm(f.pct(h.trend_deficit), f.pct(2 * h.trend_deficit_sd))}</b>, changing ${E_(f.signed(h.wear_rate_per_day * 3000, 2))} pp per ${C_("30")} days.`
     );
   }
-  if (!h.valid_today && h.excluded_reason) parts.push(`Today's reading is not used: ${esc(h.excluded_reason)}.`);
+  if (!h.valid_today && h.excluded_reason) parts.push(`Today's reading is not used: ${E_(esc(h.excluded_reason))}.`);
   if (excl.length) parts.push(`The flowmeter is suspect, so the whole hydraulic reading is excluded.`);
   else if (subs.length) {
     parts.push(
-      `The ${subs.map((s) => SENSOR_LABEL[s]).join(" and ")} is suspect: PHDE substitutes its well-model value, so the deficit is ${f.pct(h.head_deficit)} instead of ${f.pct(h.head_deficit_raw)} from the raw reading.`
+      `The ${subs.map((s) => SENSOR_LABEL[s]).join(" and ")} is suspect: PHDE substitutes its well-model value, so the deficit is ${E_(f.pct(h.head_deficit))} instead of ${E_(f.pct(h.head_deficit_raw))} from the raw reading.`
     );
   } else if (h.status === "ok") {
     parts.push(`Flow and both pressure gauges are credible, so the deficit is attributed to the stages.`);
   }
   if ((h.sustained_days ?? 0) > 0) {
     parts.push(
-      `The deficit's lower bound has been above the inspection threshold for ${h.sustained_days} of ${cfg.inspection_persistence_days ?? 7} required days.`
+      `The deficit's lower bound has been above the inspection threshold for ${E_(h.sustained_days)} of ${C_(cfg.inspection_persistence_days ?? 7)} required days.`
     );
   }
   const exp = h.expected_head_m;
@@ -115,13 +136,13 @@ function pumpPanel(M, idx, v, d, opts) {
   const frac = ok(exp) && ok(meas) && exp > 0 ? Math.max(0, Math.min(1.1, meas / exp)) : null;
   const bars = frac == null ? "" : `
     <div class="headbars" role="img" aria-label="Expected head ${f.int(exp)} m, measured head ${f.int(meas)} m">
-      <div class="hb"><span>Expected</span><div class="hb-track"><div class="hb-exp"></div></div><b>${f.int(exp)} m</b></div>
-      <div class="hb"><span>Measured</span><div class="hb-track"><div class="hb-meas" style="width:${(frac * 100) / 1.1}%"></div><div class="hb-ref" style="left:${100 / 1.1}%"></div></div><b>${f.int(meas)} m</b></div>
+      <div class="hb"><span>Expected</span><div class="hb-track"><div class="hb-exp"></div></div><b>${P_(`${f.int(exp)} m`)}</b></div>
+      <div class="hb"><span>Measured</span><div class="hb-track"><div class="hb-meas" style="width:${(frac * 100) / 1.1}%"></div><div class="hb-ref" style="left:${100 / 1.1}%"></div></div><b>${M_(`${f.int(meas)} m`)}</b></div>
     </div>`;
   const rng = M.site.recommended_flow_bpd;
   const rd = h.readings || {};
   const html = `
-    <p class="ev-sum">${chip(STATUS[v.stage], ok(v.swi) ? `SWI ${f.d1(v.swi)} ± ${f.d1(2 * v.swiSd)}` : "no SWI yet")}</p>
+    <p class="ev-sum">${chip(STATUS[v.stage], ok(v.swi) ? `SWI ${pm(f.d1(v.swi), f.d1(2 * v.swiSd))}` : "no SWI yet")}</p>
     <p class="ev-text">${parts.join(" ")}</p>
     ${bars}
     <canvas class="mini" height="130" aria-label="Head deficit chart"></canvas>
@@ -133,14 +154,14 @@ function pumpPanel(M, idx, v, d, opts) {
       ${opts.truth ? '<span><i class="sw truth"></i>truth (simulator only)</span>' : ""}
     </div>
     <table class="ev-table">
-      ${row("Head residual", ok(h.head_residual_m) ? `${f.signed(h.head_residual_m, 0)} m` : "–", "measured − expected")}
-      ${row("Head deficit today", f.pct(h.head_deficit), subs.length ? `raw reading: ${f.pct(h.head_deficit_raw)}` : "")}
-      ${row("Trend deficit", ok(h.trend_deficit) ? `${f.pct(h.trend_deficit)} ± ${f.pct(2 * h.trend_deficit_sd)}` : "–", "±2σ")}
-      ${row("Wear rate", ok(h.wear_rate_per_day) ? `${f.signed(h.wear_rate_per_day * 3000, 2)} ± ${f.d2(2 * h.wear_rate_sd * 3000)} pp / 30 d` : "–")}
-      ${row("Stage Wear Index", ok(v.swi) ? `${f.d1(v.swi)} / 100` : "–", `0 = new · 100 = underload trip (${f.pct(trip, 0)} head loss)`)}
-      ${row("History", `${h.n_obs ?? 0} readings over ${f.int(h.span_days ?? 0)} d`, `window ${h.window_days ?? cfg.trend_window_days ?? 90} d`)}
+      ${row("Head residual", ok(h.head_residual_m) ? E_(`${f.signed(h.head_residual_m, 0)} m`) : "–", "measured − expected")}
+      ${row("Head deficit today", E_(f.pct(h.head_deficit)), subs.length ? `raw reading: ${E_(f.pct(h.head_deficit_raw))}` : "")}
+      ${row("Trend deficit", ok(h.trend_deficit) ? pm(f.pct(h.trend_deficit), f.pct(2 * h.trend_deficit_sd)) : "–", C_("±2σ"))}
+      ${row("Wear rate", ok(h.wear_rate_per_day) ? `${pm(f.signed(h.wear_rate_per_day * 3000, 2), f.d2(2 * h.wear_rate_sd * 3000))} pp / ${C_("30")} d` : "–")}
+      ${row("Stage Wear Index", ok(v.swi) ? `${E_(f.d1(v.swi))} / ${C_("100")}` : "–", `${C_("0 = new · 100 = underload trip")} (${P_(f.pct(trip, 0))} head loss)`)}
+      ${row("History", `${E_(h.n_obs ?? 0)} readings over ${E_(f.int(h.span_days ?? 0))} d`, `window ${C_(h.window_days ?? cfg.trend_window_days ?? 90)} d`)}
       ${row("Readings", ["flow", "intake", "discharge"].map((k) => `<span class="use u-${rd[k] || "none"}">${SENSOR_LABEL[k]}: ${rd[k] ? rd[k].replace("_", " ") : "–"}</span>`).join(" "))}
-      ${row("Operating point", h.in_recommended_range == null ? "–" : h.in_recommended_range ? "inside the recommended range" : "outside the recommended range", rng ? `${f.int(rng[0])}–${f.int(rng[1])} BPD` : "")}
+      ${row("Operating point", h.in_recommended_range == null ? "–" : h.in_recommended_range ? "inside the recommended range" : "outside the recommended range", rng ? C_(`${f.int(rng[0])}–${f.int(rng[1])} BPD`) : "")}
     </table>
 `;
   return [html, { window, kind: "deficit", opts }];
@@ -153,10 +174,10 @@ function motorPanel(M, idx, v, d, opts) {
   if (!v.running) return [notRunning(v), null];
   if (v.legacy) {
     const html = `
-      <p class="ev-sum">${chip(STATUS[v.motor], `BDI ${f.d1(v.bdi)} ± ${f.d1(2 * v.bdiSd)}`)}</p>
+      <p class="ev-sum">${chip(STATUS[v.motor], `BDI ${pm(f.d1(v.bdi), f.d1(2 * v.bdiSd))}`)}</p>
       ${legacyNote(M)}
-      <table class="ev-table">${row("BPFO envelope ratio", f.d2(d.measured?.vibration_env_bpfo))}
-      ${row("Bearing damage (Kalman)", `${f.d3((v.bdi * M.ctx.failSev) / 100)} ± ${f.d3((2 * v.bdiSd * M.ctx.failSev) / 100)}`)}</table>
+      <table class="ev-table">${row("BPFO envelope ratio", M_(f.d2(d.measured?.vibration_env_bpfo)))}
+      ${row("Bearing damage (Kalman)", pm(f.d3((v.bdi * M.ctx.failSev) / 100), f.d3((2 * v.bdiSd * M.ctx.failSev) / 100)))}</table>
       <canvas class="mini" height="120" aria-label="Bearing damage chart"></canvas>`;
     return [html, { window, kind: "damage", opts }];
   }
@@ -165,11 +186,11 @@ function motorPanel(M, idx, v, d, opts) {
   const lim = M.ref?.bearing_detection_limit;
   const g = b.growth_per_day;
   const textByStatus = {
-    insufficient_history: `<b>Insufficient history:</b> ${b.n_readings ?? 0} vibration readings (needs ${cfg.bearing_min_readings ?? 3}). The bearing is not assumed healthy.`,
-    not_detected: `No bearing defect detected: the fused damage evidence is below the detection limit (${f.d3(lim)}) on fewer than ${cfg.detect_k ?? 3} of the last ${cfg.detect_of ?? 5} readings.`,
-    detected: `<b>Outer-race defect detected</b>${b.onset_day != null ? ` (onset ≈ day ${b.onset_day})` : ""}. Damage ${f.d3(b.damage)} ± ${f.d3(2 * b.damage_sd)} of the failure severity${ok(g) ? `, growing ${f.d1(g * 100)} %/day (${b.growth_source === "trend" ? "trend of readings since onset" : "fleet prior"}), doubling in ≈ ${f.int(Math.log(2) / g)} days` : ""}.`,
-    projected: `<b>No vibration reading for ${b.days_since_reading} day${b.days_since_reading === 1 ? "" : "s"}:</b> damage is projected from the last reading with widened uncertainty. Missing data is not treated as healthy.`,
-    unavailable: `<b>No vibration data for ${b.days_since_reading ?? "many"} days</b> (more than ${cfg.unavailable_after_days ?? 14}): the bearing condition is unavailable. The PHI still carries the last projection.`,
+    insufficient_history: `<b>Insufficient history:</b> ${E_(b.n_readings ?? 0)} vibration readings (needs ${C_(cfg.bearing_min_readings ?? 3)}). The bearing is not assumed healthy.`,
+    not_detected: `No bearing defect detected: the fused damage evidence is below the detection limit (${C_(f.d3(lim))}) on fewer than ${C_(cfg.detect_k ?? 3)} of the last ${C_(cfg.detect_of ?? 5)} readings.`,
+    detected: `<b>Outer-race defect detected</b>${b.onset_day != null ? ` (onset ≈ day ${E_(b.onset_day)})` : ""}. Damage ${pm(f.d3(b.damage), f.d3(2 * b.damage_sd))} of the failure severity${ok(g) ? `, growing ${E_(f.d1(g * 100))} %/day (${b.growth_source === "trend" ? "trend of readings since onset" : "fleet prior"}), doubling in ≈ ${E_(f.int(Math.log(2) / g))} days` : ""}.`,
+    projected: `<b>No vibration reading for ${E_(b.days_since_reading)} day${b.days_since_reading === 1 ? "" : "s"}:</b> damage is projected from the last reading with widened uncertainty. Missing data is not treated as healthy.`,
+    unavailable: `<b>No vibration data for ${E_(b.days_since_reading ?? "many")} days</b> (more than ${C_(cfg.unavailable_after_days ?? 14)}): the bearing condition is unavailable. The PHI still carries the last projection.`,
   };
   const feats = M.ref?.vibration_features || {};
   const today = b.features || {};
@@ -183,15 +204,15 @@ function motorPanel(M, idx, v, d, opts) {
             const t = today[k];
             const dec = k === "rms" ? 4 : 2;
             return `<tr class="${r.responsive === false ? "xcheck" : ""}"><th scope="row">${FEATURE_LABEL[k] || k}${r.responsive === false ? '<span class="note-inline">cross-check only</span>' : ""}</th>
-              <td>${t ? t.value.toFixed(dec) : "no reading"}</td>
-              <td>${ok(r.ref) ? `${r.ref.toFixed(dec)} ± ${r.ref_sd.toFixed(dec)}` : "–"}</td>
-              <td>${t && ok(t.z) ? f.signed(t.z, 1) : "–"}</td>
-              <td>${t && ok(t.contribution) ? `${Math.round(t.contribution * 100)} %` : "–"}</td></tr>`;
+              <td>${t ? M_(t.value.toFixed(dec)) : "no reading"}</td>
+              <td>${ok(r.ref) ? `${P_(r.ref.toFixed(dec))} ± ${U_(r.ref_sd.toFixed(dec))}` : "–"}</td>
+              <td>${t && ok(t.z) ? E_(f.signed(t.z, 1)) : "–"}</td>
+              <td>${t && ok(t.contribution) ? E_(`${Math.round(t.contribution * 100)} %`) : "–"}</td></tr>`;
           })
           .join("")}</tbody></table>`
     : "";
   const html = `
-    <p class="ev-sum">${chip(STATUS[v.motor], ok(v.bdi) ? `BDI ${f.d1(v.bdi)} ± ${f.d1(2 * v.bdiSd)}` : "")}</p>
+    <p class="ev-sum">${chip(STATUS[v.motor], ok(v.bdi) ? `BDI ${pm(f.d1(v.bdi), f.d1(2 * v.bdiSd))}` : "")}</p>
     <p class="ev-text">${textByStatus[b.status] || ""}</p>
     <canvas class="mini" height="130" aria-label="Bearing damage chart"></canvas>
     <div class="legend">
@@ -202,12 +223,12 @@ function motorPanel(M, idx, v, d, opts) {
       ${opts.truth ? '<span><i class="sw truth"></i>truth (simulator only)</span>' : ""}
     </div>
     ${ftable}
-    ${b.cross_check ? `<p class="ev-note">${esc(b.cross_check)}.</p>` : ""}
+    ${b.cross_check ? `<p class="ev-note">${E_(esc(b.cross_check))}.</p>` : ""}
     <table class="ev-table">
-      ${row("Damage (fused)", ok(b.damage) ? `${f.d3(b.damage)} ± ${f.d3(2 * b.damage_sd)}` : "–", "±2σ, failure at 1.0")}
-      ${row("Bearing Damage Index", ok(v.bdi) ? `${f.d1(v.bdi)} / 100` : "–", "0 = none · 100 = modeled failure")}
-      ${row("Detection limit", f.d3(lim), `${cfg.detect_k ?? 3} of ${cfg.detect_of ?? 5} readings above it`)}
-      ${row("Last reading", b.days_since_reading == null ? "none" : b.days_since_reading === 0 ? "today" : `${b.days_since_reading} days ago`, `${b.n_readings ?? 0} readings on this pump`)}
+      ${row("Damage (fused)", ok(b.damage) ? pm(f.d3(b.damage), f.d3(2 * b.damage_sd)) : "–", C_("±2σ, failure at 1.0"))}
+      ${row("Bearing Damage Index", ok(v.bdi) ? `${E_(f.d1(v.bdi))} / ${C_("100")}` : "–", C_("0 = none · 100 = modeled failure"))}
+      ${row("Detection limit", C_(f.d3(lim)), `${C_(cfg.detect_k ?? 3)} of ${C_(cfg.detect_of ?? 5)} readings above it`)}
+      ${row("Last reading", b.days_since_reading == null ? "none" : b.days_since_reading === 0 ? "today" : `${E_(b.days_since_reading)} days ago`, `${E_(b.n_readings ?? 0)} readings on this pump`)}
     </table>
 `;
   return [html, { window, kind: "damage", opts }];
@@ -229,13 +250,13 @@ function gaugePanel(M, idx, v, d, key) {
       : "reservoir inflow (productivity index) at the measured rate";
   if (ok(s.model)) {
     parts.push(
-      `Reads <b>${f.d2(s.measured)} bar</b>; the well model (${what}) expects <b>${f.d2(s.model)} bar</b> at the measured ${f.int(flow)} BPD: residual ${f.signed(s.residual, 2)} bar (${f.signed(s.z, 1)}σ today).`
+      `Reads <b>${M_(`${f.d2(s.measured)} bar`)}</b>; the well model (${what}) expects <b>${P_(`${f.d2(s.model)} bar`)}</b> at the measured ${M_(f.int(flow))} BPD: residual ${E_(`${f.signed(s.residual, 2)} bar`)} (${E_(`${f.signed(s.z, 1)}σ`)} today).`
     );
   }
   if (ok(s.ewma) && ok(lim)) {
     const out = Math.abs(s.ewma) > lim;
     parts.push(
-      `The smoothed residual (EWMA) is <b>${f.signed(s.ewma, 2)}σ</b>, ${out ? "<b>outside</b>" : "inside"} the ±${f.d2(lim)}σ band.`
+      `The smoothed residual (EWMA) is <b>${E_(`${f.signed(s.ewma, 2)}σ`)}</b>, ${out ? "<b>outside</b>" : "inside"} the ${C_(`±${f.d2(lim)}σ`)} band.`
     );
   }
   if (s.status === "suspect") {
@@ -244,9 +265,9 @@ function gaugePanel(M, idx, v, d, key) {
     const ranked = Object.entries(m).sort((a, b) => b[1] - a[1]);
     if (ranked.length) {
       parts.push(
-        `Flagged on day ${s.flag_day}. The direction of the disagreement matches a fault in the ${SENSOR_LABEL[ranked[0][0]]} best (match ${f.d2(ranked[0][1])}), against ${ranked
+        `Flagged on day ${E_(s.flag_day)}. The direction of the disagreement matches a fault in the ${SENSOR_LABEL[ranked[0][0]]} best (match ${E_(f.d2(ranked[0][1]))}), against ${ranked
           .slice(1)
-          .map(([k, x]) => `${SENSOR_LABEL[k]} ${f.d2(x)}`)
+          .map(([k, x]) => `${SENSOR_LABEL[k]} ${E_(f.d2(x))}`)
           .join(", ")}.`
       );
     }
@@ -256,7 +277,7 @@ function gaugePanel(M, idx, v, d, key) {
     const h = v.hyd || {};
     if (s.use === "substituted") {
       parts.push(
-        `PHDE <b>substitutes</b> its well-model value: the head deficit is ${f.pct(h.head_deficit)} validated instead of ${f.pct(h.head_deficit_raw)} from the raw reading, so the drift is not read as stage wear.`
+        `PHDE <b>substitutes</b> its well-model value: the head deficit is ${E_(f.pct(h.head_deficit))} validated instead of ${E_(f.pct(h.head_deficit_raw))} from the raw reading, so the drift is not read as stage wear.`
       );
     }
   } else if (s.status === "credible" && !v.legacy) {
@@ -274,12 +295,12 @@ function gaugePanel(M, idx, v, d, key) {
       <span><i class="sw subst"></i>substituted</span>
     </div>
     <table class="ev-table">
-      ${row("Measured", ok(s.measured) ? `${f.d2(s.measured)} bar` : "–")}
-      ${row("Well model", ok(s.model) ? `${f.d2(s.model)} bar` : "–")}
-      ${row("Residual", ok(s.residual) ? `${f.signed(s.residual, 2)} bar` : "–", ok(s.z) ? `${f.signed(s.z, 1)}σ` : "")}
-      ${row("EWMA vs limit", ok(s.ewma) ? `${f.signed(s.ewma, 2)}σ` : "–", ok(lim) ? `limit ±${f.d2(lim)}σ` : "")}
+      ${row("Measured", ok(s.measured) ? M_(`${f.d2(s.measured)} bar`) : "–")}
+      ${row("Well model", ok(s.model) ? P_(`${f.d2(s.model)} bar`) : "–")}
+      ${row("Residual", ok(s.residual) ? E_(`${f.signed(s.residual, 2)} bar`) : "–", ok(s.z) ? E_(`${f.signed(s.z, 1)}σ`) : "")}
+      ${row("EWMA vs limit", ok(s.ewma) ? E_(`${f.signed(s.ewma, 2)}σ`) : "–", ok(lim) ? `limit ${C_(`±${f.d2(lim)}σ`)}` : "")}
       ${row("PHDE use", s.use ? USE_TEXT[s.use] : "–")}
-      ${s.flag_day != null ? row("Flagged since", `day ${s.flag_day}`) : ""}
+      ${s.flag_day != null ? row("Flagged since", `day ${E_(s.flag_day)}`) : ""}
     </table>
 `;
   return [html, { window, kind: "gauge", key, lim }];
@@ -292,10 +313,10 @@ function flowPanel(M, idx, v, d) {
   const st = SENSOR_STATUS[s.status] || SENSOR_STATUS.unknown;
   const rng = M.site.recommended_flow_bpd;
   const parts = [
-    `Reads <b>${f.int(s.measured ?? d.measured?.flow_bpd)} BPD</b> at the separator. There is no independent flow model, so PHDE checks the flowmeter through the pattern of pressure residuals: a flow error moves both gauge residuals together in a known direction.`,
+    `Reads <b>${M_(`${f.int(s.measured ?? d.measured?.flow_bpd)} BPD`)}</b> at the separator. There is no independent flow model, so PHDE checks the flowmeter through the pattern of pressure residuals: a flow error moves both gauge residuals together in a known direction.`,
   ];
   if (s.status === "suspect") {
-    parts.push(`Flagged on day ${s.flag_day}: the whole hydraulic reading is <b>excluded</b> (the expected head depends on the flow).`);
+    parts.push(`Flagged on day ${E_(s.flag_day)}: the whole hydraulic reading is <b>excluded</b> (the expected head depends on the flow).`);
   } else if (!v.legacy) {
     parts.push(`No flowmeter fault pattern: PHDE ${USE_TEXT[s.use] || "uses it"}.`);
   }
@@ -306,9 +327,9 @@ function flowPanel(M, idx, v, d) {
     <canvas class="mini" height="110" aria-label="Flow chart"></canvas>
     <div class="legend"><span><i class="sw dot"></i>measured rate</span><span><i class="sw band"></i>recommended range</span><span><i class="sw limit"></i>underload trip</span></div>
     <table class="ev-table">
-      ${row("Measured rate", `${f.int(s.measured ?? d.measured?.flow_bpd)} BPD`)}
-      ${rng ? row("Recommended range", `${f.int(rng[0])}–${f.int(rng[1])} BPD`, "affinity-scaled to the drive speed") : ""}
-      ${row("Underload trip", `${f.int(M.site.underload_bpd)} BPD`)}
+      ${row("Measured rate", M_(`${f.int(s.measured ?? d.measured?.flow_bpd)} BPD`))}
+      ${rng ? row("Recommended range", C_(`${f.int(rng[0])}–${f.int(rng[1])} BPD`), "affinity-scaled to the drive speed") : ""}
+      ${row("Underload trip", C_(`${f.int(M.site.underload_bpd)} BPD`))}
       ${row("PHDE use", s.use ? USE_TEXT[s.use] : "–")}
     </table>
 `;
@@ -322,7 +343,7 @@ function recList(M, comp, day, opts) {
     .map((r) => {
       const mine = opts.decisionFor(r);
       const st = mine ? (mine.approved ? "✓ you approved" : "✗ you rejected") : "awaiting your decision";
-      return `<li><span class="d">day ${r.day}</span> ${esc(opts.kindLabel(r))} <span class="muted">· ${st}</span> <button class="link" data-rec="${esc(r.id)}">Review</button></li>`;
+      return `<li><span class="d">${C_(`day ${r.day}`)}</span> ${C_(esc(opts.kindLabel(r)))} <span class="muted">· ${st}</span> <button class="link" data-rec="${esc(r.id)}">Review</button></li>`;
     })
     .join("")}</ul></div>`;
 }

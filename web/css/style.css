@@ -244,6 +244,7 @@ body.has-sel .feed { display: none; }
   :root { --side-w: 316px; --ev-w: 340px; }
   .feed { display: none; }
   .header .sub { display: none; }
+  .limits { font-size: 10.5px; }
   /* wrap the run picker under the title instead of squeezing the title one word per line */
   .header { flex-wrap: wrap; gap: 6px 14px; }
 }
@@ -268,4 +269,35 @@ body.has-sel .feed { display: none; }
   .file { padding: 4px 6px; font-size: 11px; }
   #speed { width: 64px; }
   .lbl { font-size: 10px; padding: 1px 5px; }
+}
+
+/* Evidence layers (Phase A, A3): a thin underline in the layer's colour, with the layer named
+   in the element's tooltip and in the legend, so colour is never the only signal. */
+.ly { text-decoration: underline dotted 1px; text-underline-offset: 3px; }
+.ly-measurement { text-decoration-color: #86c99a; }
+.ly-physics_prediction { text-decoration-color: #d9b26f; }
+.ly-estimate { text-decoration-color: #7cc4e8; }
+.ly-uncertainty { text-decoration-color: #9aa9bb; text-decoration-style: dashed; }
+.ly-illustration { text-decoration-color: #c4a7e7; }
+.ly-context { text-decoration: none; }
+.ly-truth { text-decoration-color: #f1f5f9; text-decoration-style: double; }
+.layers { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 11.5px; }
+.layers li { display: flex; align-items: center; gap: 6px; }
+.layers .muted { font-size: 10.5px; }
+.lsw { width: 14px; height: 0; border-top: 2px dotted currentColor; display: inline-block; }
+.lsw.ly-measurement { color: #86c99a; }
+.lsw.ly-physics_prediction { color: #d9b26f; }
+.lsw.ly-estimate { color: #7cc4e8; }
+.lsw.ly-uncertainty { color: #9aa9bb; border-top-style: dashed; }
+.lsw.ly-illustration { color: #c4a7e7; }
+.lsw.ly-context { color: #5b6672; border-top-style: solid; }
+.lsw.ly-truth { color: #f1f5f9; border-top-style: double; border-top-width: 3px; }
+.limits { margin: 4px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
+.limits b { color: #c9d1d9; font-weight: 650; }
+.limits button.link { font-size: 11px; }
+.lim-short { display: none; }
+@media (max-width: 760px) {
+  .lim-long { display: none; }
+  .lim-short { display: inline; }
+  .limits { margin-top: 2px; font-size: 10.5px; }
 }

@@ -6,7 +6,7 @@ import {
   COMPONENTS, COMPONENT_NAMES, LIMITING, PART_TO_COMPONENT, SENSOR_STATUS, STATUS, USE_TEXT,
   lastWith, load,
 } from "./model.js";
-import { chip, f, renderEvidence } from "./evidence.js";
+import { L, chip, f, pm, renderEvidence } from "./evidence.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "pumpguard.twin.decisions";
@@ -35,6 +35,15 @@ const PARTS = {
   worker: ["Field operator", "In this demo you play the operator: every recommendation from the twin waits for your decision."],
 };
 
+// What the viewer does not show (Phase A, A3: permanent limits panel; details on demand).
+const LIMITS = [
+  "Every number comes from a simulation: the well, the pump curve, the reservoir and the costs are invented. Nothing here is validated on a real ESP.",
+  "The estimates (PHDE, Kalman benchmark, remaining life, advice) are model outputs with the uncertainty shown, not ground truth.",
+  "The simulator's hidden truth (true wear, bearing damage, true flow, sensor drift, lost production) is never used by the twin and is shown only with the hidden-truth toggle on.",
+  "3D motion is illustrative: the rotor spins at a constant rate whenever the pump runs, and the fluid particles move with the flowmeter reading as recorded. Depths and sizes are not to scale.",
+  "Not modelled: temperature, gas, viscosity, power and current, cable or seal faults, and a speed-control strategy. The replay's operator is simulated; your decisions do not change it.",
+];
+
 const LABELS = [
   ["wellhead", "Wellhead"],
   ["vsd", "VSD"],
@@ -53,6 +62,11 @@ const KIND_LABEL = {
   recalibrate: (r) => `Check / recalibrate the ${SENSOR_NAME[r.target] || r.target}`,
   hydraulic_inspection: (r) => `Hydraulic inspection of the ${r.target}`,
 };
+const C_ = (h) => L("context", h);
+const E_ = (h) => L("estimate", h);
+const U_ = (h) => L("uncertainty", h);
+const M_ = (h) => L("measurement", h);
+
 const kindLabel = (r) => (KIND_LABEL[r.kind] || ((x) => `${x.kind} ${x.target}`))(r);
 
 let M = null;
@@ -64,6 +78,7 @@ let handledRecs = new Set();
 let scene = null;
 let selected = null; // component key or null
 let infoPart = null;
+let lastSceneState = null; // what the 3D scene was last told (animation and colour inputs)
 
 // ---------------------------------------------------------------- storage
 
@@ -162,7 +177,7 @@ function render(force = false) {
   $("date").textContent = new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
   });
-  $("dayinfo").textContent = `Day ${d.day} of ${M.days.length} · ESP #${d.pump + 1} · age ${Math.max(d.age_days, 0)} d`;
+  $("dayinfo").innerHTML = C_(`Day ${d.day} of ${M.days.length} · ESP #${d.pump + 1} · age ${Math.max(d.age_days, 0)} d`);
   const status = $("status");
   status.textContent = { running: "Running", workover: "Workover", pulled: "Pulled", failed: "Failed" }[d.status] || d.status;
   status.className = `pill ${d.status}`;
@@ -175,7 +190,7 @@ function render(force = false) {
   $("cWo").textContent = usd(d.cost_usd.interventions);
 
   const flaggedGauge = v.flagged.find((s) => s !== "flow") || null;
-  scene.setState({
+  lastSceneState = {
     running: v.running,
     status: d.status,
     flowFrac: flowFraction(d),
@@ -185,7 +200,8 @@ function render(force = false) {
     gaugeFlag: flaggedGauge,
     flowFlag: v.flagged.includes("flow"),
     selected,
-  });
+  };
+  scene.setState(lastSceneState);
 
   renderFeed(d.day);
   drawIndexChart("chartSwi", "swi", idx);
@@ -232,12 +248,12 @@ function renderNow(idx, d, v) {
   ring.style.stroke = col;
   unc.style.stroke = col;
   $("phiStatus").innerHTML =
-    chip(st) + (v.phi != null && v.phiLo != null ? ` <span class="muted">range ${Math.round(v.phiLo)}–${Math.round(v.phiHi)}</span>` : "");
+    chip(st) + (v.phi != null && v.phiLo != null ? ` <span class="muted">range ${U_(`${Math.round(v.phiLo)}–${Math.round(v.phiHi)}`)}</span>` : "");
 
   const lim = $("limiting");
   if (v.limiting) {
     const comp = v.limiting === "pump_stages" ? "pump" : "motor";
-    const val = comp === "pump" ? `SWI ${f.d1(v.swi)}` : `BDI ${f.d1(v.bdi)}`;
+    const val = comp === "pump" ? `SWI ${E_(f.d1(v.swi))}` : `BDI ${E_(f.d1(v.bdi))}`;
     lim.innerHTML = `<button class="link strong" data-select="${comp}">${LIMITING[v.limiting]}</button> <span class="muted">${val}</span>`;
   } else {
     lim.innerHTML = v.running
@@ -253,11 +269,11 @@ function renderNow(idx, d, v) {
   else if (!adv) rulEl.innerHTML = `<span class="muted">${v.phi == null || v.phiStatus === "unknown" ? "insufficient history" : "awaiting the first assessment"}</span>`;
   else if (!rul) rulEl.innerHTML = `<span class="muted">not recorded (legacy run)</span>`;
   else {
-    const when = adv.i === idx ? "" : ` <span class="muted">· assessed day ${adv.rec.day}</span>`;
+    const when = adv.i === idx ? "" : ` <span class="muted">· assessed ${C_(`day ${adv.rec.day}`)}</span>`;
     if (rul.beyond_horizon || rul.median_days == null) {
-      rulEl.innerHTML = `<b>Beyond ${rul.horizon_days} d</b> <span class="muted">${Math.round((rul.operational_at_horizon ?? 0) * 100)} % still running at the horizon</span>${when}`;
+      rulEl.innerHTML = `<b>Beyond ${C_(`${rul.horizon_days} d`)}</b> <span class="muted">${E_(`${Math.round((rul.operational_at_horizon ?? 0) * 100)} %`)} still running at the horizon</span>${when}`;
     } else {
-      rulEl.innerHTML = `<b>${rul.median_days} d</b> <span class="muted">${Math.round(rul.interval * 100)} % PI ${rul.low_days ?? "?"}–${rul.high_days ?? `>${rul.horizon_days}`} d · ${rul.limiting_mode || "mixed modes"}</span>${when}`;
+      rulEl.innerHTML = `<b>${E_(`${rul.median_days} d`)}</b> <span class="muted">${C_(`${Math.round(rul.interval * 100)} %`)} PI ${U_(`${rul.low_days ?? "?"}–${rul.high_days ?? `>${rul.horizon_days}`} d`)} · ${rul.limiting_mode || "mixed modes"}</span>${when}`;
     }
   }
 
@@ -270,15 +286,15 @@ function renderNow(idx, d, v) {
     $("adviceText").textContent = d.status === "failed" ? "The ESP failed in the hole. Waiting for a rig." : "Workover in progress: pulling the old ESP and running a new one.";
   } else if (recent) {
     const mine = myDecisionFor(recent);
-    $("advKicker").textContent = `Recommendation ${recent.id} · day ${recent.day}`;
-    $("adviceText").innerHTML = `<b>${esc(kindLabel(recent))}.</b> <span class="muted">${mine ? (mine.approved ? "✓ you approved" : "✗ you rejected") : "awaiting your decision"}</span> <button class="link" data-rec="${esc(recent.id)}">Review evidence</button>`;
+    $("advKicker").innerHTML = C_(`Recommendation ${esc(recent.id)} · day ${recent.day}`);
+    $("adviceText").innerHTML = `<b>${C_(`${esc(kindLabel(recent))}.`)}</b> <span class="muted">${mine ? (mine.approved ? "✓ you approved" : "✗ you rejected") : "awaiting your decision"}</span> <button class="link" data-rec="${esc(recent.id)}">Review evidence</button>`;
     alert = true;
   } else if (adv) {
     const a = adv.rec.advice;
     $("advKicker").textContent = "Advisor";
     $("adviceText").innerHTML = a.recommend_workover
-      ? `<b>Pull now:</b> $${f.int(a.rate_now_usd_day)}/day vs $${f.int(a.rate_run_to_failure_usd_day)}/day if run to failure.`
-      : `Keep running. Best time to pull: in about <b>${a.best_pull_in_days} days</b>. Failure risk within 30 days: ${Math.round(a.failure_prob_30d * 100)} %.`;
+      ? `<b>Pull now:</b> ${E_(`$${f.int(a.rate_now_usd_day)}/day`)} vs ${E_(`$${f.int(a.rate_run_to_failure_usd_day)}/day`)} if run to failure.`
+      : `Keep running. Best time to pull: in about <b>${E_(`${a.best_pull_in_days} days`)}</b>. Failure risk within ${C_("30")} days: ${E_(`${Math.round(a.failure_prob_30d * 100)} %`)}.`;
     alert = a.recommend_workover;
   } else {
     $("advKicker").textContent = "Advisor";
@@ -311,20 +327,20 @@ function componentState(c, d, v) {
   const m = d.measured || {};
   if (c === "pump") {
     const h = v.hyd;
-    const val = v.swi != null ? `SWI ${f.d1(v.swi)} ± ${f.d1(2 * v.swiSd)}` : h ? `${h.n_obs ?? 0}/${M.raw.phde_config?.min_history_obs ?? 14} readings` : "–";
+    const val = v.swi != null ? `SWI ${pm(f.d1(v.swi), f.d1(2 * v.swiSd))}` : h ? `${E_(h.n_obs ?? 0)}/${C_(M.raw.phde_config?.min_history_obs ?? 14)} readings` : "–";
     return [STATUS[v.stage], val];
   }
   if (c === "motor") {
     const b = v.bear;
-    let val = v.bdi != null ? `BDI ${f.d1(v.bdi)} ± ${f.d1(2 * v.bdiSd)}` : "–";
+    let val = v.bdi != null ? `BDI ${pm(f.d1(v.bdi), f.d1(2 * v.bdiSd))}` : "–";
     if (b?.status === "projected") val += " · projected";
-    if (b?.status === "unavailable") val = `no reading for ${b.days_since_reading} d`;
+    if (b?.status === "unavailable") val = `no reading for ${E_(b.days_since_reading)} d`;
     return [STATUS[v.motor], val];
   }
   const key = { discharge_gauge: "discharge", intake_gauge: "intake", flowmeter: "flow" }[c];
   const s = v.sensors[key] || {};
   const st = SENSOR_STATUS[s.status] || SENSOR_STATUS.unknown;
-  const reading = key === "flow" ? `${f.int(m.flow_bpd)} BPD` : `${f.d1(key === "intake" ? m.intake_bar : m.discharge_bar)} bar`;
+  const reading = M_(key === "flow" ? `${f.int(m.flow_bpd)} BPD` : `${f.d1(key === "intake" ? m.intake_bar : m.discharge_bar)} bar`);
   const use = s.use && s.use !== "used" ? ` · ${s.use.replace("_", " ")}` : "";
   return [st, reading + use];
 }
@@ -332,7 +348,7 @@ function componentState(c, d, v) {
 function renderAssemblies(idx, d, v) {
   for (const c of COMPONENTS) {
     const [st, val] = componentState(c, d, v);
-    $(`val_${c}`).textContent = val;
+    $(`val_${c}`).innerHTML = val;
     $(`st_${c}`).innerHTML = chip(st);
     const btn = document.querySelector(`.asm[data-select="${c}"]`);
     btn.setAttribute("aria-pressed", String(selected === c));
@@ -345,27 +361,27 @@ function renderFeed(day) {
   for (const ev of M.events) {
     if (ev.day > day) continue;
     const text = {
-      install: `ESP #${(ev.pump ?? 0) + 1} installed`,
-      failure: `ESP failed: ${ev.reason}`,
-      planned_workover: `Planned workover, ESP pulled at ${ev.age_days} days`,
-      sensor_flag: `${cap(SENSOR_NAME[ev.sensor] || ev.sensor)} disagrees with the well model`,
-      sensor_recalibrated: `${cap(SENSOR_NAME[ev.sensor] || ev.sensor)} recalibrated`,
-      workover_approved: `Workover approved, rig on day ${ev.pull_day}`,
-      hydraulic_finding: `Head deficit above ${Math.round((ev.threshold ?? 0) * 100)} % for a week, sensors credible`,
-      hydraulic_inspection: `Reference test: ${f.pct(ev.reference_head_deficit)} deficit (twin ${f.pct(ev.twin_head_deficit)}): ${ev.finding}`,
-    }[ev.event] || ev.event.replace(/_/g, " ");
+      install: `ESP ${C_(`#${(ev.pump ?? 0) + 1}`)} installed`,
+      failure: `ESP failed: ${esc(ev.reason)}`,
+      planned_workover: `Planned workover, ESP pulled at ${C_(`${ev.age_days} days`)}`,
+      sensor_flag: `${esc(cap(SENSOR_NAME[ev.sensor] || ev.sensor))} disagrees with the well model`,
+      sensor_recalibrated: `${esc(cap(SENSOR_NAME[ev.sensor] || ev.sensor))} recalibrated`,
+      workover_approved: `Workover approved, rig on ${C_(`day ${ev.pull_day}`)}`,
+      hydraulic_finding: `Head deficit above ${C_(`${Math.round((ev.threshold ?? 0) * 100)} %`)} for a week, sensors credible`,
+      hydraulic_inspection: `Reference test: ${M_(f.pct(ev.reference_head_deficit))} deficit (twin ${E_(f.pct(ev.twin_head_deficit))}): ${E_(esc(ev.finding))}`,
+    }[ev.event] || esc(ev.event.replace(/_/g, " "));
     const cls = { failure: "failure", sensor_flag: "flag", workover_approved: "rec", hydraulic_finding: "flag", hydraulic_inspection: "rec" }[ev.event] || "";
-    items.push({ day: ev.day, html: esc(text), cls });
+    items.push({ day: ev.day, html: text, cls });
   }
   for (const r of M.recs) {
     if (r.day > day) continue;
     const mine = myDecisionFor(r);
     const tail = mine ? ` · you ${mine.approved ? "approved" : "rejected"}` : "";
-    items.push({ day: r.day, html: `${esc(r.id)}: ${esc(kindLabel(r))}${tail} <button class="link" data-rec="${esc(r.id)}">review</button>`, cls: "rec" });
+    items.push({ day: r.day, html: `${C_(`${esc(r.id)}: ${esc(kindLabel(r))}`)}${tail} <button class="link" data-rec="${esc(r.id)}">review</button>`, cls: "rec" });
   }
   items.sort((a, b) => b.day - a.day);
   $("events").innerHTML = items
-    .map((it) => `<li class="${it.cls}"><span class="d">day ${it.day}</span><span>${it.html}</span></li>`)
+    .map((it) => `<li class="${it.cls}"><span class="d">${C_(`day ${it.day}`)}</span><span>${it.html}</span></li>`)
     .join("");
 }
 
@@ -498,11 +514,7 @@ function placeLabels() {
   const idx = M ? currentIndex() : 0;
   for (const [anchor] of LABELS) {
     const { el, comp } = labelEls[anchor];
-    const p = scene.project(anchor);
-    if (!p) { el.style.display = "none"; continue; }
-    el.style.display = "";
-    el.style.left = `${p.x}px`;
-    el.style.top = `${p.y}px`;
+    // status first, so a label that is off-screen never keeps a stale status
     if (comp && M) {
       const [st] = componentState(comp, M.days[idx], M.views[idx]);
       const sym = el.querySelector(".sym");
@@ -511,27 +523,39 @@ function placeLabels() {
       el.title = st.label;
       el.classList.toggle("sel", selected === comp);
     }
+    const p = scene.project(anchor);
+    if (!p) { el.style.display = "none"; continue; }
+    el.style.display = "";
+    el.style.left = `${p.x}px`;
+    el.style.top = `${p.y}px`;
   }
   requestAnimationFrame(placeLabels);
 }
 
 function showInfo(part) {
+  if (part === "limits") {
+    infoPart = part;
+    $("infoTitle").textContent = "What this viewer does not show";
+    $("infoBody").innerHTML = LIMITS.map((x) => `• ${esc(x)}`).join("<br />");
+    $("info").classList.remove("hidden");
+    return;
+  }
   const entry = PARTS[part === "reservoir" ? "tubing" : part];
   if (!entry || !M) return;
   infoPart = part;
   const d = M.days[currentIndex()];
   const m = d.measured || {};
   const vals = {
-    rpm: f.int(M.site.speed_rpm),
-    flow: f.int(m.flow_bpd),
-    pin: f.d1(m.intake_bar),
+    rpm: C_(f.int(M.site.speed_rpm)),
+    flow: M_(f.int(m.flow_bpd)),
+    pin: M_(f.d1(m.intake_bar)),
   };
   const title = part === "reservoir" ? "Reservoir" : entry[0];
   const body = part === "reservoir"
-    ? "Oil-bearing sandstone at about 1,500 m (depth not to scale). Liquid flows in through the perforations; the more the pump draws down the intake pressure, the more the well delivers."
-    : entry[1].replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "–");
+    ? `Oil-bearing sandstone at about ${C_("1,500 m")} (depth not to scale). Liquid flows in through the perforations; the more the pump draws down the intake pressure, the more the well delivers.`
+    : esc(entry[1]).replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "–");
   $("infoTitle").textContent = title;
-  $("infoBody").textContent = body;
+  $("infoBody").innerHTML = body;
   $("info").classList.remove("hidden");
 }
 
@@ -592,22 +616,32 @@ const EVIDENCE_NAMES = {
 // recommendation's evidence. It is never shown in the approval dialog.
 const HIDDEN_EVIDENCE = new Set(["component", "rul_low_days", "rul_high_days", "rul_interval", "true_bias"]);
 
+// Layer of a recommendation's evidence value, as tagged in docs/twin-timeline-schema.md
+// (decisions/*/evidence/*).
+function evidenceLayer(k) {
+  if (k === "measured_bar" || k === "measured_head_m") return "measurement";
+  if (k === "well_model_bar" || k === "expected_head_m") return "physics_prediction";
+  if (k.endsWith("_sd") || k === "rul_low_days" || k === "rul_high_days") return "uncertainty";
+  if (["threshold", "limit_sigma", "rul_interval", "engine", "component"].includes(k)) return "context";
+  return "estimate";
+}
+
 let openRec = null;
 function openDecision(rec) {
   openRec = rec;
   playing = false;
   $("play").textContent = "▶";
-  $("mKicker").textContent = `Recommendation ${rec.id} · day ${rec.day}`;
-  $("mTitle").textContent = kindLabel(rec);
-  $("mMsg").textContent = cap(rec.message) + ".";
+  $("mKicker").innerHTML = C_(`Recommendation ${esc(rec.id)} · day ${rec.day}`);
+  $("mTitle").innerHTML = C_(esc(kindLabel(rec)));
+  $("mMsg").innerHTML = E_(esc(cap(rec.message) + "."));
   const ev = rec.evidence || {};
   const rows = [];
   for (const [k, v] of Object.entries(ev)) {
     if (HIDDEN_EVIDENCE.has(k) || v == null) continue;
     const [label, fn] = EVIDENCE_NAMES[k] || [k.replace(/_/g, " "), (x) => (typeof x === "object" ? JSON.stringify(x) : String(x))];
-    rows.push(`<tr><td>${esc(label)}</td><td>${esc(fn(v))}</td></tr>`);
+    rows.push(`<tr><td>${C_(esc(label))}</td><td>${L(evidenceLayer(k), esc(fn(v)))}</td></tr>`);
     if (k === "rul_median_days" && ev.rul_low_days != null) {
-      rows.push(`<tr><td>${Math.round((ev.rul_interval ?? 0.8) * 100)} % prediction interval</td><td>${ev.rul_low_days}–${ev.rul_high_days ?? "?"} days</td></tr>`);
+      rows.push(`<tr><td>${C_(`${Math.round((ev.rul_interval ?? 0.8) * 100)} %`)} prediction interval</td><td>${U_(`${ev.rul_low_days}–${ev.rul_high_days ?? "?"} days`)}</td></tr>`);
     }
   }
   $("mEvidence").innerHTML = rows.join("");
@@ -651,7 +685,7 @@ function showMine() {
   const list = myDecisions();
   $("mineList").innerHTML = list.length
     ? list
-        .map((x) => `<li><b>${x.approved ? "Approved" : "Rejected"}</b> ${esc(x.recommendation_id)} (${esc(x.kind)} ${esc(x.target)}, day ${x.day}) by ${esc(x.operator)} at ${x.decided_at.replace("T", " ").slice(0, 16)} UTC${x.comment ? `: “${esc(x.comment)}”` : ""}</li>`)
+        .map((x) => `<li>${C_(`<b>${x.approved ? "Approved" : "Rejected"}</b> ${esc(x.recommendation_id)} (${esc(x.kind)} ${esc(x.target)}, day ${x.day}) by ${esc(x.operator)} at ${esc(x.decided_at.replace("T", " ").slice(0, 16))} UTC${x.comment ? `: “${esc(x.comment)}”` : ""}`)}</li>`)
         .join("")
     : "<li>No decisions yet. Play the timeline: the twin will ask you.</li>";
   $("mine").classList.remove("hidden");
@@ -757,6 +791,7 @@ function wire() {
     if (comp) select(comp);
   });
   $("myDecisionsBtn").addEventListener("click", showMine);
+  $("limitsMore").addEventListener("click", () => showInfo("limits"));
   $("mineClose").addEventListener("click", () => $("mine").classList.add("hidden"));
   $("mineExport").addEventListener("click", exportMine);
   $("mineClear").addEventListener("click", () => {
@@ -827,6 +862,7 @@ async function main() {
     screenOf: (c) => scene.screenOf(c),
     pick: (x, y) => scene.pick(x, y),
     state: () => ({ run: runId, day: M ? M.days[currentIndex()].day : null, selected }),
+    sceneState: () => (lastSceneState ? { ...lastSceneState } : null),
   };
   buildLabels();
   wire();
