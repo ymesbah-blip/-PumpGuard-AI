@@ -211,7 +211,7 @@ engines know its well model and pump curve exactly. None of it is evidence about
   open-ended intervals.
 - **No false wear alerts** in any well, scenario, engine or arm (M3 = 0/20 everywhere).
 
-### 2.5 Erratum: overstated eligible and missing day counts (D-38)
+### 2.5 Erratum: overstated eligible and missing day counts (D-38, accepted by the owner 2026-12-11)
 
 **Finding.** The independent recomputation (`scripts/twin/a4_verify.py`, which does not import the
 harness) reproduces all 34 checked cells: every M1–M4 value, every interval, every M3 count,
