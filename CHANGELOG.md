@@ -6,6 +6,21 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase A, A2: truth isolation (synthetic twin)
+- A sensor-check recommendation's evidence no longer carries the simulator's injected drift
+  (`true_bias`), which the 3D viewer showed in the approval dialog. The drift is recorded in the
+  day's `truth` block as `sensor_bias` (`flow_rel`, `intake_bar`, `discharge_bar`).
+- The condition engines are built without the plant object; one function, `_truth_record`,
+  writes the exported truth block.
+- `tests/test_truth_isolation.py`: no import or attribute path from the estimators, PHDE, the
+  advisor, the decision log or the economics module to the plant's hidden state; no truth key
+  in any evidence; the rest of the export and the decision log byte-identical when the truth
+  block is randomised or deleted; estimates, findings, advice and decisions byte-identical when
+  the same measurements come from a different hidden pump life.
+- `web/data/*.json` regenerated with the same commands; only the truth block, the removed
+  evidence field and the version label change. The viewer never shows `true_bias` from older
+  files. `docs/results/twin-v0.6/story/` is a historical schema-1 result and is not edited.
+
 ### Code-quality cleanup (no change to results)
 - Three `assert` statements that guarded internal invariants in `baselines.py`,
   `twin/phde.py` and `cli.py` are now explicit checks that raise `RuntimeError` / `ValueError`,

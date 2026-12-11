@@ -565,7 +565,6 @@ const EVIDENCE_NAMES = {
   estimated_wear: ["Estimated stage wear (head loss)", pct],
   estimated_bearing: ["Estimated bearing damage", (v) => v.toFixed(3)],
   estimated_bias: ["Estimated gauge drift", (v) => `${v.toFixed(2)} bar`],
-  true_bias: ["True drift (simulator only)", (v) => `${v.toFixed(2)} bar`],
   measured_bar: ["Gauge reading", (v) => `${v.toFixed(2)} bar`],
   well_model_bar: ["Well model at the measured rate", (v) => `${v.toFixed(2)} bar`],
   residual_bar: ["Residual", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)} bar`],
@@ -588,7 +587,9 @@ const EVIDENCE_NAMES = {
   ewma_intake_sigma: ["Intake gauge EWMA", (v) => `${v.toFixed(2)}σ`],
   ewma_discharge_sigma: ["Discharge gauge EWMA", (v) => `${v.toFixed(2)}σ`],
 };
-const HIDDEN_EVIDENCE = new Set(["component", "rul_low_days", "rul_high_days", "rul_interval"]);
+// `true_bias` is simulator truth that timelines written before v0.6 Phase A put in a sensor
+// recommendation's evidence. It is never shown in the approval dialog.
+const HIDDEN_EVIDENCE = new Set(["component", "rul_low_days", "rul_high_days", "rul_interval", "true_bias"]);
 
 let openRec = null;
 function openDecision(rec) {
