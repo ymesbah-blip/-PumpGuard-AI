@@ -523,13 +523,13 @@ def _cmd_twin_validate(args: argparse.Namespace) -> int:
 
 def _cmd_twin_a4(args: argparse.Namespace) -> int:
     import shlex
-    from datetime import UTC, datetime
+    from datetime import datetime, timezone
     from pathlib import Path
 
     from .twin.a4 import REGISTERED, SMOKE, check_can_run_registered, run_a4, write_a4
 
     command = "pumpguard " + shlex.join(sys.argv[1:]) if sys.argv[1:] else "pumpguard twin a4"
-    started = datetime.now(UTC).isoformat(timespec="seconds")
+    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if args.registered:
         # D-35: runs once, only after the owner's separate execution approval
         commit = check_can_run_registered(Path(args.out))

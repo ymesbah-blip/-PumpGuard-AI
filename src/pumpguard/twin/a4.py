@@ -21,7 +21,7 @@ import platform
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -593,7 +593,7 @@ def write_a4(
         "commit": commit,
         "command": command,
         "started_utc": started,
-        "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "config": asdict(result.config),
         "environment": environment(),
         "files": {
