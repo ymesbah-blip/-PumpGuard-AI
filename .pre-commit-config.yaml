@@ -1,7 +1,8 @@
 # Install once with:  pre-commit install
 # Update hook versions with:  pre-commit autoupdate
-# Vendored third-party bundles stay byte-identical to their upstream build.
-exclude: ^web/vendor/
+# Vendored third-party bundles stay byte-identical to their upstream build; registered run
+# records (A4) stay byte-identical to what the run wrote.
+exclude: ^(web/vendor/|docs/results/twin-v0\.6/a4/run-record/)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

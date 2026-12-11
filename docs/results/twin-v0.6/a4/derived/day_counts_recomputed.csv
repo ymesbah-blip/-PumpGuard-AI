@@ -1,0 +1,15 @@
+scenario,engine,metric,eligible_days,available_days_O,missing_days_O,available_days_I,missing_days_I,paired_days,reported_eligible_days,reported_missing_days_O,reported_missing_days_I
+fleet,phde,M1 wear MAE,6452,6152,300,6152,300,6152,7300,1148,1148
+fleet,phde,M2 bearing MAE after onset,1146,1146,0,1146,0,1146,3696,2550,2550
+fleet,kalman,M1 wear MAE,6452,6452,0,6452,0,6452,7300,848,848
+fleet,kalman,M2 bearing MAE after onset,1146,1146,0,1146,0,1146,3696,2550,2550
+healthy,phde,M1 wear MAE,7300,7000,300,7000,300,7000,7300,300,300
+healthy,kalman,M1 wear MAE,7300,7300,0,7300,0,7300,7300,0,0
+wear,phde,M1 wear MAE,7300,7000,300,7000,300,7000,7300,300,300
+wear,kalman,M1 wear MAE,7300,7300,0,7300,0,7300,7300,0,0
+bearing,phde,M1 wear MAE,3228,2928,300,2928,300,2928,4980,2052,2052
+bearing,phde,M2 bearing MAE after onset,1956,1956,0,1956,0,1956,4380,2424,2424
+bearing,kalman,M1 wear MAE,3228,3228,0,3228,0,3228,4980,1752,1752
+bearing,kalman,M2 bearing MAE after onset,1956,1956,0,1956,0,1956,4380,2424,2424
+drift,phde,M1 wear MAE,7300,7000,300,7000,300,7000,7300,300,300
+drift,kalman,M1 wear MAE,7300,7300,0,7300,0,7300,7300,0,0
