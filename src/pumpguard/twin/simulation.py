@@ -39,6 +39,7 @@ from .plant import (
     Sensor,
     SensorDrift,
     SensorNoise,
+    VibrationCalibration,
     VibrationMode,
 )
 
@@ -215,15 +216,24 @@ _LIMITING_TARGET = {"pump_stages": "pump", "motor_bearings": "motor"}
 class _Engine:
     """The selected condition engine behind one interface (PHDE or Kalman)."""
 
-    def __init__(self, kind: EstimatorKind, sc: TwinScenario, plant: EspPlant) -> None:
+    def __init__(
+        self,
+        kind: EstimatorKind,
+        sc: TwinScenario,
+        calibration: VibrationCalibration,
+        trip_wear: float,
+    ) -> None:
+        # Truth isolation (Phase A, A2): an engine is built from the site description, the
+        # twin's assumed prior, the healthy vibration calibration and the noise model. It
+        # never receives the plant, whose state is the hidden simulator truth.
         self.kind = kind
         self.phde: PhdeEngine | None = None
         self.kalman: TwinEstimator | None = None
-        args = (sc.site, sc.assumed_prior, plant.calibration, sc.noise)
+        args = (sc.site, sc.assumed_prior, calibration, sc.noise)
         if kind == "phde":
-            self.phde = PhdeEngine(*args, trip_wear=plant.table.trip_wear, config=sc.phde)
+            self.phde = PhdeEngine(*args, trip_wear=trip_wear, config=sc.phde)
         else:
-            self.kalman = TwinEstimator(*args, trip_wear=plant.table.trip_wear)
+            self.kalman = TwinEstimator(*args, trip_wear=trip_wear)
 
     def new_pump(self, day: int) -> None:
         if self.phde is not None:
@@ -255,9 +265,10 @@ def run_unit(scenario: TwinScenario, policy: Policy, record: bool = False) -> Un
     table, econ = plant.table, sc.economics
     q_new, net = table.new_flow_bpd, econ.net_usd_per_liquid_bbl
     kind: EstimatorKind = "kalman" if policy.kind == "twin_kalman" else sc.estimator
-    engine = _Engine(kind, sc, plant) if policy.uses_twin or record else None
+    cal, trip = plant.calibration, table.trip_wear
+    engine = _Engine(kind, sc, cal, trip) if policy.uses_twin or record else None
     # When recording a PHDE run, the Kalman benchmark runs alongside for comparison.
-    bench = _Engine("kalman", sc, plant) if record and kind == "phde" else None
+    bench = _Engine("kalman", sc, cal, trip) if record and kind == "phde" else None
     advisor = (
         WorkoverAdvisor(table, econ, sc.assumed_prior, sc.advisor) if policy.uses_twin else None
     )
@@ -389,7 +400,7 @@ def run_unit(scenario: TwinScenario, policy: Policy, record: bool = False) -> Un
                     "recalibrate",
                     sensor,
                     _sensor_message(sensor),
-                    **_sensor_evidence(engine, sensor, meas, assessment, plant, day),
+                    **_sensor_evidence(engine, sensor, meas, assessment),
                 )
                 if operator.decide(res.log, rec).approved:
                     recal_due[sensor] = day + sc.recalibration_days
@@ -462,9 +473,9 @@ def _sensor_evidence(
     sensor: Sensor,
     meas: Any,
     a: PhdeAssessment | None,
-    plant: EspPlant,
-    day: int,
 ) -> dict[str, Any]:
+    """Evidence shown with a sensor-check recommendation: measured and engine values only.
+    Simulator truth (the injected drift) is recorded in the day's ``truth`` block instead."""
     check = engine.phde.check if engine.phde is not None else engine.kalman.check  # type: ignore[union-attr]
     ev: dict[str, Any] = {"component": _COMPONENT[sensor], "engine": engine.kind}
     if sensor in ("intake", "discharge"):
@@ -488,7 +499,6 @@ def _sensor_evidence(
         ev["phde_use"] = "excluded" if sensor == "flow" else "substituted"
         ev["head_deficit_raw"] = _r(a.hydraulic.head_deficit_raw)
         ev["head_deficit_validated"] = _r(a.hydraulic.head_deficit)
-    ev["true_bias"] = _r(plant.drift_bias(sensor, day), 3)
     return ev
 
 
@@ -594,11 +604,7 @@ def _day_record(
         "status": status,
         "pump": plant.pump.index,
         "age_days": plant.pump.age(day),
-        "truth": {
-            "wear": _r(plant.pump.wear),
-            "bearing": _r(plant.pump.bearing),
-            "flow_bpd": _r(plant.true_flow_bpd() if running else 0.0, 1),
-        },
+        "truth": _truth_record(plant, day, running),
         "cost_usd": {
             "lost_production": _r(res.lost_production_usd, 0),
             "interventions": _r(res.intervention_usd, 0),
@@ -628,6 +634,25 @@ def _day_record(
     if advice is not None:
         rec["advice"] = _advice_record(advice)
     return rec
+
+
+def _truth_record(plant: EspPlant, day: int, running: bool) -> dict[str, Any]:
+    """The day's hidden simulator truth, for the export's ``truth`` block only.
+
+    This is the only place where an exported day record reads the plant's hidden state.
+    Nothing else in the record, and nothing the engines, the advisor or the decision log
+    produce, is computed from its result.
+    """
+    return {
+        "wear": _r(plant.pump.wear),
+        "bearing": _r(plant.pump.bearing),
+        "flow_bpd": _r(plant.true_flow_bpd() if running else 0.0, 1),
+        "sensor_bias": {
+            "flow_rel": _r(plant.drift_bias("flow", day), 4),
+            "intake_bar": _r(plant.drift_bias("intake", day), 3),
+            "discharge_bar": _r(plant.drift_bias("discharge", day), 3),
+        },
+    }
 
 
 def _kalman_record(est: TwinEstimate) -> dict[str, Any]:
