@@ -54,6 +54,7 @@ __all__ = [
     "FeatureCalibrations",
     "VibrationCalibration",
     "feature_calibrations",
+    "production_table",
     "vibration_calibration",
 ]
 
@@ -597,3 +598,8 @@ class EspPlant:
 @lru_cache(maxsize=8)
 def _table_for(site: EspSite) -> ProductionTable:
     return ProductionTable.build(site)
+
+
+def production_table(site: EspSite) -> ProductionTable:
+    """Cached :meth:`ProductionTable.build` for a site (depends on the site only)."""
+    return _table_for(site)

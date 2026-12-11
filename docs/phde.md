@@ -41,7 +41,7 @@ WorkoverAdvisor.advise          particle futures → RUL (median, 80 % interval,
    ▼
 run_unit → DecisionLog          recommendations wait for an operator (approve / reject)
    ▼
-twin_timeline.json (schema 2)   per day: phde, estimate (legacy), kalman (benchmark), advice.rul
+twin_timeline.json (schema 3)   per day: phde, estimate (legacy), kalman (benchmark), advice.rul
    ▼
 web/ (Three.js)                 select a component → its evidence, synced to the playback day
 ```

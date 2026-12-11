@@ -170,7 +170,8 @@ function render(force = false) {
   renderNow(idx, d, v);
   renderAssemblies(idx, d, v);
 
-  $("cLost").textContent = usd(d.cost_usd.lost_production);
+  // True lost production is simulator truth (A1): shown only when the truth toggle is on.
+  $("cLost").textContent = $("showTruth").checked ? usd(M.truth?.days[idx]?.lost_production_usd) : "–";
   $("cWo").textContent = usd(d.cost_usd.interventions);
 
   const flaggedGauge = v.flagged.find((s) => s !== "flow") || null;

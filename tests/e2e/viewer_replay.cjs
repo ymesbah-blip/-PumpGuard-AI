@@ -244,7 +244,8 @@ async function noTruth(browser, base) {
   console.log("Timeline without simulator truth");
   const src = path.resolve(args.wear || path.join(WEB, "data", "case_wear.json"));
   const doc = JSON.parse(fs.readFileSync(src, "utf8"));
-  for (const d of doc.days) delete d.truth;
+  delete doc.truth; // schema 3: all simulator truth lives here
+  for (const d of doc.days) delete d.truth; // older schemas
   const file = path.join(OUT, "no_truth_timeline.json");
   fs.writeFileSync(file, JSON.stringify(doc));
   const { page, errors } = await openPage(browser, base, "", { width: 1440, height: 900 }, 1);
@@ -254,9 +255,24 @@ async function noTruth(browser, base) {
   await page.dispatchEvent("#slider", "input");
   await page.click('.asm[data-select="pump"]');
   check(/Head residual/.test(await text(page, "#evidence")), "pump evidence renders without truth");
+  await page.check("#showTruth");
+  check((await text(page, "#cLost")).trim() === "–", "no lost production shown without truth");
   check(errors.length === 0, `no page errors (${errors.join(" | ") || "none"})`);
   await page.close();
   fs.unlinkSync(file);
+}
+
+/** True lost production is simulator truth (A1): hidden until the truth toggle is on. */
+async function truthToggle(browser, base) {
+  console.log("Lost production follows the truth toggle");
+  const { page, errors } = await openPage(browser, base, "", { width: 1440, height: 900 }, 1);
+  await page.fill("#slider", "150");
+  await page.dispatchEvent("#slider", "input");
+  check((await text(page, "#cLost")).trim() === "–", "lost production hidden with truth off");
+  await page.check("#showTruth");
+  check(/^\$[\d,]+k$/.test((await text(page, "#cLost")).trim()), "lost production shown with truth on");
+  check(errors.length === 0, `no page errors (${errors.join(" | ") || "none"})`);
+  await page.close();
 }
 
 (async () => {
@@ -270,6 +286,7 @@ async function noTruth(browser, base) {
     await tabletAndDesktop(browser, base);
     await legacy(browser, base);
     await noTruth(browser, base);
+    await truthToggle(browser, base);
   } finally {
     await browser.close();
     server.close();

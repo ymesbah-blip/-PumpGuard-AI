@@ -68,6 +68,21 @@ real ESP or pump data, and any use of Paderborn results as a validated detector 
   truth block is separate from the code that writes timelines, evidence and recommendations, and
   the operational exporters cannot call it.
 
+### Schema clarification (owner, 2026-12-11, D-34)
+
+A narrow clarification of A1. It adds no scope.
+
+- The six scientific evidence layers stay as defined: truth, measurement, physics prediction,
+  estimate, uncertainty and illustration.
+- A seventh category, `context`, holds **non-evidential metadata only**: configuration,
+  identifiers, provenance, and event or decision bookkeeping. It is not scientific evidence.
+- `context` never holds hidden simulator truth or a truth-derived research metric. Its values
+  stay independent of the hidden truth.
+- Units and timestamps that do not apply are marked explicitly as `n/a`.
+- The schema validator and the truth-isolation tests cover `context`.
+
+Details are in [`docs/twin-timeline-schema.md`](../twin-timeline-schema.md).
+
 ## 6. Exit criteria
 
 Phase A ends when PA-G4 is merged. Results are reported as PASS, FAIL, BLOCKED or NOT VERIFIED.

@@ -27,7 +27,7 @@ src/pumpguard/
 │                  feature calibration), phde.py (PHDE condition engine: head deficit,
 │                  SWI, bearing features, BDI, PHI, findings), estimator.py (shared sensor
 │                  check + Kalman benchmark), advisor.py (RUL + workover timing),
-│                  decisions.py (approval log), simulation.py (runs, timeline schema 2),
+│                  decisions.py (approval log), simulation.py (runs, timeline schema 3),
 │                  evaluation.py (fleet economics), validation.py (PHDE vs Kalman)
 ├── cli.py         `pumpguard` command (demo, features, dataset, bearing, paderborn,
 │                  benchmark, leakage, twin)

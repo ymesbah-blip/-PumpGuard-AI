@@ -96,7 +96,7 @@ public even when the repository is private. Before the first run, enable Pages o
 |---|---|
 | `index.html`, `css/style.css` | layout and panels (desktop and narrow screens) |
 | `js/scene.js` | the 3D diorama: geometry, materials, selection brackets, camera views and focus |
-| `js/model.js` | timeline adapter: schema 2 (PHDE or Kalman) and schema 1 (legacy) into one view model |
+| `js/model.js` | timeline adapter: schema 3, schema 2 (PHDE or Kalman) and schema 1 (legacy) into one view model; `splitTruth` keeps simulator truth apart (see `docs/twin-timeline-schema.md`) |
 | `js/evidence.js` | the per-component evidence panel and its charts |
 | `js/main.js` | runs, playback, dashboard, labels, selection, decisions |
 | `data/*.json` | the committed runs (`pumpguard twin run`, seed 7; checked by `tests/test_twin.py`) |

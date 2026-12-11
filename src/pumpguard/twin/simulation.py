@@ -41,7 +41,10 @@ from .plant import (
     SensorNoise,
     VibrationCalibration,
     VibrationMode,
+    production_table,
+    vibration_calibration,
 )
+from .truth import truth_day, truth_document
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -55,6 +58,7 @@ __all__ = [
     "UnitResult",
     "plot_twin_run",
     "run_unit",
+    "operational_timeline",
     "write_timeline",
 ]
 
@@ -67,8 +71,10 @@ PolicyKind = Literal["run_to_failure", "fixed", "twin", "twin_kalman"]
 EstimatorKind = Literal["phde", "kalman"]
 
 #: Version of the JSON timeline written by :func:`write_timeline`. Version 1 (no
-#: ``schema_version`` key) had no ``phde`` block; the viewer still opens it.
-TIMELINE_SCHEMA_VERSION = 2
+#: ``schema_version`` key) had no ``phde`` block. Version 3 moved every simulator-truth
+#: value into one top-level ``truth`` block (v0.6 Phase A); older files are read through
+#: :func:`pumpguard.twin.timeline_schema.migrate`.
+TIMELINE_SCHEMA_VERSION = 3
 
 #: Named synthetic scenarios (``pumpguard twin run --scenario NAME``).
 SCENARIOS = ("story", "healthy", "wear", "bearing", "drift")
@@ -184,7 +190,10 @@ class UnitResult:
     planned_workovers: int = 0
     inspections: int = 0
     events: list[dict[str, Any]] = field(default_factory=list)
+    #: Operational day records (measurements, estimates, advice): no simulator truth.
     timeline: list[dict[str, Any]] = field(default_factory=list)
+    #: The same days' hidden truth, kept apart and written only by :mod:`.truth`.
+    truth_days: list[dict[str, Any]] = field(default_factory=list)
     log: DecisionLog = field(default_factory=DecisionLog)
 
     @property
@@ -301,8 +310,7 @@ def run_unit(scenario: TwinScenario, policy: Policy, record: bool = False) -> Un
             if day < back_on_day:
                 res.lost_production_usd += q_new * net
                 if record:
-                    res.timeline.append(_day_record(sc, day, plant, None, None, None, None, None,
-                                                    "workover", res))  # fmt: skip
+                    _record(sc, day, plant, None, None, None, None, None, "workover", res)
                 continue
             plant.replace_pump(day)
             for e in (engine, bench):
@@ -340,8 +348,7 @@ def run_unit(scenario: TwinScenario, policy: Policy, record: bool = False) -> Un
             back_on_day = day + int(econ.downtime_days(failed))
             status = "failed" if failed else "pulled"
             if record:
-                res.timeline.append(_day_record(sc, day, plant, None, None, None, None, None,
-                                                status, res))  # fmt: skip
+                _record(sc, day, plant, None, None, None, None, None, status, res)
             continue
 
         flow = plant.true_flow_bpd()
@@ -450,9 +457,7 @@ def run_unit(scenario: TwinScenario, policy: Policy, record: bool = False) -> Un
                     event(day, "workover_approved", pull_day=pull_day)
 
         if record:
-            res.timeline.append(
-                _day_record(sc, day, plant, meas, assessment, kal, bench_est, advice, status, res)
-            )
+            _record(sc, day, plant, meas, assessment, kal, bench_est, advice, status, res)
     return res
 
 
@@ -597,18 +602,13 @@ def _day_record(
     status: str,
     res: UnitResult,
 ) -> dict[str, Any]:
-    running = status == "running"
     rec: dict[str, Any] = {
         "day": day,
         "date": (sc.start_date + timedelta(days=day)).isoformat(),
         "status": status,
         "pump": plant.pump.index,
         "age_days": plant.pump.age(day),
-        "truth": _truth_record(plant, day, running),
-        "cost_usd": {
-            "lost_production": _r(res.lost_production_usd, 0),
-            "interventions": _r(res.intervention_usd, 0),
-        },
+        "cost_usd": {"interventions": _r(res.intervention_usd, 0)},
     }
     if meas is not None:
         rec["measured"] = {
@@ -636,23 +636,21 @@ def _day_record(
     return rec
 
 
-def _truth_record(plant: EspPlant, day: int, running: bool) -> dict[str, Any]:
-    """The day's hidden simulator truth, for the export's ``truth`` block only.
-
-    This is the only place where an exported day record reads the plant's hidden state.
-    Nothing else in the record, and nothing the engines, the advisor or the decision log
-    produce, is computed from its result.
-    """
-    return {
-        "wear": _r(plant.pump.wear),
-        "bearing": _r(plant.pump.bearing),
-        "flow_bpd": _r(plant.true_flow_bpd() if running else 0.0, 1),
-        "sensor_bias": {
-            "flow_rel": _r(plant.drift_bias("flow", day), 4),
-            "intake_bar": _r(plant.drift_bias("intake", day), 3),
-            "discharge_bar": _r(plant.drift_bias("discharge", day), 3),
-        },
-    }
+def _record(
+    sc: TwinScenario,
+    day: int,
+    plant: EspPlant,
+    meas: Any,
+    a: PhdeAssessment | None,
+    kal: TwinEstimate | None,
+    bench: TwinEstimate | None,
+    advice: Advice | None,
+    status: str,
+    res: UnitResult,
+) -> None:
+    """Record one day: the operational record, and the hidden truth kept apart from it."""
+    res.timeline.append(_day_record(sc, day, plant, meas, a, kal, bench, advice, status, res))
+    res.truth_days.append(truth_day(plant, day, status == "running", res.lost_production_usd))
 
 
 def _kalman_record(est: TwinEstimate) -> dict[str, Any]:
@@ -671,12 +669,31 @@ def _kalman_record(est: TwinEstimate) -> dict[str, Any]:
 
 
 def write_timeline(scenario: TwinScenario, result: UnitResult, path: str | Path) -> Path:
-    """Write the run as JSON for the 3D viewer (``web/``) or any other client."""
+    """Write the run as JSON for the 3D viewer (``web/``) or any other client.
+
+    The document is the operational timeline (:func:`operational_timeline`) plus a separate
+    top-level ``truth`` block written by :func:`pumpguard.twin.truth.truth_document`.
+    """
+    doc = operational_timeline(scenario, result)
+    doc["truth"] = truth_document(scenario, result)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
+    return path
+
+
+def operational_timeline(scenario: TwinScenario, result: UnitResult) -> dict[str, Any]:
+    """Everything in the timeline that a real well could also supply: configuration,
+    measurements, estimates, findings, advice, events and decisions. No simulator truth:
+    this function does not read :attr:`UnitResult.truth_days`, the scenario's hidden pump
+    life, its injected drifts or the true fleet prior."""
     if not result.timeline:
         raise ValueError("run_unit(..., record=True) is needed to export a timeline")
     sc = scenario
-    plant = EspPlant(sc.site, sc.prior, seed=sc.seed)
-    plant_table = plant.table
+    # Site-only models: the production table and the healthy vibration calibration depend on
+    # the site description alone, never on hidden state.
+    plant_table = production_table(sc.site)
+    calibration = vibration_calibration(sc.site.speed_rpm, sc.site.n_vanes)
     cat = sc.site.catalog_flow_range_bpd()
     recm = sc.site.recommended_flow_range_bpd()
     engine = "kalman" if result.policy == "twin_kalman" else sc.estimator
@@ -700,16 +717,17 @@ def write_timeline(scenario: TwinScenario, result: UnitResult, path: str | Path)
             "trip_wear": plant_table.trip_wear,
             "catalog_flow_bpd": [_r(cat[0], 0), _r(cat[1], 0)],
             "recommended_flow_bpd": None if recm is None else [_r(recm[0], 0), _r(recm[1], 0)],
-            "bpfo_healthy_ref": _r(float(plant.calibration.mean[0]), 3),
-            "bpfo_healthy_sd": _r(float(plant.calibration.std[0]), 3),
-            "failure_severity": sc.prior.failure_severity,
+            "bpfo_healthy_ref": _r(float(calibration.mean[0]), 3),
+            "bpfo_healthy_sd": _r(float(calibration.std[0]), 3),
+            # The twin's assumed failure severity; the true prior is in the truth block.
+            "failure_severity": sc.assumed_prior.failure_severity,
         },
         "phde_config": asdict(sc.phde) if engine == "phde" else None,
         "phde_reference": (
             PhdeEngine(
                 sc.site,
                 sc.assumed_prior,
-                plant.calibration,
+                calibration,
                 sc.noise,
                 trip_wear=plant_table.trip_wear,
                 config=sc.phde,
@@ -732,21 +750,14 @@ def write_timeline(scenario: TwinScenario, result: UnitResult, path: str | Path)
             "name": sc.name,
             "days": sc.days,
             "seed": sc.seed,
-            "first_life": asdict(sc.first_life) if sc.first_life else None,
-            "drifts": [asdict(d) for d in sc.drifts],
             "vibration_outages": [list(o) for o in sc.vibration_outages],
             "vibration_mode": sc.vibration_mode,
-            "twin_prior_differs_from_truth": sc.twin_prior is not None,
         },
-        "summary": result.summary(),
         "events": result.events,
         "decisions": result.log.records(),
         "days": result.timeline,
     }
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
-    return path
+    return doc
 
 
 def plot_twin_run(result: UnitResult, title: str = "ESP digital twin (synthetic)") -> Figure:
@@ -765,9 +776,9 @@ def plot_twin_run(result: UnitResult, title: str = "ESP digital twin (synthetic)
     running = [r["status"] == "running" for r in tl]
 
     def col(group: str, key: str) -> np.ndarray:
-        vals = [
-            r.get(group, {}).get(key) if ok else None for r, ok in zip(tl, running, strict=True)
-        ]
+        # The research plot shows truth next to the estimate; truth comes from its own list.
+        rows = result.truth_days if group == "truth" else [r.get(group, {}) for r in tl]
+        vals = [r.get(key) if ok else None for r, ok in zip(rows, running, strict=True)]
         return np.array([np.nan if v is None else v for v in vals], dtype=float)
 
     engine = "PHDE" if any("phde" in r for r in tl) else "Kalman"
