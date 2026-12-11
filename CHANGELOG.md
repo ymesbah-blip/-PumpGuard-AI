@@ -13,6 +13,9 @@ All notable changes are documented here. The format follows
   not use the prior). Kalman benchmark: the independent prior lowers fleet RUL-interval coverage
   from 0.899 to 0.837 and raises fleet wear error. No false wear alerts in any arm. Healthy and
   drift coverage comes only from open-ended intervals. Synthetic; descriptive intervals.
+- Post-hoc, descriptive: finite vs open-ended RUL interval coverage from the archived outputs
+  (`scripts/twin/a4_coverage_breakdown.py`, `derived/`); archive integrity tests
+  (`tests/test_a4_archive.py`).
 - The default prior is unchanged until A5.
 
 ### v0.6 Phase A, A4: harness for the registered prior comparison (synthetic twin, not run)

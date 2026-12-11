@@ -7,6 +7,22 @@ The registered A4 experiment of v0.6 Phase A, run **once**, as registered in
 [`docs/research/v06-a4-preregistration.md`](../../../research/v06-a4-preregistration.md) (D-35).
 Every registered result is reported here, including those that favour neither arm.
 
+## 0. Contents of this results package
+
+| Item | Where |
+|---|---|
+| Registered protocol (D-35) | [`docs/research/v06-a4-preregistration.md`](../../../research/v06-a4-preregistration.md) |
+| macOS decoupling (D-36) | [`docs/research/v06-d36-macos-decoupling.md`](../../../research/v06-d36-macos-decoupling.md) |
+| Execution approval (D-37), deviations D1–D5 | [`docs/research/decision-register.md`](../../../research/decision-register.md); section 4 below |
+| M1–M4, every scenario, engine and arm; paired differences and intervals | section 2.1; `a4_results.md`, `a4_results.json` |
+| Missing estimates, censoring, scoring denominators | section 2.2; `a4_results.json` |
+| Finite vs open-ended interval coverage | section 2.3; `derived/coverage_finite_vs_open.csv` |
+| Per-well results and measurement identity | `a4_wells.csv` (per well, arm and engine: seed, event day, censoring, alerts, measurement SHA-256, identity flag) |
+| Per-assessment results | `a4_assessments.csv` |
+| Daily outputs | `daily/a4_daily_<scenario>.csv.gz` |
+| Manifest and SHA-256 | `a4_manifest.json`; section 1 |
+| Run record | `run-record/` |
+
 ## 1. Run record
 
 | Item | Value |
@@ -54,33 +70,59 @@ from the pre-commit whitespace fixers so its bytes stay unchanged).
 
 ## 2. Results
 
-All 40 cells (5 scenarios × 2 engines × 4 metrics) with both arms, the paired difference I − O
-and 95 % percentile bootstrap intervals over wells (2000 resamples, seed 20261211;
-descriptive, no tests) are in [`a4_results.md`](a4_results.md). Machine-readable values and all
-counts are in [`a4_results.json`](a4_results.json). M1 is in percentage points of head; M2 is on
-the 0–1 severity scale; M3 counts wells out of 20; M4 is coverage of the 80 % RUL interval.
+### 2.1 All registered results (M1–M4, both arms, paired differences)
 
-### 2.1 What the numbers show
+Copied from [`a4_results.md`](a4_results.md), the file the run wrote. Intervals are 95 %
+percentile bootstrap intervals over wells (2000 resamples, seed 20261211). One resample matrix
+per scenario × engine is shared by both arms and all metrics. They are descriptive; no tests.
+Units: M1 in percentage points of head, M2 on the 0–1 severity scale, M3 in wells out of 20, M4
+as coverage of the 80 % RUL interval. Machine-readable values and every count are in
+[`a4_results.json`](a4_results.json).
 
-- **PHDE (primary engine): the prior makes almost no difference.**
-  - M1 is identical in both arms in every scenario (difference 0.000).
-  - M2 and M4 differ by at most 0.002 (fleet M4: 0.940 vs 0.938, difference −0.002
-    [−0.012, 0.007]).
-  - The PHDE wear trend does not use the fleet prior, so M1 cannot change. This also means A4
-    does not test the prior's effect on PHDE wear estimates.
-- **Kalman benchmark: the independent prior is worse on the fleet scenario.**
-  - M4 coverage: 0.899 (O) vs 0.837 (I), difference **−0.062 [−0.089, −0.037]**.
-  - M1: 0.130 vs 0.142, difference **+0.011 [0.005, 0.017]** (higher error with I).
-  - Bearing scenario M1: +0.011 [0.006, 0.016]. Drift scenario M1: −0.006 [−0.010, −0.002]
-    (lower error with I). The other differences have intervals that include 0 or are 0.
-- **M3:** no false wear alert in any well, scenario, engine or arm.
-- **Bearing scenario M4:** both engines cover only about two thirds of assessments in both arms
-  (PHDE 0.667; Kalman 0.674 vs 0.661). This is low against the nominal 80 %, whatever the prior.
-- **Healthy and drift M4 (1.000):** every well is censored and every scorable assessment is
-  covered **only because its interval is open** (500/500 PHDE, 520/520 Kalman, both arms). This
-  coverage says nothing about calibration.
+| scenario | engine | metric | O [95 % CI] | I [95 % CI] | I − O [95 % CI] | note |
+|---|---|---|---|---|---|---|
+| fleet | phde | M1 wear MAE | 0.192 [0.166, 0.228] | 0.192 [0.166, 0.228] | 0.000 [0.000, 0.000] |  |
+| fleet | phde | M2 bearing MAE after onset | 0.007 [0.006, 0.008] | 0.007 [0.006, 0.008] | -0.000 [-0.000, 0.000] |  |
+| fleet | phde | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| fleet | phde | M4 RUL 80 % PI coverage | 0.940 [0.910, 0.966] | 0.938 [0.909, 0.965] | -0.002 [-0.012, 0.007] |  |
+| fleet | kalman | M1 wear MAE | 0.130 [0.111, 0.150] | 0.142 [0.120, 0.165] | 0.011 [0.005, 0.017] |  |
+| fleet | kalman | M2 bearing MAE after onset | 0.008 [0.007, 0.009] | 0.008 [0.007, 0.009] | 0.000 [0.000, 0.000] |  |
+| fleet | kalman | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| fleet | kalman | M4 RUL 80 % PI coverage | 0.899 [0.844, 0.943] | 0.837 [0.768, 0.899] | -0.062 [-0.089, -0.037] |  |
+| healthy | phde | M1 wear MAE | 0.180 [0.168, 0.191] | 0.180 [0.168, 0.191] | 0.000 [0.000, 0.000] |  |
+| healthy | phde | M2 bearing MAE after onset | n/a [n/a, n/a] | n/a [n/a, n/a] | n/a [n/a, n/a] | no eligible day |
+| healthy | phde | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| healthy | phde | M4 RUL 80 % PI coverage | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.000 [0.000, 0.000] |  |
+| healthy | kalman | M1 wear MAE | 0.142 [0.127, 0.159] | 0.144 [0.131, 0.159] | 0.002 [-0.002, 0.006] |  |
+| healthy | kalman | M2 bearing MAE after onset | n/a [n/a, n/a] | n/a [n/a, n/a] | n/a [n/a, n/a] | no eligible day |
+| healthy | kalman | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| healthy | kalman | M4 RUL 80 % PI coverage | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.000 [0.000, 0.000] |  |
+| wear | phde | M1 wear MAE | 0.181 [0.164, 0.199] | 0.181 [0.164, 0.199] | 0.000 [0.000, 0.000] |  |
+| wear | phde | M2 bearing MAE after onset | n/a [n/a, n/a] | n/a [n/a, n/a] | n/a [n/a, n/a] | no eligible day |
+| wear | phde | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| wear | phde | M4 RUL 80 % PI coverage | 0.984 [0.960, 1.000] | 0.984 [0.960, 1.000] | 0.000 [0.000, 0.000] |  |
+| wear | kalman | M1 wear MAE | 0.113 [0.100, 0.127] | 0.120 [0.110, 0.131] | 0.007 [-0.001, 0.015] |  |
+| wear | kalman | M2 bearing MAE after onset | n/a [n/a, n/a] | n/a [n/a, n/a] | n/a [n/a, n/a] | no eligible day |
+| wear | kalman | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| wear | kalman | M4 RUL 80 % PI coverage | 0.987 [0.960, 1.000] | 0.992 [0.977, 1.000] | 0.006 [0.000, 0.017] |  |
+| bearing | phde | M1 wear MAE | 0.192 [0.169, 0.218] | 0.192 [0.169, 0.218] | 0.000 [0.000, 0.000] |  |
+| bearing | phde | M2 bearing MAE after onset | 0.009 [0.008, 0.010] | 0.009 [0.008, 0.010] | -0.000 [-0.000, 0.000] |  |
+| bearing | phde | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| bearing | phde | M4 RUL 80 % PI coverage | 0.667 [0.589, 0.740] | 0.667 [0.589, 0.740] | 0.000 [0.000, 0.000] |  |
+| bearing | kalman | M1 wear MAE | 0.169 [0.142, 0.199] | 0.180 [0.155, 0.207] | 0.011 [0.006, 0.016] |  |
+| bearing | kalman | M2 bearing MAE after onset | 0.009 [0.008, 0.010] | 0.009 [0.008, 0.010] | 0.000 [0.000, 0.000] |  |
+| bearing | kalman | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| bearing | kalman | M4 RUL 80 % PI coverage | 0.674 [0.609, 0.737] | 0.661 [0.602, 0.718] | -0.014 [-0.033, 0.010] |  |
+| drift | phde | M1 wear MAE | 0.197 [0.181, 0.216] | 0.197 [0.181, 0.216] | 0.000 [0.000, 0.000] |  |
+| drift | phde | M2 bearing MAE after onset | n/a [n/a, n/a] | n/a [n/a, n/a] | n/a [n/a, n/a] | no eligible day |
+| drift | phde | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| drift | phde | M4 RUL 80 % PI coverage | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.000 [0.000, 0.000] |  |
+| drift | kalman | M1 wear MAE | 0.198 [0.180, 0.218] | 0.192 [0.175, 0.210] | -0.006 [-0.010, -0.002] |  |
+| drift | kalman | M2 bearing MAE after onset | n/a [n/a, n/a] | n/a [n/a, n/a] | n/a [n/a, n/a] | no eligible day |
+| drift | kalman | M3 false wear alerts (wells) | 0 [0, 0] | 0 [0, 0] | 0 [0, 0] |  |
+| drift | kalman | M4 RUL 80 % PI coverage | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.000 [0.000, 0.000] |  |
 
-### 2.2 Missing estimates and censored observations (per arm; identical in both arms)
+### 2.2 Missing estimates, censoring and scoring denominators (per arm; identical in both arms)
 
 | Scenario | Engine | M1 eligible / available / missing days | M2 eligible / available / missing days | Censored wells | M4 due / available / missing | Covered only via open interval (O / I) |
 |---|---|---|---|---|---|---|
@@ -99,6 +141,69 @@ the 0–1 severity scale; M3 counts wells out of 20; M4 is coverage of the 80 % 
 - No assessment was unscorable. All available assessments were jointly scorable.
 - M2 is n/a where no well had bearing damage (healthy, wear, drift), as registered.
 - In the fleet scenario, M2 has paired days in 11 of the 20 wells.
+
+### 2.3 Finite versus open-ended RUL intervals (post-hoc, descriptive)
+
+Derived from the archived `a4_assessments.csv` by
+[`scripts/twin/a4_coverage_breakdown.py`](../../../../scripts/twin/a4_coverage_breakdown.py).
+Nothing was re-simulated. This split is **not** a registered metric. It breaks the registered M4
+denominator into intervals with a finite upper end and intervals whose upper end lies beyond the
+365-day advisor horizon (open-ended). Output: [`derived/coverage_finite_vs_open.csv`](derived/coverage_finite_vs_open.csv).
+The "all" column reproduces the registered M4 values.
+
+| Scenario | Engine | Arm | Scorable | Finite: n / covered / coverage | Open-ended: n / covered / coverage | All (M4) |
+|---|---|---|---|---|---|---|
+| fleet | phde | O | 435 | 74 / 66 / 0.892 | 361 / 343 / 0.950 | 0.940 |
+| fleet | phde | I | 435 | 74 / 66 / 0.892 | 361 / 342 / 0.947 | 0.938 |
+| fleet | kalman | O | 455 | 79 / 78 / 0.987 | 376 / 331 / 0.880 | 0.899 |
+| fleet | kalman | I | 455 | 76 / 76 / 1.000 | 379 / 305 / 0.805 | 0.837 |
+| healthy | phde | O and I | 500 | 0 / – / n/a | 500 / 500 / 1.000 | 1.000 |
+| healthy | kalman | O and I | 520 | 0 / – / n/a | 520 / 520 / 1.000 | 1.000 |
+| wear | phde | O and I | 500 | 16 / 8 / 0.500 | 484 / 484 / 1.000 | 0.984 |
+| wear | kalman | O | 520 | 19 / 12 / 0.632 | 501 / 501 / 1.000 | 0.987 |
+| wear | kalman | I | 520 | 17 / 13 / 0.765 | 503 / 503 / 1.000 | 0.992 |
+| bearing | phde | O and I | 201 | 131 / 107 / 0.817 | 70 / 27 / 0.386 | 0.667 |
+| bearing | kalman | O | 221 | 139 / 136 / 0.978 | 82 / 13 / 0.159 | 0.674 |
+| bearing | kalman | I | 221 | 138 / 137 / 0.993 | 83 / 9 / 0.108 | 0.661 |
+| drift | phde | O and I | 500 | 0 / – / n/a | 500 / 500 / 1.000 | 1.000 |
+| drift | kalman | O and I | 520 | 0 / – / n/a | 520 / 520 / 1.000 | 1.000 |
+
+"O and I" rows: both arms have identical counts. An open-ended interval misses only when the
+well fails before the interval's lower end. Finite-interval coverage is computed on a subset
+chosen by the engine's own output, so it is not an unbiased calibration estimate. Counts are
+small (wear: 16–19 finite intervals).
+
+### 2.4 Interpretation
+
+Everything here is synthetic validation inside the simulator that generated the data. Both
+engines know its well model and pump curve exactly. None of it is evidence about real ESPs.
+
+- **PHDE and the prior.** PHDE's wear-trend estimator does **not** use the fleet prior. M1 is
+  therefore identical in both arms by construction, and A4 cannot measure prior sensitivity
+  for PHDE wear estimates. The prior enters PHDE only through the bearing estimate and the
+  advisor. There, the differences were at most 0.002 (M2, M4). This is limited prior
+  sensitivity under one alternative prior on synthetic wells. It is **not** evidence that PHDE
+  is robust in general.
+- **Kalman benchmark and the prior.** The Kalman benchmark does use the prior, and it is worse
+  with the independent prior on the fleet scenario: coverage −0.062 [−0.089, −0.037], wear error
+  +0.011 [0.005, 0.017]. The coverage loss comes from open-ended intervals (0.880 → 0.805). This
+  is the clearest sign in A4 that the oracle prior was helping an estimator.
+- **Bearing coverage of about 67 % against the nominal 80 %.** Both engines under-cover in the
+  bearing scenario, in both arms. The shortfall is in open-ended intervals: their lower end lies
+  beyond the true failure day in 43 of 70 PHDE cases and 69–74 of 82–83 Kalman cases. In those
+  assessments the advisor predicts survival past the horizon for pumps that fail earlier, which
+  is an **optimistic** error. Finite intervals cover at 0.82 (PHDE) and 0.98–0.99 (Kalman). The
+  prior is not the cause, since the shortfall is the same in both arms. The likely cause is how
+  the advisor projects bearing damage growth. That is a finding to report and investigate later,
+  not to tune in Phase A.
+- **Healthy and drift coverage of 100 %.** All 20 wells in each scenario are right-censored (no
+  modeled failure by day 2000), and every scorable interval is open-ended. Every assessment is
+  "covered" because the open interval cannot be contradicted by a censored well. This shows
+  **no** calibration. It only shows that the advisor did not predict an early failure where none
+  occurred.
+- **Wear scenario.** The few finite PHDE intervals covered 8 of 16. M4 = 0.984 is carried by
+  open-ended intervals.
+- **No false wear alerts** in any well, scenario, engine or arm (M3 = 0/20 everywhere).
 
 ## 3. PA-G3 criteria (registration section 8)
 
@@ -132,7 +237,9 @@ PA-G3 is **PASS** on these criteria, subject to the owner's review of this PR.
 - Synthetic wells. Both engines know the simulator's well model and pump curve exactly.
 - One independent prior, chosen procedurally by an author who could see the truth prior.
   Independence is procedural, not externally established.
-- The PHDE wear estimate does not use the fleet prior, so A4 cannot show prior sensitivity there.
+- The PHDE wear-trend estimator does not use the fleet prior, so A4 cannot show prior sensitivity
+  there.
+- Section 2.3 is post-hoc and descriptive, derived from the archived outputs.
 - Open-ended intervals are scored by the convention of registration 6.2. Healthy and drift
   coverage comes entirely from open intervals.
 - Intervals are descriptive. 20 wells per scenario.
