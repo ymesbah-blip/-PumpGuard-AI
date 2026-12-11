@@ -1,6 +1,7 @@
-# D-36: run A4 without waiting for macOS CI (proposed)
+# D-36: run A4 without waiting for macOS CI
 
-Status: **Proposed**, 2026-12-11. Owner review pending. A4 has not been executed.
+Status: **Decided** by the owner, 2026-12-11 21:03Z (decision card: "Approve D-36 and the macOS
+probe"). Proposed the same day at 20:4xZ. A4 had not been executed when D-36 was decided.
 
 ## 1. What D-36 changes, and what it does not
 
@@ -78,9 +79,9 @@ and hardware resources"):
 | `macos-15` | arm64 | older arm64 image; possibly a different queue |
 | `macos-15-intel`, `macos-26-intel` | x64 | different (Intel) hardware pool |
 
-Proposed steps, each only with the owner's approval:
+Steps (step 1 approved with D-36; the others need the owner's approval):
 
-1. **Probe** (no change to `main`): a branch `ci/macos-probe` whose tree is b27673d plus one
+1. **Probe** (no change to `main`; started 2026-12-11): a branch `ci/macos-probe` whose tree is b27673d plus one
    push-triggered workflow file that runs the unchanged macOS test job on `macos-15`,
    `macos-26`, `macos-15-intel` and `macos-26-intel` (fail-fast off). The code under test is
    byte-identical to b27673d. Result recorded as evidence; the branch is deleted afterwards.
