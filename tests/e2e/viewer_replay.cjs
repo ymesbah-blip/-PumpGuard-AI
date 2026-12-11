@@ -16,6 +16,7 @@
 //   node tests/e2e/viewer_replay.cjs --wear outputs/e2e/wear/twin_timeline.json \
 //        --drift outputs/e2e/drift/twin_timeline.json --out outputs/e2e/shots
 // Without --wear/--drift the committed web/data case files are replayed.
+// --only narrow,truthInvariance runs only those steps (while debugging; CI runs all).
 
 const http = require("http");
 const fs = require("fs");
@@ -275,18 +276,193 @@ async function truthToggle(browser, base) {
   await page.close();
 }
 
+// ------------------------------------------------------------------ A3: no indirect truth leakage
+
+/** A copy of a schema-3 timeline with every simulator-truth value replaced by a random one. */
+function randomiseTruth(doc, seed = 12345) {
+  let x = seed;
+  const rnd = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const out = JSON.parse(JSON.stringify(doc));
+  const scramble = (o) => {
+    if (Array.isArray(o)) return o.map(scramble);
+    if (o && typeof o === "object") return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === "day" ? v : scramble(v)]));
+    return typeof o === "number" ? o * (0.2 + 3 * rnd()) + rnd() : o;
+  };
+  out.truth = { ...out.truth, days: scramble(out.truth.days), summary: scramble(out.truth.summary), scenario: scramble(out.truth.scenario) };
+  return out;
+}
+
+/** Text nodes and tooltips that show a digit outside any element tagged with an evidence layer. */
+async function untaggedNumbers(page) {
+  return page.evaluate(() => {
+    const bad = [];
+    // "3D" and "2σ" are names (of the view and of the band), not values
+    const hasNumber = (t) => /\d/.test(t.replace(/3D|±?2σ/g, ""));
+    const visible = (el) => !el.closest(".hidden") && getComputedStyle(el).display !== "none" && el.getClientRects().length > 0;
+    const skip = (el) => el.closest("script,style,select,option,canvas,noscript");
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const el = n.parentElement;
+      if (!hasNumber(n.textContent) || skip(el) || !visible(el)) continue;
+      if (!el.closest("[data-layer]")) bad.push(`text in ${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}: "${n.textContent.trim().slice(0, 50)}"`);
+    }
+    // text painted into canvases (3D sprites, chart axes) is recorded with its layer by paintText()
+    const LAYERS = ["measurement", "physics_prediction", "estimate", "uncertainty", "illustration", "context", "truth"];
+    for (const p of window.pumpguardViewer.paintedText()) {
+      if (hasNumber(p.text) && !LAYERS.includes(p.layer)) bad.push(`painted in ${p.where}: "${p.text}"`);
+    }
+    for (const el of document.querySelectorAll("[title]")) {
+      if (!hasNumber(el.title) || skip(el) || !visible(el)) continue;
+      if (!el.closest("[data-layer]")) bad.push(`tooltip on ${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}: "${el.title.slice(0, 50)}"`);
+    }
+    return bad;
+  });
+}
+
+/** Everything the page shows that could carry a value: panel HTML (text, tooltips, inline
+ *  styles), the 2D chart pixels, the 3D scene's state, and the 3D labels. */
+async function grab(page) {
+  return page.evaluate(() => ({
+    html: ["header", ".views", ".side", "#evidence", ".feed", ".player", "#info", "#modal", "#mine"].map((sel) => document.querySelector(sel)?.outerHTML ?? null),
+    charts: [...document.querySelectorAll("canvas#chartSwi, canvas#chartBdi, canvas.mini")].map((c) => c.toDataURL()),
+    scene: window.pumpguardViewer.sceneState(),
+    labels: [...document.querySelectorAll("#labels .lbl")].map((l) => [l.textContent, l.title, l.className]),
+  }));
+}
+
+async function walkRun(browser, base, file, doc, { truthOn = false, untagged = null, quick = false } = {}) {
+  const { page, errors } = await openPage(browser, base, "", { width: 1440, height: 900 }, 1);
+  await page.setInputFiles("#fileInput", file);
+  await page.waitForTimeout(400);
+  if (truthOn) await page.check("#showTruth");
+  const n = doc.days.length;
+  const recs = (doc.decisions || []).filter((r) => r.type === "recommendation");
+  const days = quick ? [Math.floor(n / 2), n] : [...new Set([1, 20, Math.floor(n / 2), n, ...recs.map((r) => r.day)])].sort((a, b) => a - b);
+  const snaps = [];
+  const note = async (label) => {
+    snaps.push({ label, ...(await grab(page)) });
+    if (untagged) for (const b of await untaggedNumbers(page)) untagged.add(`${b} [${label}]`);
+  };
+  for (const day of days) {
+    await page.fill("#slider", String(day));
+    await page.dispatchEvent("#slider", "input");
+    if (!(await page.isHidden("#evidence"))) await page.click("#evClose");
+    await note(`day ${day}`);
+    for (const comp of quick ? ["pump", "motor"] : ["pump", "motor", "discharge_gauge", "intake_gauge", "flowmeter"]) {
+      await page.click(`.asm[data-select="${comp}"]`);
+      await note(`day ${day} ${comp}`);
+    }
+  }
+  for (const r of quick ? [] : recs) {
+    await page.evaluate((id) => document.querySelector(`#events button[data-rec="${id}"]`).click(), r.id);
+    await note(`approval dialog ${r.id}`);
+    await page.evaluate(() => document.getElementById("mLater").click());
+  }
+  for (const lbl of ["VSD", "Reservoir"]) {
+    await page.evaluate((t) => [...document.querySelectorAll("#labels .lbl")].find((l) => l.textContent === t)?.click(), lbl);
+    await note(`info ${lbl}`);
+  }
+  await page.evaluate(() => document.getElementById("limitsMore").click());
+  await note("limits");
+  await page.evaluate(() => document.getElementById("myDecisionsBtn").click());
+  await note("my decisions");
+  await page.evaluate(() => document.getElementById("mineClose").click());
+  await page.close();
+  return { snaps, errors };
+}
+
+function firstDifference(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    for (const key of ["html", "charts", "scene", "labels"]) {
+      if (JSON.stringify(a[i]?.[key]) !== JSON.stringify(b[i]?.[key])) return `${a[i]?.label ?? b[i]?.label}: ${key}`;
+    }
+  }
+  return null;
+}
+
+/** With the truth toggle off, the page must not change in any way when only the truth changes. */
+async function truthInvariance(browser, base) {
+  console.log("A3: truth toggle off, the page is identical with a randomised truth block");
+  const untagged = new Set();
+  for (const name of args.runs ? args.runs.split(",") : ["case_drift.json", "case_bearing.json", "twin_timeline.json"]) {
+    const doc = JSON.parse(fs.readFileSync(path.join(WEB, "data", name), "utf8"));
+    const fileA = path.join(OUT, `a3_${name}`);
+    const fileB = path.join(OUT, `a3_random_${name}`);
+    fs.writeFileSync(fileA, JSON.stringify(doc));
+    fs.writeFileSync(fileB, JSON.stringify(randomiseTruth(doc)));
+    const a = await walkRun(browser, base, fileA, doc, { untagged });
+    const b = await walkRun(browser, base, fileB, doc);
+    const diff = firstDifference(a.snaps, b.snaps);
+    check(a.snaps.length > 15 && a.snaps.length === b.snaps.length, `${name}: ${a.snaps.length} page states compared`);
+    check(diff === null, `${name}: no difference with the truth toggle off${diff ? ` (first: ${diff})` : ""}`);
+    // the same comparison with the toggle on must see the randomised truth (the test can fail)
+    const aOn = await walkRun(browser, base, fileA, doc, { truthOn: true, untagged, quick: true });
+    const bOn = await walkRun(browser, base, fileB, doc, { truthOn: true, quick: true });
+    check(firstDifference(aOn.snaps, bOn.snaps) !== null, `${name}: with the toggle on, the randomised truth is visible (control)`);
+    const errs = [...a.errors, ...b.errors, ...aOn.errors, ...bOn.errors];
+    check(errs.length === 0, `${name}: no page errors (${errs.join(" | ") || "none"})`);
+    fs.unlinkSync(fileA);
+    fs.unlinkSync(fileB);
+  }
+  const list = [...untagged];
+  const kinds = [...new Set(list.map((x) => x.replace(/ \[[^\]]*\]$/, "")))];
+  for (const k of kinds) console.log(`        untagged: ${k}`);
+  check(list.length === 0, `no untagged number rendered (${list.length}${list.length ? `: ${list.slice(0, 8).join("; ")}` : ""})`);
+}
+
+/** Numbers painted inside canvases: the 3D depth marks are tagged illustration and say so on
+ *  the label, the chart axes are tagged context, and nothing paints text outside paintText(). */
+async function paintedNumbers(browser, base) {
+  console.log("A3: numbers painted in the 3D scene and the charts");
+  const direct = [];
+  for (const f of fs.readdirSync(path.join(WEB, "js"))) {
+    if (!f.endsWith(".js") || f === "painted.js") continue;
+    const src = fs.readFileSync(path.join(WEB, "js", f), "utf8");
+    if (/\.(fillText|strokeText)\s*\(/.test(src) || /TextGeometry/.test(src)) direct.push(f);
+  }
+  check(direct.length === 0, `all canvas text goes through paintText() (${direct.join(", ") || "no direct calls"})`);
+  const { page, errors } = await openPage(browser, base, "?select=pump", { width: 1440, height: 900 }, 1);
+  await page.waitForTimeout(500);
+  const painted = await page.evaluate(() => window.pumpguardViewer.paintedText());
+  const depth = painted.filter((p) => p.where === "3d" && /\d/.test(p.text));
+  check(depth.length >= 4, `3D depth marks recorded (${depth.map((p) => p.text).join(" | ")})`);
+  check(depth.every((p) => p.layer === "illustration" && /illustrative/.test(p.text)), "every 3D number is tagged illustration and labelled illustrative");
+  const charts = painted.filter((p) => p.where !== "3d" && /\d/.test(p.text));
+  check(charts.length > 0 && charts.every((p) => p.layer === "context"), `chart axis numbers tagged context (${charts.length})`);
+  check(/depth marks/.test(await text(page, "#layerLegend")), "legend explains the depth marks");
+  check(errors.length === 0, `no page errors (${errors.join(" | ") || "none"})`);
+  await page.close();
+}
+
+/** The limits panel stays on screen in every camera view, on a desktop and on a phone. */
+async function limitsEverywhere(browser, base) {
+  console.log("A3: limits panel in every view");
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { page, errors } = await openPage(browser, base, "", vp, 1);
+    for (const view of ["site", "section", "esp", "surface", "worker"]) {
+      await page.click(`[data-view="${view}"]`);
+      await page.waitForTimeout(150);
+      const box = await page.locator("#limits").boundingBox();
+      const inside = box && box.width > 0 && box.height > 0 && box.y >= 0 && box.y + box.height <= vp.height;
+      check(Boolean(inside), `${vp.width}px ${view}: limits panel visible`);
+    }
+    await page.click('.asm[data-select="pump"]');
+    const box = await page.locator("#limits").boundingBox();
+    check(Boolean(box && box.height > 0), `${vp.width}px with evidence open: limits panel visible`);
+    check(errors.length === 0, `${vp.width}px: no page errors (${errors.join(" | ") || "none"})`);
+    await page.close();
+  }
+}
+
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   try {
-    await caseWear(browser, base);
-    await caseDrift(browser, base);
-    await narrow(browser, base);
-    await tabletAndDesktop(browser, base);
-    await legacy(browser, base);
-    await noTruth(browser, base);
-    await truthToggle(browser, base);
+    const steps = { caseWear, caseDrift, narrow, tabletAndDesktop, legacy, noTruth, truthToggle, truthInvariance, paintedNumbers, limitsEverywhere };
+    const only = args.only ? args.only.split(",") : Object.keys(steps);
+    for (const name of only) await steps[name](browser, base);
   } finally {
     await browser.close();
     server.close();

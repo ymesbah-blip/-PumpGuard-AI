@@ -33,6 +33,14 @@ component you select.
   as JSON Lines. The replay was computed with a simulated operator who approved, so your
   decision is logged but does not change it.
 
+- **Evidence layers (v0.6 Phase A, A3)**: every number on the page is tagged with its layer
+  (measurement, physics prediction, estimate, uncertainty, illustration, context, or simulator
+  truth): a thin underline in the layer's colour, the layer's name in the tooltip, and a legend
+  in the dashboard. Simulator truth appears only with the *hidden truth* toggle on (off by
+  default). A permanent **Limits** line in the header says what the viewer is not, with
+  *What this does not show* for the full list; the 3D motion is labelled illustrative (the
+  rotor spins at a constant rate, the fluid particles follow the flowmeter reading).
+
 > Everything shown is **synthetic**: invented well, pump curve, degradation and prices. Depth is
 > not to scale. See [docs/digital-twin.md](../docs/digital-twin.md).
 
@@ -73,7 +81,16 @@ evidence was not recorded.
 
 `tests/e2e/viewer_replay.cjs` replays the two acceptance cases through the real path
 (CLI → JSON → viewer), selects the pump and the drifting gauge by clicking them in 3D, and
-checks the panels, the recommendations, a narrow (390 px) screen and a legacy file. It needs
+checks the panels, the recommendations, a narrow (390 px) screen and a legacy file. For A3 it
+also opens three runs twice, once as committed and once with every simulator-truth value
+randomised, and with the truth toggle off compares the panels' HTML (text, tooltips, inline
+styles), the chart pixels, the 3D scene's state and labels, the approval dialogs and the info
+panels across about 40 page states per run: they must be identical. With the toggle on, the
+same comparison must find a difference (a control that the test can fail). It also checks that
+no rendered number or tooltip lacks a layer tag (including text painted into the 3D scene and
+the charts, recorded by `web/js/painted.js`; the 3D depth marks must be tagged illustration and
+say so) and that the limits line is on screen in every
+camera view. It needs
 Playwright for Node (`npm install --no-save playwright && npx playwright install chromium`):
 
 ```bash

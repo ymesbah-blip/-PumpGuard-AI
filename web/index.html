@@ -18,6 +18,12 @@
       <div class="title">
         <h1>PumpGuard AI <span class="sep">·</span> ESP digital twin</h1>
         <p class="sub">Synthetic well replayed day by day. Click the pump, motor, a gauge or the flowmeter for its evidence.</p>
+        <p class="limits" id="limits" aria-label="Limits of this viewer">
+          <b>Limits:</b> <span class="lim-long">invented well, pump curve and costs; not validated on real ESP data; simulator truth hidden
+          unless switched on; 3D motion is <span class="ly ly-illustration" data-layer="illustration" title="illustration">illustrative</span>.</span>
+          <span class="lim-short">synthetic, not validated on a real ESP.</span>
+          <button class="link" id="limitsMore">What this does not show</button>
+        </p>
       </div>
       <label class="run" title="Which synthetic run to replay">
         <span class="muted">Run</span>
@@ -38,7 +44,7 @@
     <aside class="panel side" aria-label="Twin dashboard">
       <div class="row between">
         <div>
-          <div class="date" id="date">–</div>
+          <div class="date" id="date" data-layer="context">–</div>
           <div class="muted" id="dayinfo">–</div>
         </div>
         <span class="pill" id="status">–</span>
@@ -52,8 +58,8 @@
             <circle cx="60" cy="60" r="50" class="ring-fg" id="ring" />
           </svg>
           <div class="ring-text">
-            <div class="big" id="phiVal">–</div>
-            <div class="tiny">PHI / 100</div>
+            <div class="big ly ly-estimate" id="phiVal" data-layer="estimate" title="estimate">–</div>
+            <div class="tiny" data-layer="context">PHI / 100</div>
           </div>
         </div>
         <dl class="facts">
@@ -77,18 +83,18 @@
       <div class="chart-block">
         <div class="row between">
           <h2>Stage Wear Index</h2>
-          <span class="tiny">0 new · 100 underload trip</span>
+          <span class="tiny" data-layer="context">0 new · 100 underload trip</span>
         </div>
         <canvas id="chartSwi" height="88" aria-label="Stage Wear Index over time"></canvas>
         <div class="row between">
           <h2>Bearing Damage Index</h2>
-          <span class="tiny">0 none · 100 failure</span>
+          <span class="tiny" data-layer="context">0 none · 100 failure</span>
         </div>
         <canvas id="chartBdi" height="88" aria-label="Bearing Damage Index over time"></canvas>
         <div class="legend">
-          <span><i class="sw est"></i><span id="engineName">PHDE</span> ±2σ</span>
+          <span><i class="sw est"></i><span id="engineName">PHDE</span> <span data-layer="context">±2σ</span></span>
           <span id="benchLegend"><i class="sw bench"></i>Kalman benchmark</span>
-          <span><i class="sw truth"></i>truth</span>
+          <span><i class="sw truth"></i>truth (only with the toggle on)</span>
         </div>
         <div class="row toggles">
           <label class="toggle small"><input type="checkbox" id="showBench" checked /> benchmark</label>
@@ -97,9 +103,20 @@
       </div>
 
       <div class="costs">
-        <div title="Simulator truth: shown only with 'hidden truth' on"><span class="muted">Lost production (truth)</span><b id="cLost">–</b></div>
-        <div><span class="muted">Interventions</span><b id="cWo">–</b></div>
+        <div title="Simulator truth: shown only with 'hidden truth' on"><span class="muted">Lost production (truth)</span><b id="cLost" class="ly ly-truth" data-layer="truth">–</b></div>
+        <div title="Invented costs of the interventions so far"><span class="muted">Interventions</span><b id="cWo" data-layer="context">–</b></div>
       </div>
+
+      <h2>Evidence layers</h2>
+      <ul class="layers" id="layerLegend" aria-label="Evidence layers">
+        <li><i class="lsw ly-measurement"></i>measurement <span class="muted">a reading as a well would supply it</span></li>
+        <li><i class="lsw ly-physics_prediction"></i>physics prediction <span class="muted">pump curve, well model</span></li>
+        <li><i class="lsw ly-estimate"></i>estimate <span class="muted">PHDE, Kalman, advisor</span></li>
+        <li><i class="lsw ly-uncertainty"></i>uncertainty <span class="muted">±2σ, ranges, intervals</span></li>
+        <li><i class="lsw ly-illustration"></i>illustration <span class="muted">3D motion, scene and depth marks (≈ m: not measured, not to scale)</span></li>
+        <li><i class="lsw ly-context"></i>context <span class="muted">settings, days, ids</span></li>
+        <li><i class="lsw ly-truth"></i>simulator truth <span class="muted">only with the toggle on</span></li>
+      </ul>
     </aside>
 
     <section class="panel evidence hidden" id="evidence" aria-label="Component evidence" aria-live="polite">
@@ -116,7 +133,7 @@
     <section class="panel feed" aria-label="Events">
       <div class="row between">
         <h2>Events</h2>
-        <button class="link" id="myDecisionsBtn">My decisions (<span id="myCount">0</span>)</button>
+        <button class="link" id="myDecisionsBtn">My decisions (<span id="myCount" data-layer="context">0</span>)</button>
       </div>
       <ol id="events"></ol>
     </section>
@@ -130,7 +147,7 @@
         <option value="30">30 d/s</option>
       </select>
       <div class="track">
-        <div id="marks"></div>
+        <div id="marks" data-layer="context"></div>
         <input type="range" id="slider" min="1" max="365" value="1" aria-label="Day" />
       </div>
       <label class="toggle small pause"><input type="checkbox" id="pauseOnRec" checked /> pause on recommendations</label>
@@ -178,8 +195,8 @@
       </div>
     </div>
 
-    <div class="toast hidden" id="toast" role="status"></div>
-    <div class="loading" id="loading">Loading twin…</div>
+    <div class="toast hidden" id="toast" role="status" data-layer="context"></div>
+    <div class="loading" id="loading" data-layer="context">Loading twin…</div>
 
     <script type="module" src="js/main.js"></script>
   </body>

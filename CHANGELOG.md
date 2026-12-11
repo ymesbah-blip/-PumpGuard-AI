@@ -6,6 +6,24 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase A, A3: viewer labelling without truth leakage (synthetic twin)
+- Every number the 3D viewer renders, and every tooltip with a number, is tagged with its
+  evidence layer (`data-layer`): a dotted underline in the layer's colour, the layer named in
+  the tooltip, and an "Evidence layers" legend in the dashboard. Layers follow
+  `docs/twin-timeline-schema.md`.
+- Permanent "Limits" line in the header (a short form on phones) with *What this does not
+  show*; 3D motion labelled illustrative. Simulator truth stays behind the toggle, off by default.
+- Text painted into canvases (3D depth marks, chart axes) goes through `paintText()` /
+  `paintLines()` in `web/js/painted.js`, which records each label with its layer. The 3D depth
+  marks are tagged illustration and read "≈ 400 m / illustrative" (not measured or validated
+  depths); the legend says so. Chart axis numbers are tagged context.
+- 3D labels update their status even when off-screen, so a label never keeps a stale status.
+- `tests/e2e/viewer_replay.cjs`: with the truth toggle off, three runs and their copies with a
+  randomised truth block render identically (panel HTML, chart pixels, 3D scene state and
+  labels, approval dialogs, info panels); with the toggle on the difference is detected
+  (control). No untagged number or tooltip; limits line visible in every camera view on a
+  desktop and a phone. `--only` runs selected steps while debugging.
+
 ### v0.6 Phase A, A1: timeline layer contract (synthetic twin)
 - Timeline schema 3: all simulator truth moves into one top-level `truth` block written by the
   new module `pumpguard.twin.truth` (per-day wear, bearing damage, true flow, true sensor bias

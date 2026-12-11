@@ -3,6 +3,7 @@
 // Depth is NOT to scale: 70 scene units stand for ~1,600 m.
 
 import * as THREE from "../vendor/three.bundle.min.js";
+import { paintLines } from "./painted.js";
 
 const { OrbitControls } = THREE;
 
@@ -216,29 +217,32 @@ function buildTerrain(root) {
   pad.position.set(0, 0.1, -6);
   root.add(pad);
 
-  // depth labels on the section face
+  // depth labels on the section face: illustrative geometry (depth is not to scale), not
+  // measured or validated depths; the label says so and the legend explains it
   const labels = [
     [0, "surface"],
-    [-17.5, "≈ 400 m"],
-    [-35, "≈ 800 m"],
-    [-52.5, "≈ 1,200 m"],
-    [-62, "≈ 1,500 m"],
+    [-17.5, "≈ 400 m\nillustrative"],
+    [-35, "≈ 800 m\nillustrative"],
+    [-52.5, "≈ 1,200 m\nillustrative"],
+    [-62, "≈ 1,500 m\nillustrative"],
   ];
   for (const [y, text] of labels) {
-    const s = textSprite(text, { size: 22, color: "#fff7ea", bg: "rgba(30,20,12,0.55)" });
+    const s = textSprite(text, { size: 22, color: "#fff7ea", bg: "rgba(30,20,12,0.55)", layer: "illustration" });
     s.position.set(-slot + 3.4, y - 1.2, 0.05);
     s.scale.multiplyScalar(1.6);
     if (y !== 0) root.add(s);
   }
 }
 
-function textSprite(text, { size = 28, color = "#fff", bg = null } = {}) {
+function textSprite(text, { size = 28, color = "#fff", bg = null, layer } = {}) {
   const c = document.createElement("canvas");
   const g = c.getContext("2d");
   g.font = `600 ${size}px Inter, system-ui, sans-serif`;
-  const w = Math.ceil(g.measureText(text).width) + 20;
+  const lines = String(text).split("\n");
+  const lh = size + 4;
+  const w = Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + 20;
   c.width = w;
-  c.height = size + 16;
+  c.height = lines.length * lh + 12;
   g.font = `600 ${size}px Inter, system-ui, sans-serif`;
   if (bg) {
     g.fillStyle = bg;
@@ -248,7 +252,7 @@ function textSprite(text, { size = 28, color = "#fff", bg = null } = {}) {
   }
   g.fillStyle = color;
   g.textBaseline = "middle";
-  g.fillText(text, 10, c.height / 2 + 1);
+  paintLines(g, lines, 10, 6 + lh / 2 + 1, lh, layer, "3d");
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Mesh(
