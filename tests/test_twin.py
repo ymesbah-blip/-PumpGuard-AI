@@ -339,10 +339,13 @@ def test_timeline_export_and_plot(story_runs, tmp_path):
     assert doc["synthetic"] is True
     assert "not for operational" in doc["disclaimer"]
     assert len(doc["days"]) == sc.days
-    assert doc["schema_version"] == 2
+    assert doc["schema_version"] == 3
     assert doc["estimator"] == "phde"
-    assert {"truth", "measured", "phde", "kalman"} <= set(doc["days"][10])
-    assert {"truth", "measured", "phde", "estimate"} <= set(doc["days"][40])
+    assert {"measured", "phde", "kalman"} <= set(doc["days"][10])
+    assert {"measured", "phde", "estimate"} <= set(doc["days"][40])
+    assert all("truth" not in d for d in doc["days"])
+    assert len(doc["truth"]["days"]) == sc.days
+    assert doc["truth"]["summary"] == runs["twin"].summary()
     assert doc["decisions"][0]["type"] == "recommendation"
     fig = plot_twin_run(runs["twin"])
     assert len(fig.axes) == 4
@@ -432,11 +435,11 @@ def test_web_viewer_data_matches_generator(filename, scenario, days, kwargs):
     path = Path(__file__).resolve().parents[1] / "web" / "data" / filename
     doc = json.loads(path.read_text(encoding="utf-8"))
     assert doc["synthetic"] is True
-    assert doc["schema_version"] == 2
+    assert doc["schema_version"] == 3
     assert doc["scenario"]["name"] == scenario
     sc = TwinScenario.named(scenario, days=days, **kwargs)
     fresh = run_unit(sc, Policy("twin"), record=True)
-    assert doc["summary"] == fresh.summary()
+    assert doc["truth"]["summary"] == fresh.summary()
     assert doc["events"] == fresh.events
     assert path.stat().st_size < 1024 * 1024  # pre-commit large-file limit
 

@@ -23,7 +23,8 @@ TWIN = Path(simulation.__file__).resolve().parent
 OPERATIONAL_MODULES = ("estimator.py", "phde.py", "advisor.py", "decisions.py", "economics.py")
 
 #: Plant names that carry or change hidden simulator state.
-TRUTH_NAMES = {"EspPlant", "PumpLife", "SensorDrift", "simulation"}
+TRUTH_NAMES = {"EspPlant", "PumpLife", "SensorDrift", "simulation", "truth", "truth_day",
+               "truth_document"}  # fmt: skip
 TRUTH_ATTRIBUTES = {
     "true_flow_bpd",
     "drift_bias",
@@ -32,6 +33,7 @@ TRUTH_ATTRIBUTES = {
     "clear_sensor",
     "first_life",
     "drifts",
+    "truth_days",
 }
 
 
@@ -61,6 +63,16 @@ def test_engines_are_built_without_the_plant() -> None:
     assert "day" not in evidence
 
 
+def test_operational_timeline_reads_no_truth() -> None:
+    """The exporter of the operational timeline cannot reach truth serialisation."""
+    fn = ast.parse(inspect.getsource(simulation.operational_timeline))
+    forbidden = {"truth_days", "truth_document", "truth_day", "first_life", "drifts", "prior",
+                 "twin_prior", "summary", "lost_production_usd"}  # fmt: skip
+    for node in ast.walk(fn):
+        name = node.attr if isinstance(node, ast.Attribute) else getattr(node, "id", None)
+        assert name not in forbidden, f"operational_timeline reads {name}"
+
+
 def _story(days: int = 365, **kw: Any) -> TwinScenario:
     return TwinScenario.named("story", days=days, **kw)
 
@@ -79,9 +91,10 @@ def test_recommendation_evidence_holds_no_truth() -> None:
 def test_injected_drift_is_recorded_in_the_truth_block() -> None:
     res = run_unit(_story(), Policy("twin"), record=True)
     flagged = next(r for r in res.log.records() if r["kind"] == "recalibrate")
-    day = next(d for d in res.timeline if d["day"] == flagged["day"])
-    assert day["truth"]["sensor_bias"]["discharge_bar"] > 0
-    assert day["truth"]["sensor_bias"]["intake_bar"] == 0
+    day = next(d for d in res.truth_days if d["day"] == flagged["day"])
+    assert day["sensor_bias"]["discharge_bar"] > 0
+    assert day["sensor_bias"]["intake_bar"] == 0
+    assert all("truth" not in d for d in res.timeline)
 
 
 def _log(res: simulation.UnitResult, path: Path) -> bytes:
@@ -93,8 +106,7 @@ def _log(res: simulation.UnitResult, path: Path) -> bytes:
 
 def _without_truth(doc: dict[str, Any]) -> str:
     doc = json.loads(json.dumps(doc))
-    for d in doc["days"]:
-        d.pop("truth", None)
+    doc.pop("truth")
     return json.dumps(doc, sort_keys=True)
 
 
@@ -111,17 +123,17 @@ def test_non_truth_export_is_identical_when_truth_block_changes(
 
     rng = random.Random(2026)
 
-    def fake_truth(plant: EspPlant, day: int, running: bool) -> dict[str, Any]:
+    def fake_truth(plant: EspPlant, day: int, running: bool, lost: float) -> dict[str, Any]:
         if mode == "deleted":
             return {}
         return {"wear": rng.random(), "bearing": rng.random(), "flow_bpd": rng.random() * 1e4,
                 "sensor_bias": {"flow_rel": rng.random()}}  # fmt: skip
 
-    monkeypatch.setattr(simulation, "_truth_record", fake_truth)
+    monkeypatch.setattr(simulation, "truth_day", fake_truth)
     res = run_unit(sc, Policy("twin"), record=True)
     out = write_timeline(sc, res, tmp_path / "b.json")
     a, b = json.loads(ref.read_text()), json.loads(out.read_text())
-    assert a["days"][50]["truth"] != b["days"][50]["truth"]
+    assert a["truth"]["days"][50] != b["truth"]["days"][50]
     assert _without_truth(a) == _without_truth(b)  # includes events, advice and decisions
     assert _log(res, tmp_path / "b.jsonl") == ref_log
 
@@ -157,8 +169,8 @@ def test_engine_outputs_depend_only_on_measurements(
 
     assert a.failures == b.failures == 0
     keys = ("day", "status", "measured", "phde", "estimate", "kalman", "advice")
+    assert a.truth_days[100] != b.truth_days[100]
     for da, db in zip(a.timeline, b.timeline, strict=True):
-        assert da["truth"] != db["truth"] or da["day"] < 90
         assert json.dumps({k: da.get(k) for k in keys}, sort_keys=True) == json.dumps(
             {k: db.get(k) for k in keys}, sort_keys=True
         )

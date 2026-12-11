@@ -6,12 +6,31 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase A, A1: timeline layer contract (synthetic twin)
+- Timeline schema 3: all simulator truth moves into one top-level `truth` block written by the
+  new module `pumpguard.twin.truth` (per-day wear, bearing damage, true flow, true sensor bias
+  and true lost production; the hidden pump life, injected drifts and fleet prior; the
+  true-cost run summary). Day records no longer carry `truth` or `cost_usd.lost_production`;
+  the top-level `summary` and the scenario's `first_life`, `drifts` and
+  `twin_prior_differs_from_truth` are gone from the operational part.
+- `operational_timeline()` builds the non-truth part of the file from the twin's records, the
+  site and the twin's assumed prior only; it no longer constructs the plant. Changing or
+  randomising every truth value leaves it byte-for-byte identical (tested).
+- `pumpguard.twin.timeline_schema`: layer, unit, source and timestamp for every field path,
+  a validator (every value tagged, truth only in `truth/`) and `migrate()` for schema-1 and
+  schema-2 files, which moves their truth (including the pre-A2 `true_bias` evidence) into the
+  `truth` block and changes nothing else. Rule table and layer definitions in
+  `docs/twin-timeline-schema.md`; tests in `tests/test_timeline_schema.py`.
+- 3D viewer: truth is split from the file in one place (`splitTruth`), older files get the same
+  split, and "Lost production" (simulator truth) is shown only with the hidden-truth toggle on.
+- `web/data/*.json` regenerated with the same commands (schema 3).
+
 ### v0.6 Phase A, A2: truth isolation (synthetic twin)
 - A sensor-check recommendation's evidence no longer carries the simulator's injected drift
   (`true_bias`), which the 3D viewer showed in the approval dialog. The drift is recorded in the
   day's `truth` block as `sensor_bias` (`flow_rel`, `intake_bar`, `discharge_bar`).
 - The condition engines are built without the plant object; one function, `_truth_record`,
-  writes the exported truth block.
+  writes the exported truth block (replaced by `pumpguard.twin.truth` in A1).
 - `tests/test_truth_isolation.py`: no import or attribute path from the estimators, PHDE, the
   advisor, the decision log or the economics module to the plant's hidden state; no truth key
   in any evidence; the rest of the export and the decision log byte-identical when the truth

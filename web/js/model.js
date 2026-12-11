@@ -1,9 +1,15 @@
 // Timeline adapter. Turns any twin timeline into one view model for the viewer:
+//   * schema 3: simulator truth only in the top-level `truth` block (v0.6 Phase A, A1),
 //   * schema 2 written with the PHDE engine (per-day `phde` block),
 //   * schema 2 written with the Kalman estimator (per-day `estimate` only),
 //   * schema 1 files from earlier releases (no schema_version, `estimate` only).
 // Older files open with a "legacy" flag: their indices come from the Kalman estimate
 // and head-based evidence is reported as not recorded instead of being invented.
+//
+// Truth isolation: `splitTruth` is the only place that reads simulator truth. It returns an
+// operational copy of the file (no `truth`, no true lost production, no run summary, no hidden
+// pump life or drifts, no `true_*` evidence) and the truth separately. The model exposes the
+// truth only as `M.truth`; everything else, including `M.raw`, is the operational copy.
 
 export const STATUS = {
   normal: { label: "Normal", sym: "●", key: "normal" },
@@ -60,6 +66,8 @@ export function load(raw) {
     throw new Error("not a PumpGuard twin timeline (expected 'synthetic: true' and 'days')");
   }
   const schema = raw.schema_version ?? 1;
+  const split = splitTruth(raw);
+  raw = split.operational;
   const site = raw.site || {};
   const cfg = raw.phde_config || {};
   const ctx = {
@@ -85,10 +93,57 @@ export function load(raw) {
     views,
     recs,
     events: raw.events || [],
-    series: buildSeries(days, views, ctx),
+    truth: split.truth,
+    series: buildSeries(days, views, ctx, split.truth),
     ref: raw.phde_reference || null,
     site,
   };
+}
+
+const TRUTH_WORDS = ["truth", "true_"];
+const isTruthKey = (k) => TRUTH_WORDS.some((w) => k.includes(w));
+
+/**
+ * Split a timeline into its operational part and the simulator truth.
+ * Schema 3 files keep truth in `raw.truth`; older files carry it inside the day records,
+ * the run summary, the scenario and (schema 2 before Phase A) recommendation evidence.
+ * Returns { operational, truth } where truth = { days: [per-day truth aligned with days],
+ * summary, scenario } or null when the file has none. The input is not modified.
+ */
+export function splitTruth(raw) {
+  const op = { ...raw };
+  delete op.truth;
+  delete op.summary;
+  if (raw.scenario) {
+    op.scenario = { ...raw.scenario };
+    for (const k of ["first_life", "drifts", "twin_prior_differs_from_truth"]) delete op.scenario[k];
+  }
+  const legacyDays = [];
+  op.days = raw.days.map((d) => {
+    const c = { ...d };
+    const t = c.truth ? { ...c.truth } : {};
+    delete c.truth;
+    if (c.cost_usd && "lost_production" in c.cost_usd) {
+      c.cost_usd = { ...c.cost_usd };
+      t.lost_production_usd = c.cost_usd.lost_production;
+      delete c.cost_usd.lost_production;
+    }
+    legacyDays.push(Object.keys(t).length ? { day: d.day, ...t } : null);
+    return c;
+  });
+  op.decisions = (raw.decisions || []).map((r) => {
+    if (!r.evidence || !Object.keys(r.evidence).some(isTruthKey)) return r;
+    const ev = Object.fromEntries(Object.entries(r.evidence).filter(([k]) => !isTruthKey(k)));
+    return { ...r, evidence: ev };
+  });
+  let truth = null;
+  if (raw.truth && Array.isArray(raw.truth.days)) {
+    const byDay = new Map(raw.truth.days.map((t) => [t.day, t]));
+    truth = { days: op.days.map((d) => byDay.get(d.day) || null), summary: raw.truth.summary || null, scenario: raw.truth.scenario || null };
+  } else if (legacyDays.some((t) => t)) {
+    truth = { days: legacyDays, summary: raw.summary || null, scenario: null };
+  }
+  return { operational: op, truth };
 }
 
 function recComponent(r) {
@@ -192,7 +247,7 @@ function dayView(d, ctx) {
   return v;
 }
 
-function buildSeries(days, views, ctx) {
+function buildSeries(days, views, ctx, truth) {
   const n = days.length;
   const arr = () => new Array(n).fill(null);
   const s = {
@@ -209,9 +264,10 @@ function buildSeries(days, views, ctx) {
   for (let i = 0; i < n; i++) {
     const d = days[i];
     const v = views[i];
-    if (d.truth) {
-      s.tSwi[i] = (100 * d.truth.wear) / ctx.tripWear;
-      s.tBdi[i] = (100 * d.truth.bearing) / ctx.failSev;
+    const t = truth?.days[i];
+    if (t && t.wear != null) {
+      s.tSwi[i] = (100 * t.wear) / ctx.tripWear;
+      s.tBdi[i] = (100 * t.bearing) / ctx.failSev;
     }
     if (!v.running) continue;
     s.swi[i] = v.swi;
