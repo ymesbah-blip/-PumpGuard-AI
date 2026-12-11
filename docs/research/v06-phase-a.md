@@ -83,6 +83,11 @@ A narrow clarification of A1. It adds no scope.
 
 Details are in [`docs/twin-timeline-schema.md`](../twin-timeline-schema.md).
 
+### A4 preregistration (owner, 2026-12-11, D-35)
+
+The A4 design is registered in [`v06-a4-preregistration.md`](v06-a4-preregistration.md).
+Executing it needs a separate owner approval.
+
 ## 6. Exit criteria
 
 Phase A ends when PA-G4 is merged. Results are reported as PASS, FAIL, BLOCKED or NOT VERIFIED.
