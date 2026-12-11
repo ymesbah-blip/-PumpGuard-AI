@@ -124,6 +124,11 @@ time and a comment, and saved as JSON Lines (`decision_log.jsonl`). In simulatio
 > [`results/phde/fleet/`](results/phde/fleet/twin_policy_report.md). The table below is the
 > v0.6 Kalman twin, unchanged (policy `twin_kalman`).
 
+> **Prior used by these archived results.** They were produced before Phase A item A5, when the
+> twin used the simulator's own fleet prior by default (the oracle). Since A5 the default is
+> the independent prior tested in A4 (D-35). These archived results were not rerun; see
+> [`research/v06-phase-a-report.md`](research/v06-phase-a-report.md).
+
 `pumpguard twin evaluate`: 30 wells drawn from the fleet prior, 3 years each, every policy on
 the same wells, paired differences, 95 % bootstrap intervals over wells. Full reports:
 [`docs/results/twin-v0.6/`](results/twin-v0.6/).

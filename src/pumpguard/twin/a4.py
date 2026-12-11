@@ -320,9 +320,9 @@ def _well_mae(d: pd.DataFrame, eng: str, kind: str, wells: list[int]) -> dict[st
     """Per-well MAE on paired days, and the day counts of registration section 6.4."""
     true = f"true_{kind}"
     est = f"{eng}_{kind}"
-    piv = d.pivot_table(
-        index=["well", "day"], columns="arm", values=[est, true], aggfunc="first", dropna=False
-    )
+    # Only observed (well, day) rows: a pivot with dropna=False would add every well x day
+    # combination, including days after a well's first failure (erratum D-38).
+    piv = d.set_index(["well", "day", "arm"])[[est, true]].unstack("arm")
     counts: dict[str, Any] = {"eligible_days": int(len(piv))}
     for arm in ARMS:
         avail = piv[(est, arm)].notna()

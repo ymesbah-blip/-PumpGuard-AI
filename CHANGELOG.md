@@ -6,6 +6,23 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase A, A5: independent prior as the default; final report (synthetic twin)
+- `TwinScenario` now uses `A4_INDEPENDENT_PRIOR` by default, as registered in D-35 section 3.3.
+  The implicit fallback to the simulator's own prior is removed: `twin_prior=None` raises, and
+  the oracle prior is only ever passed explicitly. The A4 harness keeps the oracle arm.
+- `pumpguard twin validate` uses the independent prior by default (it used the plant's prior).
+  `pumpguard twin evaluate` reports which prior the twin used.
+- The four viewer timelines in `web/data/` are regenerated with the same commands. The same
+  commands with the oracle prior reproduce the old files byte for byte. 2,968 values changed:
+  Kalman fields, advisor fields, a few PHDE bearing days. Events, decision days and kinds,
+  costs, measurements and PHDE wear estimates are unchanged. Full list in
+  `docs/results/twin-v0.6/a5/`.
+- A4 harness: day counts use only observed days (erratum D-38), with a regression test.
+- PA-G1 macOS evidence archived (`docs/research/evidence/pa-g1-macos-validation-2026-12-11.md`, D-39).
+- Final Phase A report with the PA-G0–PA-G4 table: `docs/research/v06-phase-a-report.md`.
+- Archived fleet and PHDE results keep their numbers (produced with the oracle prior; noted in
+  `docs/digital-twin.md` and `docs/phde.md`).
+
 ### v0.6 Phase A, A4: registered prior comparison executed (synthetic twin)
 - The registered A4 run (D-35) executed once on 2026-12-11 from b27673d (D-36, D-37). Outputs,
   manifest, SHA-256 hashes and run record in `docs/results/twin-v0.6/a4/`.

@@ -88,6 +88,11 @@ Details are in [`docs/twin-timeline-schema.md`](../twin-timeline-schema.md).
 The A4 design is registered in [`v06-a4-preregistration.md`](v06-a4-preregistration.md).
 Executing it needs a separate owner approval.
 
+### Final report (A5)
+
+The A5 write-up and the PA-G0–PA-G4 acceptance table are in
+[`v06-phase-a-report.md`](v06-phase-a-report.md).
+
 ## 6. Exit criteria
 
 Phase A ends when PA-G4 is merged. Results are reported as PASS, FAIL, BLOCKED or NOT VERIFIED.

@@ -1,0 +1,220 @@
+{
+  "twin_timeline.json": {
+    "changed_values": 1153,
+    "by_field": {
+      "/days/*/kalman/*": 840,
+      "/days/*/advice/best_pull_in_days": 39,
+      "/days/*/advice/rate_run_to_failure_usd_day": 39,
+      "/days/*/advice/reason": 39,
+      "/days/*/advice/rul/operational_at_horizon": 39,
+      "/days/*/advice/rul/text": 39,
+      "/days/*/advice/rate_best_usd_day": 38,
+      "/days/*/advice/rul/low_days": 34,
+      "/days/*/advice/rul/mode_shares/bearing failure": 5,
+      "/days/*/advice/rul/mode_shares/underload trip": 5,
+      "/days/*/advice/rul/median_days": 4,
+      "/days/*/phde/bearing/growth_per_day": 4,
+      "/days/*/phde/bearing/growth_sd": 4,
+      "/days/*/estimate/bearing": 3,
+      "/days/*/estimate/bearing_sd": 3,
+      "/days/*/phde/bearing/bdi_sd": 3,
+      "/days/*/phde/bearing/damage": 3,
+      "/days/*/phde/bearing/damage_sd": 3,
+      "/days/*/advice/rul/beyond_horizon": 2,
+      "/days/*/estimate/bearing_health": 2,
+      "/days/*/phde/bearing/bdi": 2,
+      "/days/*/advice/rul/high_days": 1,
+      "/days/*/advice/rul/limiting_mode": 1,
+      "/truth/scenario/twin_prior_differs_from_truth": 1
+    },
+    "events_changed": false,
+    "truth_summary_changed": false,
+    "decisions_before": [
+      {
+        "id": "R0001",
+        "day": 119,
+        "kind": "recalibrate",
+        "message": "the discharge gauge reading is inconsistent with the well model at the measured rate; check or recalibrate the gauge before trusting a head deficit"
+      },
+      {
+        "id": "R0002",
+        "day": 161,
+        "kind": "hydraulic_inspection",
+        "message": "head deficit has stayed above 5% for 7 days with credible flow and pressure readings; inspect the pump hydraulics (well test with reference gauges, step-rate test) to confirm stage wear"
+      },
+      {
+        "id": "R0003",
+        "day": 222,
+        "kind": "workover",
+        "message": "pulling now minimises the expected cost per day ($2,548/day vs $4,535/day if run to failure); failure risk in 30 days 0%"
+      },
+      {
+        "id": "R0004",
+        "day": 347,
+        "kind": "hydraulic_inspection",
+        "message": "head deficit has stayed above 5% for 7 days with credible flow and pressure readings; inspect the pump hydraulics (well test with reference gauges, step-rate test) to confirm stage wear"
+      }
+    ],
+    "decisions_after": [
+      {
+        "id": "R0001",
+        "day": 119,
+        "kind": "recalibrate",
+        "message": "the discharge gauge reading is inconsistent with the well model at the measured rate; check or recalibrate the gauge before trusting a head deficit"
+      },
+      {
+        "id": "R0002",
+        "day": 161,
+        "kind": "hydraulic_inspection",
+        "message": "head deficit has stayed above 5% for 7 days with credible flow and pressure readings; inspect the pump hydraulics (well test with reference gauges, step-rate test) to confirm stage wear"
+      },
+      {
+        "id": "R0003",
+        "day": 222,
+        "kind": "workover",
+        "message": "pulling now minimises the expected cost per day ($2,548/day vs $4,535/day if run to failure); failure risk in 30 days 0%"
+      },
+      {
+        "id": "R0004",
+        "day": 347,
+        "kind": "hydraulic_inspection",
+        "message": "head deficit has stayed above 5% for 7 days with credible flow and pressure readings; inspect the pump hydraulics (well test with reference gauges, step-rate test) to confirm stage wear"
+      }
+    ]
+  },
+  "case_wear.json": {
+    "changed_values": 668,
+    "by_field": {
+      "/days/*/kalman/*": 411,
+      "/days/*/advice/rate_run_to_failure_usd_day": 47,
+      "/days/*/advice/rul/operational_at_horizon": 47,
+      "/days/*/advice/rul/text": 47,
+      "/days/*/advice/rul/low_days": 44,
+      "/days/*/advice/reason": 18,
+      "/days/*/advice/best_pull_in_days": 17,
+      "/days/*/advice/rate_best_usd_day": 17,
+      "/days/*/advice/rul/mode_shares/bearing failure": 5,
+      "/days/*/advice/rul/mode_shares/underload trip": 5,
+      "/days/*/advice/rul/beyond_horizon": 3,
+      "/days/*/advice/rul/median_days": 3,
+      "/decisions/*/evidence/rate_run_to_failure_usd_day": 1,
+      "/decisions/*/evidence/rul_low_days": 1,
+      "/decisions/*/message": 1,
+      "/truth/scenario/twin_prior_differs_from_truth": 1
+    },
+    "events_changed": false,
+    "truth_summary_changed": false,
+    "decisions_before": [
+      {
+        "id": "R0001",
+        "day": 98,
+        "kind": "hydraulic_inspection",
+        "message": "head deficit has stayed above 5% for 7 days with credible flow and pressure readings; inspect the pump hydraulics (well test with reference gauges, step-rate test) to confirm stage wear"
+      },
+      {
+        "id": "R0002",
+        "day": 168,
+        "kind": "workover",
+        "message": "pulling now minimises the expected cost per day ($3,334/day vs $6,202/day if run to failure); failure risk in 30 days 0%"
+      }
+    ],
+    "decisions_after": [
+      {
+        "id": "R0001",
+        "day": 98,
+        "kind": "hydraulic_inspection",
+        "message": "head deficit has stayed above 5% for 7 days with credible flow and pressure readings; inspect the pump hydraulics (well test with reference gauges, step-rate test) to confirm stage wear"
+      },
+      {
+        "id": "R0002",
+        "day": 168,
+        "kind": "workover",
+        "message": "pulling now minimises the expected cost per day ($3,334/day vs $6,211/day if run to failure); failure risk in 30 days 0%"
+      }
+    ]
+  },
+  "case_drift.json": {
+    "changed_values": 474,
+    "by_field": {
+      "/days/*/kalman/*": 325,
+      "/days/*/advice/best_pull_in_days": 21,
+      "/days/*/advice/rate_best_usd_day": 21,
+      "/days/*/advice/rate_run_to_failure_usd_day": 21,
+      "/days/*/advice/reason": 21,
+      "/days/*/advice/rul/operational_at_horizon": 21,
+      "/days/*/advice/rul/text": 21,
+      "/days/*/advice/rul/low_days": 18,
+      "/days/*/advice/rul/mode_shares/bearing failure": 1,
+      "/days/*/advice/rul/mode_shares/underload trip": 1,
+      "/days/*/advice/rul/beyond_horizon": 1,
+      "/days/*/advice/rul/median_days": 1,
+      "/truth/scenario/twin_prior_differs_from_truth": 1
+    },
+    "events_changed": false,
+    "truth_summary_changed": false,
+    "decisions_before": [
+      {
+        "id": "R0001",
+        "day": 85,
+        "kind": "recalibrate",
+        "message": "the discharge gauge reading is inconsistent with the well model at the measured rate; check or recalibrate the gauge before trusting a head deficit"
+      }
+    ],
+    "decisions_after": [
+      {
+        "id": "R0001",
+        "day": 85,
+        "kind": "recalibrate",
+        "message": "the discharge gauge reading is inconsistent with the well model at the measured rate; check or recalibrate the gauge before trusting a head deficit"
+      }
+    ]
+  },
+  "case_bearing.json": {
+    "changed_values": 673,
+    "by_field": {
+      "/days/*/kalman/*": 549,
+      "/days/*/advice/best_pull_in_days": 12,
+      "/days/*/advice/rate_best_usd_day": 12,
+      "/days/*/advice/rate_run_to_failure_usd_day": 12,
+      "/days/*/advice/reason": 12,
+      "/days/*/advice/rul/operational_at_horizon": 12,
+      "/days/*/advice/rul/text": 12,
+      "/days/*/advice/rul/low_days": 11,
+      "/days/*/advice/rul/mode_shares/bearing failure": 4,
+      "/days/*/advice/rul/mode_shares/underload trip": 4,
+      "/days/*/advice/rul/median_days": 3,
+      "/days/*/estimate/bearing": 3,
+      "/days/*/phde/bearing/damage": 3,
+      "/days/*/phde/bearing/growth_per_day": 3,
+      "/days/*/phde/bearing/growth_sd": 3,
+      "/days/*/advice/rul/beyond_horizon": 2,
+      "/days/*/estimate/bearing_health": 2,
+      "/days/*/estimate/health": 2,
+      "/days/*/phde/bearing/bdi": 2,
+      "/days/*/phde/health/phi": 2,
+      "/days/*/estimate/bearing_sd": 2,
+      "/days/*/phde/bearing/bdi_sd": 2,
+      "/days/*/phde/bearing/damage_sd": 2,
+      "/days/*/advice/rul/high_days": 1,
+      "/truth/scenario/twin_prior_differs_from_truth": 1
+    },
+    "events_changed": false,
+    "truth_summary_changed": false,
+    "decisions_before": [
+      {
+        "id": "R0001",
+        "day": 155,
+        "kind": "workover",
+        "message": "pulling now minimises the expected cost per day ($2,362/day vs $5,395/day if run to failure); failure risk in 30 days 100%"
+      }
+    ],
+    "decisions_after": [
+      {
+        "id": "R0001",
+        "day": 155,
+        "kind": "workover",
+        "message": "pulling now minimises the expected cost per day ($2,362/day vs $5,395/day if run to failure); failure risk in 30 days 100%"
+      }
+    ]
+  }
+}

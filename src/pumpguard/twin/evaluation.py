@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .a4_prior import A4_INDEPENDENT_PRIOR
 from .plant import FleetPrior
 from .simulation import DISCLAIMER, Policy, TwinScenario, run_unit
 
@@ -46,7 +47,10 @@ class PolicyComparison:
     best_fixed: str
     n_units: int
     days: int
-    twin_prior_matches: bool = True
+    twin_prior_matches: bool = False
+    #: "oracle" (the simulator's own prior, passed explicitly), "independent" (default, A4),
+    #: "mismatched" (wrong on purpose) or "custom".
+    twin_prior: str = "independent"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -56,6 +60,7 @@ class PolicyComparison:
             "days": self.days,
             "best_fixed_in_hindsight": self.best_fixed,
             "twin_prior_matches_truth": self.twin_prior_matches,
+            "twin_prior": self.twin_prior,
             "comparison": self.comparison.to_dict(orient="records"),
         }
 
@@ -70,12 +75,14 @@ class PolicyComparison:
             "Costs are lost production against a new pump (including downtime) plus "
             "workover costs, in US dollars per well per year. Placeholder prices.",
             "",
-            (
-                "The twin's fleet prior **matches** the simulator (best case)."
-                if self.twin_prior_matches
-                else "The twin's fleet prior is **wrong on purpose** (too optimistic about "
-                "bearings and wear), to see how much of the advantage survives."
-            ),
+            {
+                "oracle": "The twin's fleet prior **is the simulator's own** (oracle, best case; "
+                "research comparison only).",
+                "independent": "The twin uses the **independent prior** (default since A4, "
+                "D-35), not the simulator's own prior.",
+                "mismatched": "The twin's fleet prior is **wrong on purpose** (too optimistic "
+                "about bearings and wear), to see how much of the advantage survives.",
+            }.get(self.twin_prior, "The twin uses a custom fleet prior."),
             "",
             "| policy | cost / well / year | failures / well / year | inspections / well / year "
             "| twin saves / well / year (95 % CI) | clear? |",
@@ -178,8 +185,19 @@ def evaluate_policies(
         n for n in fixed_names if n != best_fixed
     ]
     comparison = comparison.set_index("policy").loc[order].reset_index()
-    matches = twin_prior is None and base.twin_prior is None
-    return PolicyComparison(costs, comparison, best_fixed, n_units, days, matches)
+    assumed = twin_prior if twin_prior is not None else base.twin_prior
+    label = (
+        "oracle"
+        if assumed == base.prior
+        else "independent"
+        if assumed == A4_INDEPENDENT_PRIOR
+        else "mismatched"
+        if assumed == MISMATCHED_PRIOR
+        else "custom"
+    )
+    return PolicyComparison(
+        costs, comparison, best_fixed, n_units, days, assumed == base.prior, label
+    )
 
 
 def write_comparison(result: PolicyComparison, out_dir: str | Path) -> dict[str, Path]:
