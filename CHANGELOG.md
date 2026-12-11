@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase A, A4: harness for the registered prior comparison (synthetic twin, not run)
+- `pumpguard.twin.a4_prior.A4_INDEPENDENT_PRIOR`: the independent prior of
+  `docs/research/v06-a4-preregistration.md` §3.1, as literal values.
+- `pumpguard.twin.a4` and `pumpguard twin a4 --smoke | --registered --out DIR`: runs both arms
+  (oracle prior O, independent prior I) on identical measurement streams, checks that identity
+  by SHA-256 per well, scores RUL assessments with the registered censoring rules, and writes
+  JSON, Markdown, per-well and per-assessment CSVs, the daily table (one reproducible gzip per
+  scenario) and a manifest (commit, command, config, environment, file hashes).
+- Guards: seeds at or above 1000 are refused unless `--registered`; `--registered` runs only
+  the registered configuration, from a clean working tree, into an empty output folder.
+- `tests/test_a4.py` (non-reserved seeds only). The registered run has **not** been executed;
+  it needs the owner's separate approval. The default prior is unchanged.
+
 ### v0.6 Phase A, A3: viewer labelling without truth leakage (synthetic twin)
 - Every number the 3D viewer renders, and every tooltip with a number, is tagged with its
   evidence layer (`data-layer`): a dotted underline in the layer's colour, the layer named in
