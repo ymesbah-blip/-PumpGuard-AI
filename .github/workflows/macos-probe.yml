@@ -1,0 +1,47 @@
+name: macOS probe (D-36, temporary)
+
+# Temporary probe approved under D-36: runs the unchanged macOS test job of ci.yml on other
+# GitHub-hosted macOS labels, on code identical to b27673d. Not merged; branch deleted after.
+on:
+  push:
+    branches: [ci/macos-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  test-macos:
+    name: Tests (py3.12, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev,ml]"
+      - run: pytest --cov --cov-report=term --cov-report=xml
+      - name: Example script runs
+        run: python examples/compare_conditions.py --machines 2 --segments 2 --out outputs/ci_example.png
+      - name: Benchmark dry run (synthetic)
+        run: pumpguard benchmark --synthetic --n-boot 200 --out outputs/ci_benchmark
+      - name: ESP operating-regime example runs
+        run: python examples/esp_operating_regime.py --out outputs/ci_esp.png
+      - name: ESP digital twin runs (synthetic)
+        run: pumpguard twin run --days 120 --out outputs/ci_twin
+      - name: PHDE vs Kalman validation runs (small, synthetic)
+        run: pumpguard twin validate --wells 2 --days 120 --n-boot 100 --out outputs/ci_phde
+      - name: Benchmark with learned models (synthetic)
+        run: pumpguard benchmark --synthetic --learned --n-boot 200 --out outputs/ci_benchmark_ml
+      - name: Leakage experiment (synthetic)
+        run: pumpguard leakage --synthetic --repeats 2 --out outputs/ci_leakage
+      - name: Leakage example runs
+        run: >-
+          python examples/leakage_experiment.py --levels 0.05 1.0 --repeats 1
+          --machines 3 --segments 3 --out outputs/ci_leakage.png
