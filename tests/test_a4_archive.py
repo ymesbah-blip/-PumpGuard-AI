@@ -16,10 +16,8 @@ A4 = ROOT / "docs" / "results" / "twin-v0.6" / "a4"
 pytestmark = pytest.mark.skipif(not A4.exists(), reason="A4 archive not present")
 
 
-def _load_breakdown():
-    spec = importlib.util.spec_from_file_location(
-        "a4_coverage_breakdown", ROOT / "scripts" / "twin" / "a4_coverage_breakdown.py"
-    )
+def _load(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / "twin" / f"{name}.py")
     assert spec is not None
     assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
@@ -48,7 +46,7 @@ def test_identity_held_for_every_well():
 
 
 def test_finite_open_breakdown_reproduces_registered_m4():
-    table = _load_breakdown().breakdown(pd.read_csv(A4 / "a4_assessments.csv"))
+    table = _load("a4_coverage_breakdown").breakdown(pd.read_csv(A4 / "a4_assessments.csv"))
     summary = pd.DataFrame(json.loads((A4 / "a4_results.json").read_text())["summary"])
     m4 = summary[summary["metric"].str.startswith("M4")]
     for r in table.to_dict(orient="records"):
@@ -56,3 +54,13 @@ def test_finite_open_breakdown_reproduces_registered_m4():
         assert r["scorable"] == row[f"scorable_{r['arm']}"]
         assert r["finite_n"] + r["open_n"] == r["scorable"]
         assert r["all_coverage"] == pytest.approx(row[f"value_{r['arm']}"], abs=5e-4)
+
+
+def test_independent_recomputation_finds_only_the_known_count_erratum():
+    """Every value and interval reproduces; only the D-38 day counts differ (fleet, bearing)."""
+    problems, counts, checked = _load("a4_verify").verify(A4)
+    assert checked == 34
+    assert len(problems) == 8
+    assert all("eligible days reported" in p for p in problems)
+    assert {p.split()[0] for p in problems} == {"fleet", "bearing"}
+    assert (counts["paired_days"] == counts["available_days_O"]).all()

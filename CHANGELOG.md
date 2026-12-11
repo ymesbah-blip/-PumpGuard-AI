@@ -16,6 +16,9 @@ All notable changes are documented here. The format follows
 - Post-hoc, descriptive: finite vs open-ended RUL interval coverage from the archived outputs
   (`scripts/twin/a4_coverage_breakdown.py`, `derived/`); archive integrity tests
   (`tests/test_a4_archive.py`).
+- Independent recomputation of every A4 value, interval and count (`scripts/twin/a4_verify.py`).
+  Erratum D-38: the M1/M2 eligible and missing day counts of the fleet and bearing scenarios in
+  `a4_results.json` are overstated; corrected counts in the A4 README. Values are unaffected.
 - The default prior is unchanged until A5.
 
 ### v0.6 Phase A, A4: harness for the registered prior comparison (synthetic twin, not run)

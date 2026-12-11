@@ -15,7 +15,8 @@ Every registered result is reported here, including those that favour neither ar
 | macOS decoupling (D-36) | [`docs/research/v06-d36-macos-decoupling.md`](../../../research/v06-d36-macos-decoupling.md) |
 | Execution approval (D-37), deviations D1–D5 | [`docs/research/decision-register.md`](../../../research/decision-register.md); section 4 below |
 | M1–M4, every scenario, engine and arm; paired differences and intervals | section 2.1; `a4_results.md`, `a4_results.json` |
-| Missing estimates, censoring, scoring denominators | section 2.2; `a4_results.json` |
+| Missing estimates, censoring, scoring denominators | section 2.2; `a4_results.json`; erratum in section 2.5 |
+| Independent recomputation of every value, interval and count | `scripts/twin/a4_verify.py`; section 2.5 |
 | Finite vs open-ended interval coverage | section 2.3; `derived/coverage_finite_vs_open.csv` |
 | Per-well results and measurement identity | `a4_wells.csv` (per well, arm and engine: seed, event day, censoring, alerts, measurement SHA-256, identity flag) |
 | Per-assessment results | `a4_assessments.csv` |
@@ -124,16 +125,21 @@ as coverage of the 80 % RUL interval. Machine-readable values and every count ar
 
 ### 2.2 Missing estimates, censoring and scoring denominators (per arm; identical in both arms)
 
+Day counts are counted from the archived daily table by `scripts/twin/a4_verify.py`
+(`derived/day_counts_recomputed.csv`). For fleet and bearing they **differ from the
+eligible and missing day counts in `a4_results.json`**, which are overstated. See the erratum
+in section 2.5. Every other count, every value and every interval is confirmed.
+
 | Scenario | Engine | M1 eligible / available / missing days | M2 eligible / available / missing days | Censored wells | M4 due / available / missing | Covered only via open interval (O / I) |
 |---|---|---|---|---|---|---|
-| fleet | phde | 7300 / 6152 / 1148 | 3696 / 1146 / 2550 | 0 | 455 / 435 / 20 | 343 / 342 |
-| fleet | kalman | 7300 / 6452 / 848 | 3696 / 1146 / 2550 | 0 | 455 / 455 / 0 | 331 / 305 |
+| fleet | phde | 6452 / 6152 / 300 | 1146 / 1146 / 0 | 0 | 455 / 435 / 20 | 343 / 342 |
+| fleet | kalman | 6452 / 6452 / 0 | 1146 / 1146 / 0 | 0 | 455 / 455 / 0 | 331 / 305 |
 | healthy | phde | 7300 / 7000 / 300 | n/a (no eligible day) | 20 | 520 / 500 / 20 | 500 / 500 |
 | healthy | kalman | 7300 / 7300 / 0 | n/a (no eligible day) | 20 | 520 / 520 / 0 | 520 / 520 |
 | wear | phde | 7300 / 7000 / 300 | n/a (no eligible day) | 0 | 520 / 500 / 20 | 484 / 484 |
 | wear | kalman | 7300 / 7300 / 0 | n/a (no eligible day) | 0 | 520 / 520 / 0 | 501 / 503 |
-| bearing | phde | 4980 / 2928 / 2052 | 4380 / 1956 / 2424 | 0 | 221 / 201 / 20 | 27 / 27 |
-| bearing | kalman | 4980 / 3228 / 1752 | 4380 / 1956 / 2424 | 0 | 221 / 221 / 0 | 13 / 9 |
+| bearing | phde | 3228 / 2928 / 300 | 1956 / 1956 / 0 | 0 | 221 / 201 / 20 | 27 / 27 |
+| bearing | kalman | 3228 / 3228 / 0 | 1956 / 1956 / 0 | 0 | 221 / 221 / 0 | 13 / 9 |
 | drift | phde | 7300 / 7000 / 300 | n/a (no eligible day) | 20 | 520 / 500 / 20 | 500 / 500 |
 | drift | kalman | 7300 / 7300 / 0 | n/a (no eligible day) | 20 | 520 / 520 / 0 | 520 / 520 |
 
@@ -205,6 +211,34 @@ engines know its well model and pump curve exactly. None of it is evidence about
   open-ended intervals.
 - **No false wear alerts** in any well, scenario, engine or arm (M3 = 0/20 everywhere).
 
+### 2.5 Erratum: overstated eligible and missing day counts (D-38)
+
+**Finding.** The independent recomputation (`scripts/twin/a4_verify.py`, which does not import the
+harness) reproduces all 34 checked cells: every M1–M4 value, every interval, every M3 count,
+every M4 score, denominator, censoring count and joint count, the per-well measurement
+identity and all manifest hashes. It finds one defect. In `a4_results.json`, the M1 and M2
+**eligible-day and missing-day counts** for the fleet and bearing scenarios are overstated:
+
+| Cell | Reported eligible / missing (O = I) | Counted eligible / missing (O = I) |
+|---|---|---|
+| fleet phde M1 | 7300 / 1148 | 6452 / 300 |
+| fleet kalman M1 | 7300 / 848 | 6452 / 0 |
+| fleet phde and kalman M2 | 3696 / 2550 | 1146 / 0 |
+| bearing phde M1 | 4980 / 2052 | 3228 / 300 |
+| bearing kalman M1 | 4980 / 1752 | 3228 / 0 |
+| bearing phde and kalman M2 | 4380 / 2424 | 1956 / 0 |
+
+**Cause.** The harness counts days with `pivot_table(..., dropna=False)`. That builds every
+(well, day) combination, including days after a well's first modeled failure, which are not
+observed. Only fleet and bearing have failures within 365 days, so only they are affected.
+
+**Effect.** Reporting only. The available and paired day counts, and therefore every M1 and M2
+value and interval, use only observed days and are correct. M3 and M4 do not use these counts.
+
+**Handling.** `a4_results.json` and `a4_results.md` stay exactly as the run wrote them (hashes
+unchanged). Section 2.2 shows the counted values. The harness fix and a regression test go into
+the A5 PR. A4 is not rerun.
+
 ## 3. PA-G3 criteria (registration section 8)
 
 | # | Criterion | Status |
@@ -213,7 +247,7 @@ engines know its well model and pump curve exactly. None of it is evidence about
 | 2 | Clean, recorded commit; registered command | PASS (b27673d; `run-record/`) |
 | 3 | Manifest with commit, command, configuration, Python, platform, versions, package hash, start and end times | PASS (`a4_manifest.json`) |
 | 4 | Measurement identity for every well | PASS |
-| 5 | Every cell with counts and intervals; n/a with its reason | PASS |
+| 5 | Every cell with counts and intervals; n/a with its reason | PASS, with an erratum: eligible and missing day counts corrected from the archived data (section 2.5, D-38) |
 | 6 | Files archived with SHA-256 in this folder | PASS |
 | 7 | No value in sections 2–7 changed; deviations recorded in the register before merge | PASS (D-37 lists D1–D5 and D-36) |
 
