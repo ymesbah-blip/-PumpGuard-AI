@@ -2,6 +2,7 @@
 // playback day, with the readings it used, substituted or excluded.
 
 import { COMPONENT_NAMES, SENSOR_STATUS, STATUS, USE_TEXT } from "./model.js";
+import { paintText } from "./painted.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -459,7 +460,7 @@ export function drawMini(canvas, spec, M, idx) {
   g.fillStyle = C.axis;
   for (const yv of ticks) {
     g.beginPath(); g.moveTo(L, Y(yv)); g.lineTo(w - R, Y(yv)); g.stroke();
-    g.fillText(fmtY(yv), 2, Y(yv) + 3);
+    paintText(g, fmtY(yv), 2, Y(yv) + 3, "context", "mini");
   }
   // shaded days
   if (shade.length) {
@@ -485,7 +486,7 @@ export function drawMini(canvas, spec, M, idx) {
   for (const l of hl) {
     g.strokeStyle = C.limit; g.setLineDash([4, 3]); g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, Y(l.y)); g.lineTo(w - R, Y(l.y)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = C.limit; g.fillText(l.label, w - R - g.measureText(l.label).width, Y(l.y) - 2);
+    g.fillStyle = C.limit; paintText(g, l.label, w - R - g.measureText(l.label).width, Y(l.y) - 2, "context", "mini");
   }
   for (const a of hollow) {
     g.strokeStyle = "rgba(212,219,227,0.55)"; g.lineWidth = 1;
@@ -510,9 +511,9 @@ export function drawMini(canvas, spec, M, idx) {
   g.strokeStyle = "rgba(241,245,249,0.6)"; g.lineWidth = 1;
   g.beginPath(); g.moveTo(X(idx), T); g.lineTo(X(idx), h - B); g.stroke();
   g.fillStyle = C.axis;
-  g.fillText(`day ${M.days[lo].day}`, L, h - 3);
+  paintText(g, `day ${M.days[lo].day}`, L, h - 3, "context", "mini");
   const t = `day ${M.days[hi].day}`;
-  g.fillText(t, Math.min(X(hi), w - R) - g.measureText(t).width, h - 3);
+  paintText(g, t, Math.min(X(hi), w - R) - g.measureText(t).width, h - 3, "context", "mini");
 }
 
 function niceTicks(lo, hi, n = 3) {

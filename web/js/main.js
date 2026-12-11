@@ -7,6 +7,7 @@ import {
   lastWith, load,
 } from "./model.js";
 import { L, chip, f, pm, renderEvidence } from "./evidence.js";
+import { paintText, paintedText } from "./painted.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "pumpguard.twin.decisions";
@@ -424,7 +425,7 @@ function drawIndexChart(id, key, idx) {
   for (const fr of [0, 0.5, 1]) {
     const y = Y(fr * ymax);
     g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
-    g.fillText((fr * ymax).toFixed(0), 2, y + 3);
+    paintText(g, (fr * ymax).toFixed(0), 2, y + 3, "context", id);
   }
   // watch / alert levels of the component index (health = 100 - index)
   const cfg = M.ctx;
@@ -432,7 +433,7 @@ function drawIndexChart(id, key, idx) {
     if (lvl > ymax) continue;
     g.strokeStyle = col; g.setLineDash([3, 3]);
     g.beginPath(); g.moveTo(L, Y(lvl)); g.lineTo(w - R, Y(lvl)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = col; g.fillText(lab, w - R - g.measureText(lab).width, Y(lvl) - 2);
+    g.fillStyle = col; paintText(g, lab, w - R - g.measureText(lab).width, Y(lvl) - 2, "context", id);
   }
   // PHDE band and line, segment by segment (gaps = no index)
   let seg = [];
@@ -466,9 +467,9 @@ function drawIndexChart(id, key, idx) {
   g.strokeStyle = "rgba(241,245,249,0.55)"; g.lineWidth = 1;
   g.beginPath(); g.moveTo(X(idx), T); g.lineTo(X(idx), h - B); g.stroke();
   g.fillStyle = "#8b98a8";
-  g.fillText("day 1", L, h - 2);
+  paintText(g, "day 1", L, h - 2, "context", id);
   const endTxt = `day ${n}`;
-  g.fillText(endTxt, w - R - g.measureText(endTxt).width, h - 2);
+  paintText(g, endTxt, w - R - g.measureText(endTxt).width, h - 2, "context", id);
 }
 
 // ------------------------------------------------------------- selection
@@ -863,6 +864,7 @@ async function main() {
     pick: (x, y) => scene.pick(x, y),
     state: () => ({ run: runId, day: M ? M.days[currentIndex()].day : null, selected }),
     sceneState: () => (lastSceneState ? { ...lastSceneState } : null),
+    paintedText,
   };
   buildLabels();
   wire();

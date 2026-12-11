@@ -307,6 +307,11 @@ async function untaggedNumbers(page) {
       if (!hasNumber(n.textContent) || skip(el) || !visible(el)) continue;
       if (!el.closest("[data-layer]")) bad.push(`text in ${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}: "${n.textContent.trim().slice(0, 50)}"`);
     }
+    // text painted into canvases (3D sprites, chart axes) is recorded with its layer by paintText()
+    const LAYERS = ["measurement", "physics_prediction", "estimate", "uncertainty", "illustration", "context", "truth"];
+    for (const p of window.pumpguardViewer.paintedText()) {
+      if (hasNumber(p.text) && !LAYERS.includes(p.layer)) bad.push(`painted in ${p.where}: "${p.text}"`);
+    }
     for (const el of document.querySelectorAll("[title]")) {
       if (!hasNumber(el.title) || skip(el) || !visible(el)) continue;
       if (!el.closest("[data-layer]")) bad.push(`tooltip on ${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}: "${el.title.slice(0, 50)}"`);
@@ -406,6 +411,30 @@ async function truthInvariance(browser, base) {
   check(list.length === 0, `no untagged number rendered (${list.length}${list.length ? `: ${list.slice(0, 8).join("; ")}` : ""})`);
 }
 
+/** Numbers painted inside canvases: the 3D depth marks are tagged illustration and say so on
+ *  the label, the chart axes are tagged context, and nothing paints text outside paintText(). */
+async function paintedNumbers(browser, base) {
+  console.log("A3: numbers painted in the 3D scene and the charts");
+  const direct = [];
+  for (const f of fs.readdirSync(path.join(WEB, "js"))) {
+    if (!f.endsWith(".js") || f === "painted.js") continue;
+    const src = fs.readFileSync(path.join(WEB, "js", f), "utf8");
+    if (/\.(fillText|strokeText)\s*\(/.test(src) || /TextGeometry/.test(src)) direct.push(f);
+  }
+  check(direct.length === 0, `all canvas text goes through paintText() (${direct.join(", ") || "no direct calls"})`);
+  const { page, errors } = await openPage(browser, base, "?select=pump", { width: 1440, height: 900 }, 1);
+  await page.waitForTimeout(500);
+  const painted = await page.evaluate(() => window.pumpguardViewer.paintedText());
+  const depth = painted.filter((p) => p.where === "3d" && /\d/.test(p.text));
+  check(depth.length >= 4, `3D depth marks recorded (${depth.map((p) => p.text).join(" | ")})`);
+  check(depth.every((p) => p.layer === "illustration" && /illustrative/.test(p.text)), "every 3D number is tagged illustration and labelled illustrative");
+  const charts = painted.filter((p) => p.where !== "3d" && /\d/.test(p.text));
+  check(charts.length > 0 && charts.every((p) => p.layer === "context"), `chart axis numbers tagged context (${charts.length})`);
+  check(/depth marks/.test(await text(page, "#layerLegend")), "legend explains the depth marks");
+  check(errors.length === 0, `no page errors (${errors.join(" | ") || "none"})`);
+  await page.close();
+}
+
 /** The limits panel stays on screen in every camera view, on a desktop and on a phone. */
 async function limitsEverywhere(browser, base) {
   console.log("A3: limits panel in every view");
@@ -431,7 +460,7 @@ async function limitsEverywhere(browser, base) {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   try {
-    const steps = { caseWear, caseDrift, narrow, tabletAndDesktop, legacy, noTruth, truthToggle, truthInvariance, limitsEverywhere };
+    const steps = { caseWear, caseDrift, narrow, tabletAndDesktop, legacy, noTruth, truthToggle, truthInvariance, paintedNumbers, limitsEverywhere };
     const only = args.only ? args.only.split(",") : Object.keys(steps);
     for (const name of only) await steps[name](browser, base);
   } finally {

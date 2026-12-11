@@ -13,6 +13,10 @@ All notable changes are documented here. The format follows
   `docs/twin-timeline-schema.md`.
 - Permanent "Limits" line in the header (a short form on phones) with *What this does not
   show*; 3D motion labelled illustrative. Simulator truth stays behind the toggle, off by default.
+- Text painted into canvases (3D depth marks, chart axes) goes through `paintText()` /
+  `paintLines()` in `web/js/painted.js`, which records each label with its layer. The 3D depth
+  marks are tagged illustration and read "≈ 400 m / illustrative" (not measured or validated
+  depths); the legend says so. Chart axis numbers are tagged context.
 - 3D labels update their status even when off-screen, so a label never keeps a stale status.
 - `tests/e2e/viewer_replay.cjs`: with the truth toggle off, three runs and their copies with a
   randomised truth block render identically (panel HTML, chart pixels, 3D scene state and

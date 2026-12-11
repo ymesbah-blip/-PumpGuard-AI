@@ -87,7 +87,9 @@ randomised, and with the truth toggle off compares the panels' HTML (text, toolt
 styles), the chart pixels, the 3D scene's state and labels, the approval dialogs and the info
 panels across about 40 page states per run: they must be identical. With the toggle on, the
 same comparison must find a difference (a control that the test can fail). It also checks that
-no rendered number or tooltip lacks a layer tag and that the limits line is on screen in every
+no rendered number or tooltip lacks a layer tag (including text painted into the 3D scene and
+the charts, recorded by `web/js/painted.js`; the 3D depth marks must be tagged illustration and
+say so) and that the limits line is on screen in every
 camera view. It needs
 Playwright for Node (`npm install --no-save playwright && npx playwright install chromium`):
 
