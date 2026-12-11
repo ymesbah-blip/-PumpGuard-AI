@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase A, A4: registered prior comparison executed (synthetic twin)
+- The registered A4 run (D-35) executed once on 2026-12-11 from b27673d (D-36, D-37). Outputs,
+  manifest, SHA-256 hashes and run record in `docs/results/twin-v0.6/a4/`.
+- PHDE: no material difference between the oracle and the independent prior (its wear trend does
+  not use the prior). Kalman benchmark: the independent prior lowers fleet RUL-interval coverage
+  from 0.899 to 0.837 and raises fleet wear error. No false wear alerts in any arm. Healthy and
+  drift coverage comes only from open-ended intervals. Synthetic; descriptive intervals.
+- The default prior is unchanged until A5.
+
 ### v0.6 Phase A, A4: harness for the registered prior comparison (synthetic twin, not run)
 - `pumpguard.twin.a4_prior.A4_INDEPENDENT_PRIOR`: the independent prior of
   `docs/research/v06-a4-preregistration.md` §3.1, as literal values.

@@ -1,0 +1,46 @@
+{
+  "commit": "b27673d14572c1ff990c0441b4f2c8fa4f2f84b2",
+  "command": "pumpguard twin a4 --registered --out docs/results/twin-v0.6/a4",
+  "started_utc": "2026-12-11T21:30:48+00:00",
+  "finished_utc": "2026-12-11T21:32:16+00:00",
+  "config": {
+    "n_wells": 20,
+    "days": 365,
+    "case_seed_base": 20000,
+    "fleet_seed_base": 21000,
+    "truth_days": 2000,
+    "assess_every": 14,
+    "advisor_particles": 300,
+    "n_boot": 2000,
+    "boot_seed": 20261211,
+    "scenarios": [
+      "fleet",
+      "healthy",
+      "wear",
+      "bearing",
+      "drift"
+    ]
+  },
+  "environment": {
+    "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "versions": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "pumpguard-ai": "0.5.0",
+      "pumpguard (imported)": "0.5.0"
+    },
+    "installed_packages_sha256": "9616e81b12a4f9ff0a77cb8812b0e946a85b0339eda5d3ec5f78464e2eff0e17"
+  },
+  "files": {
+    "a4_results.json": "5f0f103c4907c1230db2101a6de817b4d8cf7dfda7c72befed312a6f79f30e65",
+    "a4_results.md": "dce5ef4831915924063dee925bb8ec50bdecc15340ee6fa0d13c40a47224452f",
+    "a4_wells.csv": "4196db5846f2e479f6833658f2e16aa38a29d90b5cb14e8224a3ee9fb41a5b14",
+    "a4_assessments.csv": "67538fa5aa1a3f58f227e54ef0c82d521f8525de7f3b44ed02cf6046b30348b7",
+    "daily/a4_daily_fleet.csv.gz": "35746c6e587e9fc59499a3f7a2bd30aa8ea8c2ce509b4a176ecb2db333114849",
+    "daily/a4_daily_healthy.csv.gz": "b319ce08931b212cb4b14ffd1b4a50a9eaf599d177264d36d0a3281e26030c07",
+    "daily/a4_daily_wear.csv.gz": "2ef8b67309a672c1d3b60f6255d81a548f21ad4e189ed6bf59cb4ed5795bfcbb",
+    "daily/a4_daily_bearing.csv.gz": "0dfba29eb5a7624608ef0b184581bc03d5457e4a61edbeb9d98c0058409dbe74",
+    "daily/a4_daily_drift.csv.gz": "f2640f15388576e6171bbbb9f1e9df15135a289ebaa372a47849271542696aa7"
+  }
+}
