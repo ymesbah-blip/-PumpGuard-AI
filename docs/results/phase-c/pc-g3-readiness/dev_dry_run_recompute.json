@@ -1,0 +1,8 @@
+{
+ "archive_commit": "2107997c912bac50dc95c0b8f64fde71a2f5de57",
+ "checks": 255,
+ "failures": 0,
+ "first_failures": [],
+ "recompute": "scripts/phasec/pc_g3_recompute.py (no pumpguard import)",
+ "result": "PASS"
+}

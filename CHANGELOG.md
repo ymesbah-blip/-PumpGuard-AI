@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: PC-G3 execution readiness (D-46 Proposed)
+
+- `pumpguard.phasec.evaluation`, `scoring` and `analysis`: the registered PC-G3 evaluation
+  pipeline (F3 verification and N reclassification before scoring, section 12 archive).
+  `scripts/phasec/pc_g3_run.py` (development dry run; registered mode needs an approval ID and
+  the owner's key) and `scripts/phasec/pc_g3_recompute.py` (independent, no package import).
+  Readiness record `docs/research/v06-phase-c-pc-g3-readiness.md`. Not run on evaluation seeds.
+
 ### v0.6 Phase C: development freeze (PC-G2 closed, D-45)
 
 - `pumpguard.phasec.stats` (Clopper–Pearson, Wilson, Newcombe method 10, well-level bootstrap),

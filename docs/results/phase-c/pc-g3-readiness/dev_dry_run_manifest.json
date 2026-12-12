@@ -1,0 +1,180 @@
+{
+ "approval": null,
+ "command": "python scripts/phasec/pc_g3_run.py --dev-dry-run --per-cell 10 --out /tmp/pcg3dev10 --workers 4 --n-boot 20000",
+ "commit": "2107997c912bac50dc95c0b8f64fde71a2f5de57",
+ "config": {
+  "arms": [
+   "A-def",
+   "A-match",
+   "A-0.5",
+   "A-2",
+   "A-orc"
+  ],
+  "boot_seed": 20261218,
+  "cell_order": [
+   "R0",
+   "P2",
+   "W2",
+   "F2",
+   "N2",
+   "H3",
+   "B2",
+   "P1",
+   "P3",
+   "W1",
+   "W3",
+   "F1",
+   "F3",
+   "H2",
+   "B3",
+   "C2",
+   "N0"
+  ],
+  "cells": [
+   [
+    "R0",
+    0,
+    9,
+    10
+   ],
+   [
+    "P2",
+    0,
+    9,
+    10
+   ],
+   [
+    "W2",
+    0,
+    9,
+    10
+   ],
+   [
+    "F2",
+    0,
+    9,
+    10
+   ],
+   [
+    "N2",
+    0,
+    9,
+    10
+   ],
+   [
+    "H3",
+    0,
+    9,
+    10
+   ],
+   [
+    "B2",
+    0,
+    9,
+    10
+   ],
+   [
+    "P1",
+    0,
+    9,
+    10
+   ],
+   [
+    "P3",
+    0,
+    9,
+    10
+   ],
+   [
+    "W1",
+    0,
+    9,
+    10
+   ],
+   [
+    "W3",
+    0,
+    9,
+    10
+   ],
+   [
+    "F1",
+    0,
+    9,
+    10
+   ],
+   [
+    "F3",
+    0,
+    9,
+    10
+   ],
+   [
+    "H2",
+    0,
+    9,
+    10
+   ],
+   [
+    "B3",
+    0,
+    9,
+    10
+   ],
+   [
+    "C2",
+    0,
+    9,
+    10
+   ],
+   [
+    "N0",
+    0,
+    9,
+    10
+   ]
+  ],
+  "dcal_seed": 20261220,
+  "n_boot": 20000,
+  "t_mon": 548,
+  "t_truth": 2000
+ },
+ "files": {
+  "analysis.json": "b843462b8ddaaf8a138ac31717b994eee5ff778a8a903077c97836b05724d0b0",
+  "f3_verification.json": "778fe639a54e7e8f9bded8a7ed586c7d232ed0acaa2b3800c7b763d193678630",
+  "wells_B2.jsonl.gz": "50cfea9afbd0fac90d77e7f3263d86509e2e3b33b3bbaaa8e48dac111b033309",
+  "wells_B3.jsonl.gz": "d0322ba46ac09488410fb52f25f87e643bcd9e18569abe1056221dc4450d21e9",
+  "wells_C2.jsonl.gz": "046e0d3dafa805e1074848ea014fd850316adbac44d4ad97553cd3734c736f25",
+  "wells_F1.jsonl.gz": "0305e3c1851366c16e8a88d235944a4b9c00f36bc7c9e638f3bd79febfe93135",
+  "wells_F2.jsonl.gz": "361bd6f423d8197d4ccd5207a7091a16b2b62ef3bf73a7f875d385cff7ed2223",
+  "wells_F3.jsonl.gz": "3871291509203478e0fdfdec2c9abcebcb85e73d9bb8c780e8f182888014ab8d",
+  "wells_H2.jsonl.gz": "edb7d4afa299152fbf1c2ebbdd1aedbc6053a6f946549e139610e4e43d8032af",
+  "wells_H3.jsonl.gz": "510d9bc83e6d65fb469436030a03045cdcd5c26c137e815c772ec5fe7dafd67f",
+  "wells_N0.jsonl.gz": "e4ea4a4ddcc1a8ccf069acf6664304dc0aee2272f7593118859b74bef05f95d2",
+  "wells_N2.jsonl.gz": "0612a9e9276c89ae3dcefd8416edba0cbe1edd2aeb1b23a760b6f13647cde469",
+  "wells_P1.jsonl.gz": "11e851ba4b5031c28dac94d68c042553cbbb4b041738e66dfb03d0eb6fb6b49f",
+  "wells_P2.jsonl.gz": "21d4cb87acdf678285cbdbbc1ffd683edbfb67b6e1f25ac2abe8bf33d193ee93",
+  "wells_P3.jsonl.gz": "0338819e50198fb5e187c220a1e9dd6d4bac863b74a113537267badde5eabee1",
+  "wells_R0.jsonl.gz": "091c15b291956e350f756c92a1608767b860adf6a52aae8e964d7e1b618561f4",
+  "wells_W1.jsonl.gz": "f1be2726f20a2d927595ebaf8aeaa4b76323243fa41f36f557f4935744458d43",
+  "wells_W2.jsonl.gz": "7e323fd92bb5d5361197daab523cfb8f50bc67738b1d160126f830735cc26369",
+  "wells_W3.jsonl.gz": "286a5c6428d5348dc66cc4f624bc0d00a928cee3e6450854d4618696d3b49a78"
+ },
+ "key_check": "not used (development dry run)",
+ "mode": "development dry run",
+ "numpy": "2.5.3",
+ "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "python": "3.13.18",
+ "scipy": "1.18.1",
+ "seconds": {
+  "f3_confirmed": 0,
+  "f3_wells": 0,
+  "seconds_analysis": 19.872772216796875,
+  "seconds_engines": 116.4776861667633,
+  "seconds_generation": 16.92190194129944,
+  "total": 178.75905537605286
+ },
+ "title": "PC-G3 development dry run",
+ "workers": 4,
+ "working_tree_clean": true
+}
