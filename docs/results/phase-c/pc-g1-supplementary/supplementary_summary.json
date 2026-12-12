@@ -1,0 +1,267 @@
+{
+ "environment": {
+  "commit": "c75d4a69bb5d6fdbf3caeb69d9a2e391e3f0a103",
+  "numpy": "2.5.3",
+  "python": "3.13.18",
+  "scipy": "1.18.1",
+  "working_tree_clean": true
+ },
+ "f3_all_agree_and_as_expected": true,
+ "f3_constructed_cases": [
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "empty admissible domain",
+   "expected": "empty_domain",
+   "family": "D-H2",
+   "generator": "no_operating_point",
+   "kappa": 50.0,
+   "verifier_50_digit": "empty_domain",
+   "verifier_float_bisection": "no_operating_point"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "no root: pump cannot lift at smallest admissible flow",
+   "expected": "no_root",
+   "family": "D-H2",
+   "generator": "no_operating_point",
+   "kappa": 0.3,
+   "verifier_50_digit": "no_root",
+   "verifier_float_bisection": "no_operating_point"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "interior root",
+   "expected": "root_exists",
+   "family": "D-H2",
+   "generator": "root_exists",
+   "kappa": 0.3,
+   "verifier_50_digit": "root_exists",
+   "verifier_float_bisection": "root_exists"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "root 1e-7 inside the upper end",
+   "expected": "root_exists",
+   "family": "D-H2",
+   "generator": "root_exists",
+   "kappa": 0.3,
+   "verifier_50_digit": "root_exists",
+   "verifier_float_bisection": "root_exists"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "root 1e-7 beyond the upper end",
+   "expected": "no_root",
+   "family": "D-H2",
+   "generator": "no_operating_point",
+   "kappa": 0.3,
+   "verifier_50_digit": "no_root",
+   "verifier_float_bisection": "no_operating_point"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "root 1e-7 inside the lower end",
+   "expected": "root_exists",
+   "family": "D-H2",
+   "generator": "root_exists",
+   "kappa": 0.3,
+   "verifier_50_digit": "root_exists",
+   "verifier_float_bisection": "root_exists"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "root below the lower end",
+   "expected": "no_root",
+   "family": "D-H2",
+   "generator": "no_operating_point",
+   "kappa": 0.3,
+   "verifier_50_digit": "no_root",
+   "verifier_float_bisection": "no_operating_point"
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "uniform wear, head factor 0.3",
+   "family": "D-H1/D-H3",
+   "generator": "no_operating_point",
+   "verifier_50_digit_absence_confirmed": true
+  },
+  {
+   "agree": true,
+   "as_expected": true,
+   "case": "uniform wear, head factor 1.0",
+   "family": "D-H1/D-H3",
+   "generator": "root_exists",
+   "verifier_50_digit_absence_confirmed": false
+  }
+ ],
+ "isolation": {
+  "base_well": {
+   "cell": "P2",
+   "days": 200,
+   "seed_id": 3
+  },
+  "donor_differs_from_base_per_hidden_field": {
+   "cell": [
+    false,
+    true,
+    false
+   ],
+   "delta_ref": [
+    true,
+    true,
+    true
+   ],
+   "event": [
+    true,
+    true,
+    true
+   ],
+   "numerical_failure": [
+    false,
+    false,
+    true
+   ],
+   "params": [
+    true,
+    true,
+    true
+   ],
+   "rejections": [
+    false,
+    true,
+    false
+   ],
+   "status": [
+    false,
+    false,
+    true
+   ],
+   "truth": [
+    true,
+    true,
+    true
+   ]
+  },
+  "donors": [
+   "P2 seed 4",
+   "W3 seed 9 (rejected attempt 0)",
+   "P2 seed 5 with a constructed numerical-failure outcome"
+  ],
+  "field_audit": {
+   "all_fields": [
+    "cell",
+    "config",
+    "delta_ref",
+    "event",
+    "measure_until",
+    "measurements",
+    "numerical_failure",
+    "params",
+    "rejections",
+    "status",
+    "stream_label",
+    "truth",
+    "well_seed_id"
+   ],
+   "complete_and_disjoint": true,
+   "hidden_randomised": [
+    "cell",
+    "delta_ref",
+    "event",
+    "numerical_failure",
+    "params",
+    "rejections",
+    "status",
+    "truth"
+   ],
+   "permitted_held_fixed": [
+    "config",
+    "measure_until",
+    "measurements",
+    "stream_label",
+    "well_seed_id"
+   ],
+   "randomised_copy_takes_status_and_numerical_failure": true
+  },
+  "legitimate_pipelines_identical": {
+   "A-0.5": {
+    "identical": true,
+    "sha256": "58fbfec34f75bf5bb109ada9ea428e3b919fc10373dc6424732f3b2e9af5a00f"
+   },
+   "A-2": {
+    "identical": true,
+    "sha256": "f7566e2538d628eee2b68156475a1ee306e1b8cbafda9d550f980de603787666"
+   },
+   "A-def": {
+    "identical": true,
+    "sha256": "b74a8a89eaa8ac82458848272a4945327b7db1106eea18650f4f6567be23d7e7"
+   },
+   "A-match": {
+    "identical": true,
+    "sha256": "9b7e513aa2acd8f6957d4bb6d35397bebd16f6391dc4a8b1a54d59b5d1008be8"
+   }
+  },
+  "original_positive_control_detected": true,
+  "per_field_positive_controls": {
+   "cell": {
+    "detected": true,
+    "distinct_outputs": 2
+   },
+   "delta_ref": {
+    "detected": true,
+    "distinct_outputs": 4
+   },
+   "event": {
+    "detected": true,
+    "distinct_outputs": 4
+   },
+   "numerical_failure": {
+    "detected": true,
+    "distinct_outputs": 2
+   },
+   "params": {
+    "detected": true,
+    "distinct_outputs": 4
+   },
+   "rejections": {
+    "detected": true,
+    "distinct_outputs": 2
+   },
+   "status": {
+    "detected": true,
+    "distinct_outputs": 2
+   },
+   "truth": {
+    "detected": true,
+    "distinct_outputs": 4
+   }
+  }
+ },
+ "regression": {
+  "decompressed_sha256_original": "0866e38760b7c0738c7e5d4b69d8c334cb1edd6deab16ab2f724ac9a4e6984e4",
+  "decompressed_sha256_regenerated": "0866e38760b7c0738c7e5d4b69d8c334cb1edd6deab16ab2f724ac9a4e6984e4",
+  "identical": true,
+  "original_export_sha256_gz": "8bc2c15a88a5949b703219105eb2a670add564f99334c125f1e0fb7df4cb4fee",
+  "original_matches_recorded_hash": true,
+  "runtime_s": 244.9,
+  "wells": 850
+ },
+ "title": "PC-G1 supplementary evidence (targeted review); development seeds only",
+ "unconfirmed_f3_rule": {
+  "confirmed_stays_F3": true,
+  "no_verdict_becomes_N": true,
+  "unconfirmed_becomes_N": true
+ },
+ "verifier_rerun_on_original_export": {
+  "exit": 0,
+  "stdout": "{\"result\": \"PASS\", \"wells_checked\": 850, \"checks\": 6832991, \"failures\": 0}"
+ }
+}

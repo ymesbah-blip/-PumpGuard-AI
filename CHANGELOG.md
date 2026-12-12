@@ -15,6 +15,10 @@ All notable changes are documented here. The format follows
 - `scripts/phasec/verify_truthgen.py`: independent verifier (no package import).
   `scripts/phasec/pc_g1_package.py`: evidence package. Results in
   `docs/results/phase-c/pc-g1/` (D-44 Proposed).
+- Targeted corrections after the owner's review: 50-digit D-H2 F3 verification (unconfirmed F3
+  is outcome N), truth randomisation of every hidden realisation field with per-field positive
+  controls, erratum E-1 (`docs/research/v06-phase-c-errata.md`). Supplementary evidence in
+  `docs/results/phase-c/pc-g1-supplementary/`; generator outputs unchanged.
 
 ### v0.6 Phase C: definition and registration (PC-G0)
 

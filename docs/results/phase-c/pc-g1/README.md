@@ -35,7 +35,7 @@ No engine, advisor, default scenario, timeline, historical result, protocol docu
 | Criterion | Result | Evidence |
 |---|---|---|
 | Synthetic BEP and Q_ref recomputed by the independent verifier, rel 1e-9 | **PASS** | Generator 1140.418907990135 / 1108.7406049904089 bbl/d; verifier (exact least-squares cubic, 50-digit decimal) 1140.4189079901348 / 1108.7406049904089 bbl/d |
-| Independent verifier agrees on every development well | **PASS** | 850 wells (17 cells × 50), 6,832,991 checks, 0 failures, 0 threshold ties; largest relative difference 1.2e-12 (`verifier_summary.json`) |
+| Independent verifier agrees on every development well | **PASS** | 850 wells (17 cells × 50), 6,832,991 checks, 0 failures, 0 threshold ties; largest relative difference 1.2e-12 (`verifier_summary.json`). Scope: the verifier does **not** re-derive the vibration calibration table; it takes that table from the export as data |
 | Physical validity of every truth curve (V1) and at every simulated operating point | **PASS** | 630,358 operating days: 0 violations of H > 0, P > 0, 0 ≤ η < 1; bounding curves (±3σ) valid; negative control flagged |
 | Exact identity d_tot = w + δ_op − w·δ_op (D-H1, D-H3) | **PASS** | max abs error 3.9e-16 |
 | Severity matching (D-H2 r_L, D-H3 k_e) | **PASS** | max abs error of w(365) − r_w·365: 1.0e-12 (D-H2), 9.2e-13 (D-H3) |
@@ -44,7 +44,7 @@ No engine, advisor, default scenario, timeline, historical result, protocol docu
 | Daily order: no measurement on the event day; monitoring stops | **PASS** | 0 wells with a measurement on or after the event day; 0 wrong counts |
 | Rejection (V1/V2, 20 attempts), generation failure, numerical failure N never an event | **PASS** | unit tests; N is excluded and never counted as an event or as "no false alert" |
 | Import-graph isolation (engines, advisor, exporters, harness) | **PASS** | no `pumpguard.twin` module imports `phasec`; the harness has no truth import, name or attribute; only `oracle.py` and `controls.py` import the generator |
-| Truth randomisation gives byte identity (H6.1, E1) | **PASS** | arms A-def, A-match, A-0.5, A-2: 6 of 6 wells each, 3 donors per well, identical SHA-256 |
+| Truth randomisation gives byte identity (H6.1, E1) | **PASS** | exact inventory: arms A-def, A-match, A-0.5 and A-2, 6 base wells each (the first wells of P2, W2, F2 and R0 with ≥ 200 measured days), 3 donors per well, first 200 days. The other development wells were **not** truth-randomised. Extended to every hidden field in the [supplementary evidence](../pc-g1-supplementary/README.md) |
 | Positive leakage controls are detected | **PASS** | static check reports the leaky engine's truth import and `.params` read; dynamic check: outputs differ under truth randomisation |
 | Oracle confinement | **PASS** | truth reaches an engine only through `oracle.oracle_site` (A-orc); all other arms use the nominal site |
 | Read-only instrumentation (§7.4) | **PASS** | 6 of 6 wells byte-identical with and without; captured particles reproduce the advisor's p̂(365) exactly |
@@ -65,21 +65,24 @@ No engine, advisor, default scenario, timeline, historical result, protocol docu
    analyses must account for this truncation.
 2. **PHDE's bearing-growth clip uses fixed bounds** [1e-4, 0.2] per day (`phde.py`,
    `_bearing_trend`), not the prior's growth range as registration §7.4 states. This is an
-   erratum in a descriptive sentence; no procedure changes. The harness records
+   erratum in a descriptive sentence; no procedure changes. It is recorded separately in
+   [`v06-phase-c-errata.md`](../../../research/v06-phase-c-errata.md) (E-1); the frozen
+   registration is unchanged. The harness records
    `growth_clipped_derived` = (source is "trend" and the value equals one of these bounds),
    labelled *derived*, because the frozen code exposes no clip flag. 0 of 21 trend assessments
    in the sample were clipped.
-3. **A-orc limitation.** The frozen engines take one site at construction. A-orc therefore uses
-   the true as-installed curve with the day-0 well and the day-0 density; later depletion and
-   density changes are not given to it.
-4. **F3 and F4 did not occur** in the 850 development wells (events were F1 and F2 only). The
-   F3 logic and the verifier's 50-digit end check are exercised by constructed test cases only.
-   A D-H2 F3 would be reported by the verifier as unconfirmed (its 50-digit check covers the
-   uniform-wear families).
+3. **A-orc is a partial model oracle.** The frozen engines take one site at construction. A-orc
+   therefore uses the true as-installed curve with the day-0 well and the day-0 density; later
+   depletion and density changes are not given to it.
+4. **Coverage limitation: F3 and F4 did not occur** in the 850 development wells (events were F1
+   and F2 only). The F3 logic and the verifier's 50-digit checks are exercised by constructed
+   known-answer cases only. At `77d17b8` the 50-digit check covered the uniform-wear families
+   only; the D-H2 check was added in the targeted corrections (supplementary evidence).
 5. **Preliminary acceptance rates** (descriptive; the PC-G2 freeze record is the registered
-   report): every cell 1.000 per attempt except W3, 0.877 (7 V1 rejections on u_PI or u_f in
-   57 attempts). Below 90 % means the owner decides before PC-G3 (§3.6), if the PC-G2 record
-   confirms it.
+   report): every cell accepted 50 of 50 attempts except W3, which accepted **50 of 57
+   attempts** (0.877; 7 V1 rejections on u_PI or u_f). Successful well generation was **50 of
+   50 wells** in every cell, W3 included (no generation failure). The formal W3 acceptance
+   decision is deferred to the PC-G2 freeze record; the W3 distributions are not changed.
 
 ## 4. Implementation choices (for review)
 
@@ -113,7 +116,14 @@ Produced by `python scripts/phasec/pc_g1_package.py --wells 50 --iso-wells 6` fr
 `77d17b8` (clean tree), Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, Linux x86-64, runtime 314 s.
 The verifier test for constructed F3 cases was added after the run; no generator code changed.
 
-## 6. Status
+## 6. Targeted corrections (owner review 2026-12-12 18:54Z)
+
+The original run above (commit `77d17b8`, hashes in section 5) is preserved unchanged. The
+corrections and their evidence are separate: [`../pc-g1-supplementary/README.md`](../pc-g1-supplementary/README.md).
+Text in sections 2 and 3 was relabelled as the owner asked (verifier scope, randomisation
+inventory, partial model oracle, coverage limitation, W3 attempts versus wells, erratum).
+
+## 7. Status
 
 PC-G1 closes only by the owner, after this PR is merged and Linux, Windows and arm64 macOS CI
 pass on `main`. PC-G2 (identifiability, precision and the development freeze record) has not
