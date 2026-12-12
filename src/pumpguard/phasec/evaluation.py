@@ -55,10 +55,13 @@ __all__ = [
     "load_archive",
     "run_batch",
     "verify_f3",
+    "f3_event_state",
+    "realisation_fingerprint",
+    "RegenerationMismatch",
 ]
 
 ROOT = Path(__file__).resolve().parents[3]
-F3_VERIFIER = ROOT / "scripts" / "phasec" / "verify_truthgen.py"
+F3_EVENT_VERIFIER = ROOT / "scripts" / "phasec" / "verify_f3_event.py"
 
 #: Registration 6.1 (cell table order) -> inclusive seed-ID ranges.
 PC_G3_SEED_IDS: dict[str, tuple[tuple[int, int], ...]] = {
@@ -174,6 +177,49 @@ def run_arm(r: WellRealisation, arm: str, cfg: GenerationConfig) -> dict[str, An
     }
 
 
+class RegenerationMismatch(RuntimeError):
+    """A well regenerated for the engine stage differs from the first-pass realisation."""
+
+
+def realisation_fingerprint(r: WellRealisation) -> str:
+    """SHA-256 binding a realisation: its summary, every truth series and every measurement.
+    Computed in the first pass and again after regeneration, before any engine runs."""
+    h = hashlib.sha256()
+    h.update(json.dumps(r.summary(), sort_keys=True, default=json_default).encode())
+    for k in sorted(r.truth):
+        h.update(k.encode())
+        h.update(np.ascontiguousarray(r.truth[k], dtype=np.float64).tobytes())
+    h.update(measurement_digest(r).encode())
+    return h.hexdigest()
+
+
+F3_STATE_SCHEMA = "pumpguard.phasec.f3_event_state/1"
+
+
+def f3_event_state(r: WellRealisation) -> dict[str, Any]:
+    """The archived event state of a provisional F3 well, as the key-free verifier reads
+    it: physical parameters, event day, degradation state on that day and T_mon. Holds no
+    entropy and nothing derived from it beyond the realisation itself."""
+    assert r.event is not None and "F3" in r.event.causes and r.params is not None
+    d = r.event.day
+    return {
+        "well": f"{r.cell}/{r.well_seed_id}",
+        "cell": r.cell,
+        "well_seed_id": r.well_seed_id,
+        "event_day": d,
+        "provisional_causes": list(r.event.causes),
+        "params": {k: _num(v) for k, v in asdict(r.params).items()},
+        "state": {"w": _num(r.truth["w"][d]), "kappa": _num(r.truth["kappa"][d])},
+        "t_mon": r.config.t_mon,
+    }
+
+
+def canonical_sha256(rec: dict[str, Any]) -> str:
+    return hashlib.sha256(
+        json.dumps(rec, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
 def evaluate_well(
     streams: WellStreams,
     cell: str,
@@ -181,20 +227,30 @@ def evaluate_well(
     *,
     t_mon: int = T_MON_FROZEN,
     f3_confirmed: bool | None = None,
+    expected_fingerprint: str | None = None,
+    gen_cfg: GenerationConfig | None = None,
 ) -> dict[str, Any]:
     """Generate one well, apply the F3 verdict, run every arm, return its archive record.
 
     ``f3_confirmed`` is the independent verifier's verdict for a well whose event includes
     F3 (None = no verdict); an unconfirmed F3 is outcome N and no arm is run.
+    ``expected_fingerprint`` is the first-pass :func:`realisation_fingerprint`; a
+    regenerated well that differs raises :class:`RegenerationMismatch` before any engine
+    runs. ``gen_cfg`` replaces the registered configuration in tests only (the registered
+    runner refuses it).
     """
-    cfg = GenerationConfig(t_mon=t_mon)
+    cfg = gen_cfg if gen_cfg is not None else GenerationConfig(t_mon=t_mon)
     r = generate_well(streams, cell, cfg)
+    fp = realisation_fingerprint(r)
+    if expected_fingerprint is not None and fp != expected_fingerprint:
+        raise RegenerationMismatch(f"{cell}/{streams.well_seed_id}: regenerated well differs")
     has_f3 = r.event is not None and "F3" in r.event.causes
     if has_f3:
-        r = apply_f3_verification(r, f3_confirmed)
+        r = apply_f3_verification(r, bool(f3_confirmed))
     rec: dict[str, Any] = r.summary()
     rec["stream_label"] = r.stream_label
-    rec["f3_verdict"] = f3_confirmed if has_f3 else None
+    rec["realisation_sha256"] = fp
+    rec["f3_verdict"] = bool(f3_confirmed) if has_f3 else None
     rec["true_onset_day"] = None if r.params is None else r.params.onset_day
     rec["true_growth"] = None if r.params is None else r.params.growth
     if r.status != "valid":
@@ -209,36 +265,84 @@ def evaluate_well(
     return rec
 
 
-def generate_only(streams: WellStreams, cell: str, t_mon: int = T_MON_FROZEN) -> WellRealisation:
-    return generate_well(streams, cell, GenerationConfig(t_mon=t_mon))
+def generate_only(
+    streams: WellStreams,
+    cell: str,
+    t_mon: int = T_MON_FROZEN,
+    gen_cfg: GenerationConfig | None = None,
+) -> WellRealisation:
+    cfg = gen_cfg if gen_cfg is not None else GenerationConfig(t_mon=t_mon)
+    return generate_well(streams, cell, cfg)
+
+
+#: The only verdict that confirms an F3; every other verdict, and any absent, duplicated,
+#: malformed or mismatched entry, is outcome N.
+F3_CONFIRMED = "confirmed"
 
 
 def verify_f3(
-    wells: list[WellRealisation], runner: Callable[..., Any] = subprocess.run
-) -> dict[tuple[str, int], bool]:
-    """Independent 50-digit verification (scripts/phasec/verify_truthgen.py, no pumpguard
-    import) of every well with an F3 event. Returns (cell, seed ID) -> confirmed. A verifier
-    failure on a well, or no verdict, counts as not confirmed (outcome N)."""
-    if not wells:
-        return {}
+    states: list[dict[str, Any]],
+    nominal: dict[str, float],
+    runner: Callable[..., Any] = subprocess.run,
+) -> tuple[dict[tuple[str, int], bool], dict[str, Any]]:
+    """Key-free independent verification of provisional F3 events (registration 3.4/3.5).
+
+    ``states`` are :func:`f3_event_state` records. They go to
+    ``scripts/phasec/verify_f3_event.py`` (run with ``python -I``, no package import, no
+    key). A well is confirmed only by exactly one well-specific verdict ``confirmed``
+    whose echoed input hash equals the hash of the state sent. Returns (cell, seed ID) ->
+    confirmed, and the evidence (inputs, raw verifier output, per-well decision)."""
+    sent = {(s["cell"], s["well_seed_id"]): s for s in states}
+    if len(sent) != len(states):
+        raise ValueError("duplicate F3 state records")
+    evidence: dict[str, Any] = {
+        "verifier": "scripts/phasec/verify_f3_event.py (no pumpguard import, no key)",
+        "inputs": {"schema": F3_STATE_SCHEMA, "nominal": nominal, "wells": states},
+        "input_sha256": {f"{c}/{s}": canonical_sha256(v) for (c, s), v in sent.items()},
+    }
+    if not states:
+        evidence.update(raw_output=None, decisions={})
+        return {}, evidence
+    raw: Any = None
     with tempfile.TemporaryDirectory() as d:
-        exp = Path(d) / "f3.json.gz"
-        with gzip.open(exp, "wt", encoding="utf-8") as fh:
-            json.dump(export_document(wells), fh)
-        out = Path(d) / "v.json"
-        runner(
-            [sys.executable, "-I", str(F3_VERIFIER), str(exp), "--out", str(out)],
+        inp = Path(d) / "states.json"
+        inp.write_text(json.dumps(evidence["inputs"], sort_keys=True), encoding="utf-8")
+        out = Path(d) / "verdicts.json"
+        proc = runner(
+            [sys.executable, "-I", str(F3_EVENT_VERIFIER), str(inp), "--out", str(out)],
             capture_output=True,
             text=True,
         )
-        summ = json.loads(out.read_text()) if out.exists() else None
-    if summ is None:
-        return {(r.cell, r.well_seed_id): False for r in wells}
-    bad = set(summ["f3_unconfirmed_to_be_classed_N"])
-    clean = summ["failures"] == 0  # any verifier disagreement: no F3 is confirmed
-    return {
-        (r.cell, r.well_seed_id): clean and f"{r.cell}/{r.well_seed_id}" not in bad for r in wells
-    }
+        evidence["returncode"] = getattr(proc, "returncode", None)
+        try:
+            raw = json.loads(out.read_text(encoding="utf-8")) if out.exists() else None
+        except ValueError:
+            raw = None
+    evidence["raw_output"] = raw
+    entries = raw.get("verdicts") if isinstance(raw, dict) else None
+    by_well: dict[str, list[Any]] = {}
+    for e in entries if isinstance(entries, list) else []:
+        if isinstance(e, dict) and isinstance(e.get("well"), str):
+            by_well.setdefault(e["well"], []).append(e)
+    verdicts: dict[tuple[str, int], bool] = {}
+    decisions: dict[str, str] = {}
+    for (c, s), st in sent.items():
+        tag = f"{c}/{s}"
+        es = by_well.get(tag, [])
+        if evidence["returncode"] != 0 or raw is None:
+            why = "verifier failed or wrote no output"
+        elif len(es) != 1:
+            why = "no verdict" if not es else "duplicated verdict"
+        elif es[0].get("input_sha256") != evidence["input_sha256"][tag]:
+            why = "verdict bound to a different input"
+        elif es[0].get("verdict") != F3_CONFIRMED:
+            why = f"verdict {es[0].get('verdict')!r}"
+        else:
+            why = F3_CONFIRMED
+        verdicts[(c, s)] = why == F3_CONFIRMED
+        decisions[tag] = why if why == F3_CONFIRMED else f"N ({why})"
+    evidence["decisions"] = decisions
+    return verdicts, evidence
 
 
 def json_default(o: Any) -> Any:
@@ -250,16 +354,28 @@ def json_default(o: Any) -> Any:
 # ------------------------------------------------------------------ batch runner
 
 
-def _gen_job(job: tuple[WellStreams, str, int]) -> tuple[str, int, WellRealisation | None]:
-    streams, cell, t_mon = job
-    r = generate_only(streams, cell, t_mon)
+GenJob = tuple[Any, ...]
+
+
+def _gen_job(job: GenJob) -> tuple[str, int, str, dict[str, Any] | None]:
+    streams, cell, t_mon, gen_cfg = job
+    r = generate_only(streams, cell, t_mon, gen_cfg)
     has_f3 = r.event is not None and "F3" in r.event.causes
-    return cell, streams.well_seed_id, r if has_f3 else None
+    state = f3_event_state(r) if has_f3 else None
+    return cell, streams.well_seed_id, realisation_fingerprint(r), state
 
 
-def _eval_job(job: tuple[WellStreams, str, tuple[str, ...], int, bool | None]) -> dict[str, Any]:
-    streams, cell, arms, t_mon, verdict = job
-    return evaluate_well(streams, cell, arms, t_mon=t_mon, f3_confirmed=verdict)
+def _eval_job(job: tuple[Any, ...]) -> dict[str, Any]:
+    streams, cell, arms, t_mon, verdict, fp, gen_cfg = job
+    return evaluate_well(
+        streams,
+        cell,
+        arms,
+        t_mon=t_mon,
+        f3_confirmed=verdict,
+        expected_fingerprint=fp,
+        gen_cfg=gen_cfg,
+    )
 
 
 def sha256_file(path: Path) -> str:
@@ -268,6 +384,11 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _write_json(path: Path, obj: Any) -> None:
+    path.write_text(json.dumps(obj, indent=1, sort_keys=True, default=json_default) + "\n",
+                    encoding="utf-8")  # fmt: skip
 
 
 def run_batch(
@@ -279,68 +400,64 @@ def run_batch(
     t_mon: int = T_MON_FROZEN,
     workers: int = 4,
     log: Callable[[str], None] = print,
+    gen_cfg: GenerationConfig | None = None,
+    verifier_runner: Callable[..., Any] = subprocess.run,
 ) -> dict[str, Any]:
     """Generate every well, verify F3 independently, run every arm, write the archive.
 
-    Archive: ``wells_<cell>.jsonl.gz`` (one record per generated well, in seed order) and
-    ``f3_verification.json``. Returns the timing and the F3 verdicts. The caller writes the
-    manifest. Nothing written here contains key material: streams never serialise their
-    entropy, and records hold seed IDs and stream labels only.
+    First pass: generate every well, record its :func:`realisation_fingerprint` and, for a
+    provisional F3, its event state; write ``first_pass.json`` and verify F3 (key-free) into
+    ``f3_verification.json`` **before** any engine runs. Second pass: regenerate each well,
+    check its fingerprint against the first pass, apply the verdict (unconfirmed F3 = N),
+    run the arms; write ``wells_<cell>.jsonl.gz`` per cell as soon as it is complete, so an
+    interruption leaves the finished cells on disk. Nothing written here contains key
+    material: streams never serialise their entropy.
     """
     import time
     from multiprocessing import Pool
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    jobs = [(streams_for(s), c, t_mon) for c, seeds in plan.items() for s in seeds]
+    jobs = [(streams_for(s), c, t_mon, gen_cfg) for c, seeds in plan.items() for s in seeds]
     t0 = time.time()
     pool = Pool(workers) if workers > 1 else None
     pmap = pool.map if pool is not None else (lambda f, it, chunksize=1: list(map(f, it)))
     try:
         gen = pmap(_gen_job, jobs, chunksize=4)
         t_gen = time.time() - t0
-        f3_wells = [r for _, _, r in gen if r is not None]
-        verdicts = verify_f3(f3_wells)
-        log(
-            f"generation {t_gen:.1f} s; F3 wells {len(f3_wells)}, confirmed "
-            f"{sum(verdicts.values())}"
-        )
-        ejobs = [
-            (streams_for(s), c, tuple(arms), t_mon, verdicts.get((c, s)))
-            for c, seeds in plan.items()
-            for s in seeds
-        ]
+        fps = {(c, s): fp for c, s, fp, _ in gen}
+        states = [st for *_, st in gen if st is not None]
+        _write_json(out_dir / "first_pass.json", {
+            "wells": [[c, s, fp] for (c, s), fp in fps.items()],
+            "f3_event_states": states,
+        })  # fmt: skip
+        nom = export_document([])["nominal"]
+        verdicts, evidence = verify_f3(states, nom, verifier_runner)
+        _write_json(out_dir / "f3_verification.json", evidence)
+        log(f"generation {t_gen:.1f} s; F3 wells {len(states)}, confirmed {sum(verdicts.values())}")
         t1 = time.time()
-        recs = pmap(_eval_job, ejobs, chunksize=1)
+        n_done = 0
+        for c, seeds in plan.items():
+            ejobs = [
+                (streams_for(s), c, tuple(arms), t_mon, verdicts.get((c, s)), fps[(c, s)], gen_cfg)
+                for s in seeds
+            ]
+            recs = pmap(_eval_job, ejobs, chunksize=1)
+            tmp = out_dir / f"wells_{c}.jsonl.gz.partial"
+            with gzip.open(tmp, "wt", encoding="utf-8") as fh:
+                for rec in recs:
+                    fh.write(json.dumps(rec, sort_keys=True, default=json_default) + "\n")
+            tmp.replace(out_dir / f"wells_{c}.jsonl.gz")
+            n_done += len(recs)
         t_eval = time.time() - t1
     finally:
         if pool is not None:
             pool.close()
             pool.join()
-    by_cell: dict[str, list[dict[str, Any]]] = {c: [] for c in plan}
-    for rec in recs:
-        by_cell[rec["cell"]].append(rec)
-    for c, rs in by_cell.items():
-        with gzip.open(out_dir / f"wells_{c}.jsonl.gz", "wt", encoding="utf-8") as fh:
-            for rec in rs:
-                fh.write(json.dumps(rec, sort_keys=True, default=json_default) + "\n")
-    (out_dir / "f3_verification.json").write_text(
-        json.dumps(
-            {
-                "f3_wells": [f"{c}/{s}" for (c, s) in verdicts],
-                "confirmed": [f"{c}/{s}" for (c, s), v in verdicts.items() if v],
-                "verifier": "scripts/phasec/verify_truthgen.py (no pumpguard import)",
-            },
-            indent=1,
-            sort_keys=True,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    log(f"engines {t_eval:.1f} s for {len(recs)} wells x {len(arms)} arms")
+    log(f"engines {t_eval:.1f} s for {n_done} wells x {len(arms)} arms")
     return {
         "seconds_generation": t_gen,
         "seconds_engines": t_eval,
-        "f3_wells": len(f3_wells),
+        "f3_wells": len(states),
         "f3_confirmed": sum(verdicts.values()),
     }
 
