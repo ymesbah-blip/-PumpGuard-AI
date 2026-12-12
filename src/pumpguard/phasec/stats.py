@@ -109,7 +109,7 @@ def cluster_bootstrap(
     }
     arr = np.asarray(vals)
     for lv in levels:
-        key = f"{round(lv * 100)}"
+        key = f"{lv * 100:g}"
         if not out["estimable"]:
             out[key] = None
             continue
