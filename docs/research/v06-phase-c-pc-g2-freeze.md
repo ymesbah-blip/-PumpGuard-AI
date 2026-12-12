@@ -1,6 +1,8 @@
 # v0.6 Phase C: PC-G2 development freeze record
 
-> **Status: Proposed (D-45).** It takes effect only when the owner approves and merges it.
+> **Status: Decided (D-45), 2026-12-12.** The owner accepted the PC-G2 results and D-45 at
+> 21:08Z; PR #50 merged as `987d703`; CI run 49028031959 on `main` passed on Linux, Windows and
+> arm64 macOS. PC-G3 and PC-G4 remain unauthorised.
 >
 > **Owner decisions, 2026-12-12 20:58Z** (decision card, "Accept all as recommended"):
 > W3 acceptance of 87.7 % accepted with the distributions unchanged; **H5.2-PHDE declared
