@@ -1,0 +1,15 @@
+clean-env: /mnt/attach/project-files entries=0 at 2026-12-12T12:09:28Z
+suite exit 0
+verifier exit 0
+{
+ "c1_curves": 200,
+ "c1_flag_eta_max_at_boundary": 0,
+ "c1_rejected": 0,
+ "operating_point_outcomes": {
+  "unique": 2200,
+  "none_pump_head_below_system": 200
+ },
+ "operating_point_flags": {},
+ "properties_failed": 0
+}
+verifier: PASS (65 check groups, 0 failed)
