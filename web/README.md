@@ -116,5 +116,5 @@ public even when the repository is private. Before the first run, enable Pages o
 | `js/model.js` | timeline adapter: schema 3, schema 2 (PHDE or Kalman) and schema 1 (legacy) into one view model; `splitTruth` keeps simulator truth apart (see `docs/twin-timeline-schema.md`) |
 | `js/evidence.js` | the per-component evidence panel and its charts |
 | `js/main.js` | runs, playback, dashboard, labels, selection, decisions |
-| `data/*.json` | the committed runs (`pumpguard twin run`, seed 7; checked by `tests/test_twin.py`) |
+| `data/*.json` | the committed runs (`pumpguard twin run`, seed 7, twin using the independent default prior since A5; checked by `tests/test_twin.py`) |
 | `vendor/three.bundle.min.js` | Three.js r187 + OrbitControls, bundled and minified with esbuild (MIT, see `three.LICENSE`) |

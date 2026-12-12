@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 from .._version import __version__
+from .a4_prior import A4_INDEPENDENT_PRIOR
 from .advisor import RUL_INTERVAL, Advice, AdvisorConfig, DegradationBelief, WorkoverAdvisor
 from .decisions import DecisionLog, SimulatedOperator
 from .economics import Economics
@@ -111,7 +112,10 @@ class TwinScenario:
     unit: int = 0
     site: EspSite = field(default_factory=EspSite)
     prior: FleetPrior = field(default_factory=FleetPrior)
-    twin_prior: FleetPrior | None = None
+    #: What the twin believes about the fleet. Default: the independent prior registered and
+    #: tested in A4 (D-35). The simulator's own prior (``prior``) reaches the twin only when it
+    #: is passed here explicitly, as in the oracle arm of the A4 research comparison.
+    twin_prior: FleetPrior = field(default_factory=lambda: A4_INDEPENDENT_PRIOR)
     economics: Economics = field(default_factory=Economics)
     noise: SensorNoise = field(default_factory=SensorNoise)
     advisor: AdvisorConfig = field(default_factory=AdvisorConfig)
@@ -129,10 +133,15 @@ class TwinScenario:
 
     @property
     def assumed_prior(self) -> FleetPrior:
-        """What the twin believes about the fleet (by default, the truth)."""
-        return self.twin_prior if self.twin_prior is not None else self.prior
+        """What the twin believes about the fleet (``twin_prior``; never an implicit fallback)."""
+        return self.twin_prior
 
     def __post_init__(self) -> None:
+        if not isinstance(self.twin_prior, FleetPrior):
+            raise TypeError(
+                "twin_prior must be a FleetPrior; there is no fallback to the simulator's prior "
+                "(pass scenario.prior explicitly for the oracle comparison)"
+            )
         if self.days < 1:
             raise ValueError("days must be >= 1")
         if self.recalibration_days < 0 or self.advise_every_days < 1:

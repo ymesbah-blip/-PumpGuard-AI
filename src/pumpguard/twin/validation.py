@@ -40,11 +40,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .a4_prior import A4_INDEPENDENT_PRIOR
 from .advisor import RUL_INTERVAL, AdvisorConfig, DegradationBelief, WorkoverAdvisor
 from .economics import Economics
 from .estimator import TwinEstimator
 from .phde import PhdeConfig, PhdeEngine
-from .plant import EspPlant, PumpLife, SensorDrift
+from .plant import EspPlant, FleetPrior, PumpLife, SensorDrift
 from .simulation import DISCLAIMER
 
 __all__ = [
@@ -233,8 +234,13 @@ def evaluate_engines(
     n_boot: int = 2000,
     cases: tuple[str, ...] = CASES,
     advisor: AdvisorConfig | None = None,
+    prior: FleetPrior = A4_INDEPENDENT_PRIOR,
 ) -> EngineComparison:
-    """Run both engines on ``n_wells`` wells of every case and score them."""
+    """Run both engines on ``n_wells`` wells of every case and score them.
+
+    ``prior`` is what the engines and the advisor believe about the fleet: the independent prior
+    by default (A4, D-35). The simulator's own prior is used only if passed explicitly.
+    """
     if n_wells < 2:
         raise ValueError("n_wells must be >= 2")
     adv_cfg = advisor or AdvisorConfig(n_particles=300)
@@ -249,7 +255,7 @@ def evaluate_engines(
             plant = EspPlant(
                 seed=args["seed"], unit=args["unit"], first_life=args["life"], drifts=args["drifts"]
             )
-            pr = plant.prior
+            pr = prior
             ph = PhdeEngine(plant.site, pr, plant.calibration, trip_wear=plant.table.trip_wear,
                             config=PhdeConfig())  # fmt: skip
             raw = PhdeEngine(plant.site, pr, plant.calibration, trip_wear=plant.table.trip_wear,

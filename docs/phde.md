@@ -204,6 +204,11 @@ nothing is repaired during a run. Simulator truth is used **only** to score. Ful
 | best calendar in hindsight (180 days) | $929 k | 0.14 | 0 | $118 k [$61 k, $181 k] |
 | run to failure | $1,465 k | 0.47 | 0 | $653 k [$521 k, $807 k] |
 
+> **Prior used by these archived results.** They were produced before Phase A item A5, when the
+> twin used the simulator's own fleet prior by default (the oracle). Since A5 the default is
+> the independent prior tested in A4 (D-35). These archived results were not rerun; see
+> [`research/v06-phase-a-report.md`](research/v06-phase-a-report.md).
+
 **The PHDE-driven twin is clearly more expensive than the Kalman twin in this simulator**, by
 about $25 k per well per year. The breakdown is the price of its hydraulic inspections: about
 1.2 per well-year at $5 k plus half a day of production (≈ $15 k at the placeholder prices),

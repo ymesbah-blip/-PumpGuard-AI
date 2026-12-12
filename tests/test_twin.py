@@ -410,7 +410,23 @@ def test_mismatched_prior_reaches_twin_only():
     assert "wrong on purpose" in res.to_markdown()
     sc = replace(TwinScenario(days=10), twin_prior=MISMATCHED_PRIOR)
     assert sc.assumed_prior is MISMATCHED_PRIOR
-    assert TwinScenario().assumed_prior == FleetPrior()
+    assert res.twin_prior == "mismatched"
+
+
+def test_independent_prior_is_the_default_and_oracle_only_explicit():
+    """A5 (D-35 section 3.3): no implicit fallback from the twin to the simulator's prior."""
+    from pumpguard.twin.a4_prior import A4_INDEPENDENT_PRIOR
+
+    sc = TwinScenario()
+    assert sc.twin_prior == A4_INDEPENDENT_PRIOR
+    assert sc.assumed_prior == A4_INDEPENDENT_PRIOR
+    assert sc.assumed_prior != sc.prior
+    for name in ("story", "wear", "drift", "bearing"):
+        assert TwinScenario.named(name, days=10).assumed_prior == A4_INDEPENDENT_PRIOR
+    oracle = replace(sc, twin_prior=sc.prior)  # the oracle prior only as an explicit argument
+    assert oracle.assumed_prior is sc.prior
+    with pytest.raises(TypeError, match="no fallback"):
+        TwinScenario(twin_prior=None)  # type: ignore[arg-type]
 
 
 # Each committed viewer file and the `pumpguard twin run` arguments that produce it.

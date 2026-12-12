@@ -62,7 +62,7 @@ def truth_document(scenario: TwinScenario, result: UnitResult) -> dict[str, Any]
             "first_life": asdict(sc.first_life) if sc.first_life else None,
             "drifts": [asdict(d) for d in sc.drifts],
             "prior": asdict(sc.prior),
-            "twin_prior_differs_from_truth": sc.twin_prior is not None,
+            "twin_prior_differs_from_truth": sc.twin_prior != sc.prior,
         },
         "summary": result.summary(),
         "days": result.truth_days,

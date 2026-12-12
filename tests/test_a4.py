@@ -271,3 +271,25 @@ def test_outputs_and_manifest(tiny, tmp_path):
     assert doc["identity_ok"] is True
     assert doc["priors"]["I"]["onset_mean_days"] == 800.0
     assert Path(paths["markdown"]).read_text().startswith("# A4")
+
+
+def test_day_counts_use_only_observed_days():
+    """Regression for erratum D-38: days after a well's failure are not eligible."""
+    import pandas as pd
+
+    rows = []
+    for arm in ("O", "I"):
+        rows += [
+            {"well": 0, "day": d, "arm": arm, "phde_wear": 0.01, "true_wear": 0.0}
+            for d in (1, 2, 3)
+        ]
+        rows += [{"well": 1, "day": 1, "arm": arm, "phde_wear": None, "true_wear": 0.0}]
+    r = a4._well_mae(pd.DataFrame(rows), "phde", "wear", [0, 1])
+    assert r["counts"] == {
+        "eligible_days": 4,
+        "available_days_O": 3,
+        "missing_days_O": 1,
+        "available_days_I": 3,
+        "missing_days_I": 1,
+        "paired_days": 3,
+    }
