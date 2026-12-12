@@ -1,0 +1,19 @@
+R0: 50 wells in 4.4 s
+P2: 50 wells in 3.4 s
+W2: 50 wells in 3.3 s
+F2: 50 wells in 3.6 s
+N2: 50 wells in 11.3 s
+H3: 50 wells in 65.6 s
+B2: 50 wells in 3.1 s
+P1: 50 wells in 3.5 s
+P3: 50 wells in 3.7 s
+W1: 50 wells in 3.8 s
+W3: 50 wells in 3.3 s
+F1: 50 wells in 3.5 s
+F3: 50 wells in 3.0 s
+H2: 50 wells in 20.4 s
+B3: 50 wells in 3.8 s
+C2: 50 wells in 65.9 s
+N0: 50 wells in 11.9 s
+verifier: exit 0 in 38.9 s: {"result": "PASS", "wells_checked": 850, "checks": 6832991, "failures": 0}
+{"verifier": "PASS", "runtime_s": 314.2}
