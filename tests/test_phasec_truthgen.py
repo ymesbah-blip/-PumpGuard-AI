@@ -455,3 +455,17 @@ def test_model_module_constants() -> None:
     assert model.N_STAGES == 250
     assert model.N_REF_RPM == 3500.0
     assert model.N_CURVE_RPM == 3600.0
+
+
+def test_verifier_confirms_absence_of_an_operating_point_in_50_digits() -> None:
+    """F3 needs the verifier's 50-digit end check (section 3.4). No F3 occurred on the
+    development wells, so the check is exercised on a constructed case and its control."""
+    v = _verifier_module()
+    m = v.Model(v.nominal_values())
+    p = dict.fromkeys(("a_h", "a_q", "e_p", "u_pi", "r_d_bar_per_30d", "u_f", "g_rho"), 0.0)
+    wl = v.well_day(p, 0, 730)
+    assert v.decimal_ends_confirm_no_root(m, p, 0.3, wl, 3500.0) is True
+    assert v.decimal_ends_confirm_no_root(m, p, 1.0, wl, 3500.0) is False
+    well = well_on_day(_gen(0, "R0", 2).params, 0, CFG)
+    assert isinstance(solve_uniform(AsInstalledCurve(), 0.3, well, N_REF_RPM), NoOperatingPoint)
+    assert not isinstance(solve_uniform(AsInstalledCurve(), 1.0, well, N_REF_RPM), NoOperatingPoint)

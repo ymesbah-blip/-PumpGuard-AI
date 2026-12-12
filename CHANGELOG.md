@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: truth generator (PC-G1, proposed for closure)
+
+- `pumpguard.phasec`: synthetic truth generator of the Phase C registration (mismatch M0–M3,
+  degradation D-H1–H3 and D-M1–M3, events F1–F4, V1/V2 rejection, numerical failures), a runner
+  of the frozen engines on measurements only, the A-orc site builder and the isolation controls.
+  Development seeds only; no engine, advisor or default changes.
+- `scripts/phasec/verify_truthgen.py`: independent verifier (no package import).
+  `scripts/phasec/pc_g1_package.py`: evidence package. Results in
+  `docs/results/phase-c/pc-g1/` (D-44 Proposed).
+
 ### v0.6 Phase C: definition and registration (PC-G0)
 
 - `docs/research/v06-phase-c.md` and `docs/research/v06-phase-c-registration.md`: synthetic
