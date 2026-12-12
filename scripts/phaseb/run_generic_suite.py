@@ -51,7 +51,17 @@ from pumpguard.synthetic_curves import (
     generate_c1,
     illustrative_esp_with_power,
 )
-from pumpguard.units import STANDARD_GRAVITY
+from pumpguard.units import (
+    STANDARD_GRAVITY,
+    bar_to_pa,
+    bpd_to_m3s,
+    ft_to_m,
+    m3s_to_bpd,
+    m_to_ft,
+    pa_to_bar,
+    pa_to_psi,
+    psi_to_pa,
+)
 
 FREQUENCIES_HZ = (40.0, 50.0, 60.0, 70.0)
 GRID_POINTS = 1000
@@ -150,7 +160,7 @@ def properties(curves: list[C1Params]) -> dict[str, Any]:
     h_c0 = c0.stage_head_m(pw.q_r_m3_s, c0.reference_speed_rpm)
     entries.append(("C0", c0, pw.q_r_m3_s, h_c0, pw.p0_w, c0.flow_m3_s[-1] / pw.q_r_m3_s))
 
-    for name, pump, _q_s, h_s, p_s, x_end in entries:
+    for name, pump, q_s, h_s, p_s, x_end in entries:
         n_ref = pump.reference_speed_rpm
         omega_ref = 2 * math.pi * n_ref / 60
         t_s = p_s / omega_ref
@@ -242,27 +252,61 @@ def properties(curves: list[C1Params]) -> dict[str, Any]:
                 agree(dp1, 1000.0 * STANDARD_GRAVITY * pump.head_m(q, n_ref), 1e-12, 1e-12 * dp_s),
                 0.0,
             )
-        if name in ("C1-0", "C0"):
-            stage250 = (
-                c1_pump_curve(curves[0], n_stages=250)
-                if name == "C1-0"
-                else illustrative_esp_with_power(n_stages=250)
+        # stages (corrective PR): every curve, both bases, all frequencies
+        stage250 = (
+            c1_pump_curve(curves[int(name.split("-")[1])], n_stages=250)
+            if name.startswith("C1")
+            else illustrative_esp_with_power(n_stages=250)
+        )
+        for f in FREQUENCIES_HZ:
+            for basis in ("frequency_ratio", "rpm_ratio"):
+                n2 = (
+                    speed_from_frequency(f, F_REF_HZ, n_ref)
+                    if basis == "frequency_ratio"
+                    else n_ref * speed_ratio("rpm_ratio", F_REF_HZ, f)
+                )
+                for q in probe * (n2 / n_ref):
+                    h1, h250 = pump.head_m(q, n2), stage250.head_m(q, n2)
+                    p1, p250 = pump.power_w(q, n2), stage250.power_w(q, n2)
+                    record("stages_head", agree(h250, 250 * h1, 1e-12, 250e-12 * h_s), 0.0)
+                    record("stages_power", agree(p250, 250 * p1, 1e-12, 250e-12 * p_s), 0.0)
+                    record(
+                        "stages_efficiency",
+                        agree(stage250.efficiency(q, n2), pump.efficiency(q, n2), 1e-12, 1e-12),
+                        0.0,
+                    )
+        # units (corrective PR): SI round trips of this curve's flows, heads and pressures
+        for q in probe:
+            h = pump.stage_head_m(q, n_ref)
+            dp = pump.pressure_rise_pa(q, n_ref)
+            record(
+                "units_flow_bpd_round_trip",
+                agree(bpd_to_m3s(m3s_to_bpd(q)), q, 1e-12, 1e-12 * q_s),
+                0.0,
             )
-            for q in probe:
-                record(
-                    "stages_head",
-                    agree(
-                        stage250.head_m(q, n_ref), 250 * pump.head_m(q, n_ref), 1e-12, 1e-12 * h_s
-                    ),
-                    0.0,
-                )
-                record(
-                    "stages_power",
-                    agree(
-                        stage250.power_w(q, n_ref), 250 * pump.power_w(q, n_ref), 1e-12, 1e-12 * p_s
-                    ),
-                    0.0,
-                )
+            record(
+                "units_head_ft_round_trip", agree(ft_to_m(m_to_ft(h)), h, 1e-12, 1e-12 * h_s), 0.0
+            )
+            record(
+                "units_pressure_bar_round_trip",
+                agree(bar_to_pa(pa_to_bar(dp)), dp, 1e-12, 1e-12 * dp_s),
+                0.0,
+            )
+            record(
+                "units_pressure_psi_round_trip",
+                agree(psi_to_pa(pa_to_psi(dp)), dp, 1e-12, 1e-12 * dp_s),
+                0.0,
+            )
+            record(
+                "units_head_pressure_consistency",
+                agree(
+                    dp / (RHO_REF_KG_M3 * STANDARD_GRAVITY),
+                    pump.head_m(q, n_ref),
+                    1e-12,
+                    1e-12 * h_s,
+                ),
+                0.0,
+            )
         _ = x_end
     for d in out.values():
         d["status"] = "PASS" if d["failed"] == 0 else "FAIL"
@@ -473,25 +517,34 @@ def c1_values(curves: list[C1Params]) -> list[dict[str, Any]]:
     rows = []
     for p in curves:
         pump = c1_pump_curve(p)
+        pump250 = c1_pump_curve(p, n_stages=250)
         for f in FREQUENCIES_HZ:
-            n2 = speed_from_frequency(f, F_REF_HZ, N_REF_RPM)
-            lo, hi = pump.flow_range_m3_s(n2)
-            for q in np.linspace(lo, hi, VALUE_POINTS):
-                q = float(q)
-                rows.append(
-                    {
-                        "curve": p.index,
-                        "frequency_hz": f,
-                        "speed_rpm": n2,
-                        "flow_m3_s": q,
-                        "head_m": pump.stage_head_m(q, n2),
-                        "power_w": pump.stage_power_w(q, n2),
-                        "power_w_rho850": pump.stage_power_w(q, n2, 850.0),
-                        "efficiency": pump.efficiency(q, n2),
-                        "torque_nm": pump.torque_nm(q, n2),
-                        "pressure_rise_pa": pump.pressure_rise_pa(q, n2),
-                    }
-                )
+            for basis in ("frequency_ratio", "rpm_ratio"):
+                if basis == "frequency_ratio":
+                    n2 = speed_from_frequency(f, F_REF_HZ, N_REF_RPM)
+                else:
+                    n2 = N_REF_RPM * speed_ratio("rpm_ratio", F_REF_HZ, f)
+                lo, hi = pump.flow_range_m3_s(n2)
+                for q in np.linspace(lo, hi, VALUE_POINTS):
+                    q = float(q)
+                    rows.append(
+                        {
+                            "curve": p.index,
+                            "basis": basis,
+                            "frequency_hz": f,
+                            "speed_rpm": n2,
+                            "flow_m3_s": q,
+                            "head_m": pump.stage_head_m(q, n2),
+                            "power_w": pump.stage_power_w(q, n2),
+                            "power_w_rho850": pump.stage_power_w(q, n2, 850.0),
+                            "efficiency": pump.efficiency(q, n2),
+                            "torque_nm": pump.torque_nm(q, n2),
+                            "pressure_rise_pa": pump.pressure_rise_pa(q, n2),
+                            "pressure_rise_pa_rho850": pump.pressure_rise_pa(q, n2, 850.0),
+                            "head_m_250_stages": pump250.head_m(q, n2),
+                            "power_w_250_stages": pump250.power_w(q, n2),
+                        }
+                    )
     return rows
 
 

@@ -83,3 +83,29 @@ but is never used as a working-pressure limit.
 
 The registered run and its evidence are in
 [`results/phase-b/g1/`](results/phase-b/g1/README.md).
+
+## Corrective changes after the registered PB-G1 execution
+
+The registered execution ran at commit `b712355`. Its outputs in `docs/results/phase-b/g1/`
+are preserved unchanged. The owner's evidence review (2026-12-12) found these issues; they were
+corrected afterwards, and the registered outputs were not regenerated:
+
+1. **Critical-point polish (registration conformance).** The package now polishes each
+   eigenvalue candidate for a critical point with the registered safeguarded iteration
+   (`polish_root`: bracketed, bisection fallback) on the nearest sign change of r′. Signs count
+   only where |r′| > e′. A candidate without a resolved sign change is kept only if
+   |r′(t)| ≤ e′(t), which means a zero of r′ at double precision. Otherwise it is dropped: a
+   near-real complex pair is not a critical point. The registered version used an unbracketed,
+   guarded Newton step.
+2. **Verifier double-root rule (decision 16).** The verifier treats a quadratic as having a
+   double root when its vertex value is within its own evaluation bound, which is the same
+   double-precision criterion that the specification uses everywhere else. The old discriminant
+   bound is no longer used. With changes 1 and 2, package and verifier agree on all 1,500 seeded
+   near-degenerate test polynomials and on an inflection sweep. Before these changes, a
+   constructed near-degenerate sweep produced disagreements (about 6 in 5,000).
+3. **B3 coverage.** The suite now checks stage scaling on every curve, under both speed bases
+   and at every frequency. It also checks SI unit round trips. The verifier recomputes the
+   250-stage values, the Δp density scaling and both speed bases. Supplementary tests check
+   affinity, torque, density and stages on the full 1,000-point grid for C1 curves 0, 1, 100
+   and 199 and for C0. They are labelled supplementary: they are not part of the registered
+   execution, and the 200-curve suite has not been rerun with them.
