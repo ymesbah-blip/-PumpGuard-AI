@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: development freeze (PC-G2, D-45 Proposed)
+
+- `pumpguard.phasec.stats` (Clopper–Pearson, Wilson, Newcombe method 10, well-level bootstrap),
+  `pumpguard.phasec.identifiability` (CW3 static map, I-A analytic derivatives, ranks, Fisher,
+  profiles) and `pumpguard.phasec.freeze` (T_mon = 548).
+- `scripts/phasec/verify_identifiability.py`: independent I-B (mpmath, 50 digits; no package
+  import). `scripts/phasec/pc_g2_*.py`: evidence in `docs/results/phase-c/pc-g2/`; freeze record
+  `docs/research/v06-phase-c-pc-g2-freeze.md`; erratum E-2. `mpmath` added to the `dev` extra.
+  Development seeds only.
+
 ### v0.6 Phase C: truth generator (PC-G1 closed, D-44)
 
 - `pumpguard.phasec`: synthetic truth generator of the Phase C registration (mismatch M0–M3,
