@@ -1,7 +1,7 @@
 # v0.6 Phase A: final engineering report (A5)
 
-Status: **submitted for owner review**, 2026-12-11. Phase A is not closed until the owner merges
-this report (PA-G4).
+Status: **Phase A closed** on the merge of this report. The owner conditionally approved it on
+2026-12-12 09:53Z, subject to green CI and the final verification in section 6.1 (D-40).
 
 Phase A was about evidence integrity in the synthetic ESP twin. It added no new physics. Scope
 and gates: [`v06-phase-a.md`](v06-phase-a.md) (D-33). Everything here is synthetic validation
@@ -132,7 +132,7 @@ default. Archived results produced earlier are **not** rerun and keep their numb
 | PA-G1 | Schema validator 100 % tagged; byte-identical non-truth output with truth deleted or randomised; 0 truth fields outside the truth block; 0 import paths to truth; CI on Linux, Windows and macOS on `main` | **PASS** (closed by the owner 2026-12-11 23:00Z, D-39) | Validator on all committed timelines (also after A5 regeneration); truth-isolation and schema tests in CI; arm64 macOS on b27673d ([evidence](evidence/pa-g1-macos-validation-2026-12-11.md)); Intel probe recorded as partial |
 | PA-G2 | Replay test: 0 differences with randomised truth (toggle off); limits panel in every view; 0 untagged numbers | **PASS** | `tests/e2e/viewer_replay.cjs` in CI on PR #38 and again on the regenerated timelines in this PR (local run and CI) |
 | PA-G3 | A4 run once, from a clean recorded commit, after separate approval; all metrics for both priors with registered intervals; nothing changed after the run | **PASS**, with erratum D-38 (reporting counts only) | `docs/results/twin-v0.6/a4/`; D-37; independent recomputation |
-| PA-G4 | Write-up merged; no test skipped or weakened; checker 99/99; v0.5 evidence unchanged | **Pending owner merge** of this PR. Checker 99/99; v0.5 evidence and tags verified unchanged (section 6) | This PR |
+| PA-G4 | Write-up merged; no test skipped or weakened; checker 99/99; v0.5 evidence unchanged | **PASS** on the merge of this PR (owner approval 2026-12-12 09:53Z, D-40) | Section 6.1 |
 
 ## 6. Integrity checks on this PR
 
@@ -143,6 +143,18 @@ default. Archived results produced earlier are **not** rerun and keep their numb
   or `scripts/protocol/` since v0.5.0 (d5f8965).
 - Tags unchanged: v0.5.0 → d5f8965, v0.5-g6-run → 5fc3f8d.
 - A4 archive unchanged; its manifest hashes are checked by `tests/test_a4_archive.py`.
+
+### 6.1 Final acceptance verification (2026-12-12, commit cbc806b)
+
+| Check | Result | How |
+|---|---|---|
+| D-38 is a reporting-count erratum only | **PASS** | The fixed `summarise()` applied to the archived daily, assessment and well tables (no simulation, nothing written to the repository) changes exactly 24 count cells (eligible and missing days, fleet and bearing, M1/M2) to the values in A4 README section 2.2. The other 1,360 compared cells (values, intervals, M3, M4) match `a4_results.json` to its stored rounding |
+| A4 not rerun; registered settings unchanged | **PASS** | Archive files last changed in the run commit 7fc10c6. Since b27673d, the only change in `a4.py` is the three-line counting fix; `a4_prior.py` is unchanged |
+| Independent prior is the default; oracle only explicit | **PASS** | `test_independent_prior_is_the_default_and_oracle_only_explicit`; truth flag `twin_prior_differs_from_truth` is true in all four timelines |
+| Four regenerated timelines: schema and truth isolation | **PASS** | Validator: 100 % tagged (31,924, 17,132, 13,858 and 20,420 values), 0 truth paths outside the truth block, 0 errors, 0 context violations. `test_truth_isolation.py` and `test_timeline_schema.py` pass. Viewer replay passes in CI |
+| Test suite and checker | **PASS** | 544 passed; checker 99/99; ruff, format, mypy clean; CI green on Linux and Windows |
+| No test removed, skipped or weakened | **PASS** | 391 test functions before, 393 after (2 added, 0 removed); skip/xfail markers 70 before and after. One assertion replaced: `TwinScenario().assumed_prior == FleetPrior()` asserted the old oracle default, which D-35 section 3.3 retires; the new test asserts the independent default, the explicit oracle path and the no-fallback error |
+| Tags and frozen evidence | **PASS** | v0.5.0 → d5f8965, v0.5-g6-run → 5fc3f8d. No byte changed since d5f8965 in `docs/protocol/`, `docs/results/paderborn-real3-v0.5/`, `src/pumpguard/bandselect/`, `scripts/protocol/`; 5 recorded SHA-256 hashes in the v0.5 results recomputed equal |
 
 ## 7. Deviations in Phase A
 
@@ -165,6 +177,6 @@ and A5 to follow. This PR makes the switch.
 
 ## 9. What comes next
 
-After the owner merges this PR and formally closes Phase A, a separate Phase B proposal
+With Phase A closed, a separate Phase B proposal
 (physics-based ESP modelling and manufacturer-curve calibration) is prepared for approval. No
 Phase B work starts before that approval.
