@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase B: PB-G1 closed
+
+- Supplementary B3 verification of the corrected code (all 200 C1 curves and C0, both speed
+  bases, stages, density, units), run once from `e54bb3c`: 0 failures on both sides. Results in
+  `docs/results/phase-b/g1-supplementary/`. PB-G1 closed (D-42). The registered PB-G1 outputs are
+  unchanged; PB-G0b stays blocked.
+
 ### v0.6 Phase B: corrective changes after the PB-G1 evidence review
 - Critical points of the operating-point residual are polished with the registered safeguarded
   (bracketed) iteration; near-real complex pairs of r′ are no longer treated as critical points.

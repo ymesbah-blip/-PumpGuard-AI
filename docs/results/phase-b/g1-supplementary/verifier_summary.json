@@ -1,0 +1,142 @@
+{
+ "kind": "independent check of the supplementary B3 verification (no pumpguard import)",
+ "overall": "PASS",
+ "curves": 201,
+ "total_checked": 17488609,
+ "total_failed": 0,
+ "properties": {
+  "registered_parameters_preserved": {
+   "checked": 1,
+   "failed": 0,
+   "max_abs_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "ref_head": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 1.7763568394002505e-14,
+   "failures": [],
+   "status": "PASS"
+  },
+  "ref_power": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 5.684341886080801e-13,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_bpd": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_ft": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_bar": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_psi": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_bpd_round_trip_own": {
+   "checked": 201000,
+   "failed": 0,
+   "max_abs_error": 4.336808689942018e-19,
+   "failures": [],
+   "status": "PASS"
+  },
+  "speed": {
+   "checked": 1608,
+   "failed": 0,
+   "max_abs_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "head": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 3.552713678800501e-14,
+   "failures": [],
+   "status": "PASS"
+  },
+  "power": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 1.5916157281026244e-12,
+   "failures": [],
+   "status": "PASS"
+  },
+  "torque": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 3.9968028886505635e-15,
+   "failures": [],
+   "status": "PASS"
+  },
+  "efficiency": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 2.248201624865942e-15,
+   "failures": [],
+   "status": "PASS"
+  },
+  "power_rho850": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 1.3642420526593924e-12,
+   "failures": [],
+   "status": "PASS"
+  },
+  "pressure": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 3.4924596548080444e-10,
+   "failures": [],
+   "status": "PASS"
+  },
+  "pressure_rho850": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 2.9103830456733704e-10,
+   "failures": [],
+   "status": "PASS"
+  },
+  "head_250_stages": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 9.094947017729282e-12,
+   "failures": [],
+   "status": "PASS"
+  },
+  "power_250_stages": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 4.0745362639427185e-10,
+   "failures": [],
+   "status": "PASS"
+  },
+  "efficiency_250_stages": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_abs_error": 2.248201624865942e-15,
+   "failures": [],
+   "status": "PASS"
+  }
+ }
+}
