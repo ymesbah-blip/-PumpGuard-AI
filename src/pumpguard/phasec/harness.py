@@ -99,13 +99,17 @@ def run_engines(
     last_day: int | None = None,
     n_particles: int = 300,
     instrument: bool = False,
+    bearing_status: bool = False,
 ) -> dict[str, Any]:
     """PHDE, the Kalman benchmark and the advisor on one well's measurements.
 
     The measurement sequence must be consecutive days from 1. Prediction origins are
     days 28, 42, ... up to ``last_day`` (default: the last measured day). Returns plain
     JSON values. With ``instrument=True`` an extra ``instrumentation`` block is added; the
-    rest is byte-identical (PC-G1 test).
+    rest is byte-identical (PC-G1 test). With ``bearing_status=True`` a separate
+    ``bearing_status`` block records PHDE's daily bearing status (read-only; used for the
+    detection day and the stage strata of registration 7.2 and 7.5); the rest is again
+    byte-identical.
     """
     cal = vibration_calibration(site.speed_rpm, site.n_vanes)
     table = production_table(site)
@@ -130,6 +134,7 @@ def run_engines(
     days: list[dict[str, Any]] = []
     assessments: list[dict[str, Any]] = []
     instr: list[dict[str, Any]] = []
+    status_days: list[list[Any]] = []
     for expected, m in enumerate(measurements, start=1):
         if m.day != expected:
             raise ValueError("measurements must be consecutive days from 1")
@@ -147,6 +152,8 @@ def run_engines(
         ):
             alerts[name] = rules[name].update(level, sd, cred)
         bel_p = a.belief
+        if bearing_status:
+            status_days.append([m.day, a.bearing.status])
         b_phde = (
             None if bel_p is None or a.bearing.status == "insufficient_history" else bel_p.bearing
         )
@@ -207,6 +214,8 @@ def run_engines(
     out: dict[str, Any] = {"days": days, "assessments": assessments}
     if instrument:
         out["instrumentation"] = instr
+    if bearing_status:
+        out["bearing_status"] = status_days
     return out
 
 
