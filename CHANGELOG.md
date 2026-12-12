@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: definition and registration (PC-G0)
+
+- `docs/research/v06-phase-c.md` and `docs/research/v06-phase-c-registration.md`: synthetic
+  robustness, identifiability and uncertainty study of the twin, registered before any Phase C
+  code (D-43, Decided; PC-G0 closed on merge). No code change; Phase B stays open and manufacturer-dependent work
+  BLOCKED.
+
 ### v0.6 Phase B: PB-G1 closed
 
 - Supplementary B3 verification of the corrected code (all 200 C1 curves and C0, both speed
