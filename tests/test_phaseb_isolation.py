@@ -1,0 +1,235 @@
+"""v0.6 Phase B: verifier independence and confidentiality controls (PB-G0a sections 6, 9).
+
+* the B5 verifier never imports ``pumpguard`` and uses no eigenvalue or polynomial code;
+* the verifier agrees with the package on a fresh synthetic suite, and fails on a tampered one;
+* a runtime audit hook records every file opened by the suite and the verifier: all paths
+  must lie in the repository, the Python installation or the temp directory;
+* no restricted identifier appears in any tracked file or commit message (hashes only).
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import os
+import re
+import site
+import subprocess
+import sys
+import sysconfig
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts" / "phaseb"
+VERIFIER = SCRIPTS / "verify_generic.py"
+SUITE = SCRIPTS / "run_generic_suite.py"
+FIXTURE = ROOT / "tests" / "data" / "phaseb_reference_values.json"
+
+#: SHA-256 of restricted identifiers (lower case). The plain text is never committed.
+RESTRICTED_SHA256 = {
+    "ec98e253651ceb5697b0eb678375eaa8c005bfa4a7b1e91dd2b236c1ee9f9aaf",
+    "e1be265b2986c2cb17442bfea08673461acdc012cf04eba7b5b5aaf87bd59bd7",
+    "e48b77d0339e414ac742ff47901ad2f563f247f107ac004ef10ee8c7e6ef368d",
+    "faf2f4b6884b10c9709a1c67f61cdd294f9b27dc91a2e4ca676463935f6511f7",
+    "dce2a6065e747453d79f8775532f280f72f0629a29c1aa4028c9ce2378762e87",
+    "530c4fc0e55038578184991c3f991043d4ec5bdceae63ed8f80743d313fb382d",
+    "2b82ba8aab66f192f5977551a98666d1d285cf3e4b081da0ec4714c29486ac9e",
+}
+
+
+def _load(path: Path, name: str) -> Any:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ------------------------------------------------------------------ static independence
+
+
+def test_verifier_does_not_import_pumpguard_or_polynomial_code() -> None:
+    tree = ast.parse(VERIFIER.read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            imported.add(node.module or "")
+    assert not any(m.split(".")[0] == "pumpguard" for m in imported), imported
+    allowed = {"__future__", "argparse", "csv", "json", "math", "sys", "fractions", "pathlib",
+               "typing", "numpy"}  # fmt: skip
+    assert imported <= allowed, imported - allowed
+    attrs = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+    forbidden = {"polynomial", "Polynomial", "roots", "linalg", "eig", "eigvals", "polyfit",
+                 "polyval", "brentq", "optimize"}  # fmt: skip
+    assert not attrs & forbidden, attrs & forbidden
+    # numpy is used only for the registered RNG draws
+    np_attrs = {
+        n.attr
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "np"
+    }
+    assert np_attrs == {"random"}
+
+
+# ------------------------------------------------------------------ agreement end to end
+
+
+@pytest.fixture(scope="module")
+def small_suite(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("phaseb_suite")
+    res = subprocess.run(
+        [sys.executable, str(SUITE), "--out", str(out), "--n", "12"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert res.returncode == 0, res.stderr
+    return out
+
+
+def test_verifier_agrees_with_package(small_suite: Path) -> None:
+    res = subprocess.run(
+        [sys.executable, str(VERIFIER), str(small_suite), "--fixture", str(FIXTURE)],
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    report = json.loads((small_suite / "verifier_report.json").read_text(encoding="utf-8"))
+    assert report["overall"] == "PASS"
+    assert report["checks"]["op:category"]["checked"] == 12 * 3 * 4
+
+
+@pytest.mark.parametrize("tamper", ["outcome", "flow", "parameter"])
+def test_verifier_detects_a_tampered_suite(small_suite: Path, tmp_path: Path, tamper: str) -> None:
+    for f in small_suite.iterdir():
+        (tmp_path / f.name).write_bytes(f.read_bytes())
+    doc = json.loads((tmp_path / "suite.json").read_text(encoding="utf-8"))
+    if tamper == "outcome":
+        doc["operating_points"][0]["outcome"] = "multiple"
+    elif tamper == "flow":
+        op = next(o for o in doc["operating_points"] if o["flows_m3_s"])
+        op["flows_m3_s"][0] *= 1.001
+    (tmp_path / "suite.json").write_text(json.dumps(doc), encoding="utf-8")
+    if tamper == "parameter":
+        lines = (tmp_path / "c1_parameters.csv").read_text(encoding="utf-8").splitlines()
+        cells = lines[1].split(",")
+        cells[6] = repr(float(cells[6]) * (1 + 1e-6))  # x_hat
+        lines[1] = ",".join(cells)
+        (tmp_path / "c1_parameters.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    verifier = _load(VERIFIER, "phaseb_verifier_tamper")
+    assert verifier.verify(tmp_path, FIXTURE)["overall"] == "FAIL"
+
+
+def test_verifier_root_search_matches_registered_cases() -> None:
+    v = _load(VERIFIER, "phaseb_verifier_cases")
+    for name, (outcome, _) in v.EXPECTED.items():
+        if name == "R12":
+            continue
+        coef = {
+            "R1": [0.5, -1.0], "R2": [0.08, -0.2, -1.0], "R3": [-(0.1 * 0.1002), 0.2002, -1.0],
+            "R4": [-(0.1 * 0.1000005), 0.2000005, -1.0], "R5": [0.09, -0.6, 1.0],
+            "R6": [1e-8, 0.0, 1.0], "R7": [-1e-8, 0.0, 1.0], "R8": [-0.027, 0.27, -0.9, 1.0],
+            "R9a": [1.0, 1.0], "R9b": [1.0, -1.0], "R10": [-1.0, 0.0, -1.0], "R11": [2.0, 1.0],
+            "R13": [0.5, -1.0, 0.0, 0.0], "R14": [0.7],
+        }[name]  # fmt: skip
+        assert v.search(coef)["outcome"] == outcome, name
+    p = [3.0, -1.0, 0.5]
+    assert v.search([0.0, 0.0, 0.0], p, p)["outcome"] == "coincident"
+
+
+# ------------------------------------------------------------------ runtime file guard
+
+_OPENED: list[str] = []
+_ACTIVE: list[bool] = [False]
+
+
+def _hook(event: str, args: tuple[Any, ...]) -> None:
+    if _ACTIVE[0] and event in ("open", "os.listdir", "os.scandir") and args:
+        path = args[0]
+        if isinstance(path, (str, bytes, os.PathLike)):
+            _OPENED.append(os.fsdecode(path))
+
+
+def _allowed_roots(extra: list[Path]) -> list[str]:
+    roots = {ROOT, Path(sys.prefix), Path(sys.base_prefix), Path(sys.exec_prefix),
+             Path(tempfile.gettempdir()), *extra}  # fmt: skip
+    for key in ("stdlib", "platstdlib", "purelib", "platlib"):
+        roots.add(Path(sysconfig.get_paths()[key]))
+    for p in [*site.getsitepackages(), site.getusersitepackages()]:
+        roots.add(Path(p))
+    return [str(r.resolve()) for r in roots]
+
+
+def test_suite_and_verifier_open_no_file_outside_allowed_roots(tmp_path: Path) -> None:
+    sys.addaudithook(_hook)  # hooks cannot be removed; it is inert while inactive
+    suite = _load(SUITE, "phaseb_suite_guard")
+    verifier = _load(VERIFIER, "phaseb_verifier_guard")
+    _OPENED.clear()
+    _ACTIVE[0] = True
+    try:
+        assert suite.main(["--out", str(tmp_path / "s"), "--n", "4"]) == 0
+        assert verifier.main([str(tmp_path / "s"), "--fixture", str(FIXTURE)]) == 0
+    finally:
+        _ACTIVE[0] = False
+    assert _OPENED, "the audit hook recorded nothing"
+    roots = _allowed_roots([tmp_path])
+    outside = []
+    for p in set(_OPENED):
+        if p.startswith(("/dev/", "/proc/self/")) or p.isdigit():
+            continue  # file descriptors and process-local pseudo files
+        full = str(Path(p).resolve()) if os.path.isabs(p) else str((Path.cwd() / p).resolve())
+        if not any(full == r or full.startswith(r + os.sep) for r in roots):
+            outside.append(full)
+    assert not outside, sorted(outside)
+    assert not any("project-files" in p for p in _OPENED)
+
+
+# ------------------------------------------------------------------ history guard
+
+
+def _tracked_files() -> list[Path]:
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z"], capture_output=True, check=True, cwd=ROOT
+        ).stdout.decode()
+        return [ROOT / f for f in out.split("\0") if f]
+    except (OSError, subprocess.CalledProcessError):
+        skip = {".git", ".venv", "outputs", "__pycache__", "node_modules", ".pytest_cache"}
+        return [p for p in ROOT.rglob("*") if p.is_file() and not skip & set(p.parts)]
+
+
+def _hits(text: str) -> set[str]:
+    words = {w.lower() for w in re.findall(r"[A-Za-z0-9]+", text)}
+    return {w for w in words if hashlib.sha256(w.encode()).hexdigest() in RESTRICTED_SHA256}
+
+
+def test_no_restricted_identifier_in_tracked_files() -> None:
+    hits: dict[str, set[str]] = {}
+    for path in _tracked_files():
+        if not path.is_file() or path.suffix in {".gz", ".png", ".jpg", ".pdf", ".npz", ".zip"}:
+            continue
+        text = path.read_bytes().decode("utf-8", errors="ignore")
+        found = _hits(text)
+        if found:
+            hits[str(path.relative_to(ROOT))] = {h[:2] + "…" for h in found}
+    assert not hits, hits
+
+
+def test_no_restricted_identifier_in_commit_messages() -> None:
+    try:
+        log = subprocess.run(
+            ["git", "log", "--all", "--format=%B"], capture_output=True, check=True, cwd=ROOT
+        ).stdout.decode("utf-8", errors="ignore")
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("git history not available")
+    assert not _hits(log)

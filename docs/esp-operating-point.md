@@ -7,6 +7,9 @@ oilfield units at the boundary (`bpd_to_m3s`, `ft_to_m`, `bar_to_pa`, ...).
 > Synthetic sweeps use an **invented** pump curve and well (`illustrative_esp`,
 > `illustrative_well`). For real work, build the curve from the manufacturer's catalog points
 > and the system from well data, and record their sources.
+>
+> Brake power, efficiency, torque, the speed basis and the complete multi-root operating-point
+> search (v0.6 Phase B, synthetic curves only) are described in [`stage-model.md`](stage-model.md).
 
 ## 1. Operating point = pump curve ∩ system curve
 
