@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase B: corrective changes after the PB-G1 evidence review
+- Critical points of the operating-point residual are polished with the registered safeguarded
+  (bracketed) iteration; near-real complex pairs of r′ are no longer treated as critical points.
+- Verifier: double roots of a quadratic decided by the vertex value against its evaluation
+  bound (decision 16 revised).
+- Suite and verifier cover stage scaling on every curve and under both speed bases, SI unit
+  round trips, Δp density scaling and the `rpm_ratio` basis. Supplementary tests:
+  `tests/test_phaseb_supplementary.py`. The registered PB-G1 outputs (`b712355`) are unchanged.
+
 ### v0.6 Phase B: generic stage model, root search, synthetic B4/B5 (PB-G1 candidate)
 - `PumpCurve` gains optional brake power, efficiency, torque, differential pressure rise,
   density scaling, validity checks (`InvalidCurveError`) and an opt-in relaxed monotonic check.

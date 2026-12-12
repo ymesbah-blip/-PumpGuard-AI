@@ -144,12 +144,12 @@ def real_roots(p: list[float], lo: float, hi: float) -> list[float]:
         return [t] if lo < t < hi else []
     if deg == 2:
         c0, c1, c2 = p
+        vertex = -c1 / (2 * c2)
+        # double root at double precision: the vertex value is within its evaluation bound
+        if abs(ev(p, vertex)) <= ebound(p, vertex):
+            return [vertex] if lo < vertex < hi else []
         disc = c1 * c1 - 4 * c2 * c0
-        err = 8.0 * U * (c1 * c1 + 4 * abs(c2 * c0))
-        if abs(disc) <= err:
-            t = -c1 / (2 * c2)
-            return [t] if lo < t < hi else []
-        if disc < 0:
+        if disc <= 0:
             return []
         sq = math.sqrt(disc)
         q = -0.5 * (c1 + math.copysign(sq, c1))
@@ -545,6 +545,30 @@ def verify(suite_dir: Path, fixture: Path) -> dict[str, Any]:
                 "values:pressure",
                 agree(float(row["pressure_rise_pa"]), RHO * G * h, 1e-9, 1e-9 * RHO * G * H_REF),
             )
+            # columns added by the corrective PR (absent in the registered b712355 outputs)
+            if "pressure_rise_pa_rho850" in row:
+                rep.add(
+                    "values:pressure_rho850",
+                    agree(
+                        float(row["pressure_rise_pa_rho850"]),
+                        850.0 * G * h,
+                        1e-9,
+                        1e-9 * RHO * G * H_REF,
+                    ),
+                )
+            if "head_m_250_stages" in row:
+                rep.add(
+                    "values:head_250_stages",
+                    agree(float(row["head_m_250_stages"]), 250 * h, 1e-9, 250e-9 * H_REF),
+                )
+                rep.add(
+                    "values:power_250_stages",
+                    agree(float(row["power_w_250_stages"]), 250 * pw, 1e-9, 250e-9 * p["p0"]),
+                )
+            if "basis" in row:
+                f = float(row["frequency_hz"])
+                expected_s = f / F_REF  # both bases: N = N_ref f / f_ref (slip ignored)
+                rep.add(f"values:speed_{row['basis']}", agree(s, expected_s, 1e-15, 0.0))
     # 7. C1 operating points
     ver_outcomes: dict[str, int] = {}
     systems = {w["id"]: w for w in doc["systems"]}

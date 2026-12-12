@@ -174,34 +174,72 @@ def polish_root(
     return t
 
 
+def _resolved(
+    d: Sequence[float], t0: float, limit: float, avoid_sign: bool | None
+) -> tuple[float, float] | None:
+    """First point from t0 towards ``limit`` (doubling steps) where ``|r'| > e'``.
+
+    With ``avoid_sign`` given, the point must also have the opposite sign (``r' > 0`` differs
+    from ``avoid_sign``). Returns ``(t, r'(t))`` or ``None`` when ``limit`` is reached first.
+    """
+    direction = 1.0 if limit > t0 else -1.0
+    w = 4.0 * UNIT_ROUNDOFF * max(1.0, abs(t0))
+    while True:
+        t1 = t0 + direction * w
+        if (t1 - limit) * direction >= 0:
+            t1 = limit
+        g1 = _horner(d, t1)
+        if abs(g1) > error_bound(d, t1) and (avoid_sign is None or (g1 > 0) != avoid_sign):
+            return t1, g1
+        if t1 == limit:
+            return None
+        w *= 2.0
+
+
 def _critical_points(a: Sequence[float]) -> list[float]:
-    """Real roots of r' in (-1, 1): companion-matrix eigenvalues, polished on r'."""
+    """Real roots of r' in (-1, 1) (PB-G0a section 6, "package versus verifier").
+
+    Candidates are the companion-matrix eigenvalues of r' with ``|Im| <= 1e-7`` and real part
+    in (-1, 1); exact duplicates from conjugate pairs are counted once. Each candidate is
+    searched only up to half-way to its neighbours, and signs of r' count only where
+    ``|r'| > e'`` (beyond its evaluation bound):
+
+    * ``|r'(t0)| > e'(t0)``: on each side, the nearest point with the opposite resolved sign
+      brackets a root of r', which is polished by the same safeguarded iteration as the roots
+      of r (:func:`polish_root`: bracketed, bisection fallback);
+    * ``|r'(t0)| <= e'(t0)``: the nearest resolved values on the two sides are compared. Opposite
+      signs: one simple root, polished on that bracket. Same sign, or nothing resolved: t0 is a
+      zero of r' at double precision without a sign change (for example a double root of r')
+      and is kept as it is.
+
+    A candidate with no resolved sign change and ``|r'(t0)| > e'(t0)`` is not a real critical
+    point (for example the real part of a complex pair) and is dropped.
+    """
     d = _trim(_derivative(a))
     if len(d) <= 1:
         return []
     eig = np.roots(np.asarray(d[::-1], dtype=np.float64))
-    d2 = _derivative(d)
-    out: list[float] = []
-    for z in eig:
-        if abs(z.imag) > IMAG_TOL:
+    cands = sorted(
+        {float(z.real) for z in eig if abs(z.imag) <= IMAG_TOL and -1.0 < float(z.real) < 1.0}
+    )
+    out: set[float] = set()
+    for k, t0 in enumerate(cands):
+        lo = -1.0 if k == 0 else 0.5 * (cands[k - 1] + t0)
+        hi = 1.0 if k == len(cands) - 1 else 0.5 * (t0 + cands[k + 1])
+        g0 = _horner(d, t0)
+        if abs(g0) > error_bound(d, t0):
+            for limit in (lo, hi):
+                hit = _resolved(d, t0, limit, avoid_sign=g0 > 0)
+                if hit is not None:
+                    out.add(polish_root(d, min(t0, hit[0]), max(t0, hit[0]), start=t0))
             continue
-        t = float(z.real)
-        if not -1.0 < t < 1.0:
-            continue
-        # Newton polish on r' (guarded: keep only if it stays inside and improves)
-        for _ in range(8):
-            g, g2 = _horner(d, t), _horner(d2, t)
-            if g == 0.0 or g2 == 0.0 or not math.isfinite(g2):
-                break
-            cand = t - g / g2
-            if not -1.0 < cand < 1.0 or abs(_horner(d, cand)) >= abs(g):
-                break
-            if abs(cand - t) <= 4.0 * UNIT_ROUNDOFF * max(1.0, abs(t)):
-                t = cand
-                break
-            t = cand
-        out.append(t)
-    return sorted(out)
+        left = _resolved(d, t0, lo, None)
+        right = _resolved(d, t0, hi, None)
+        if left is not None and right is not None and (left[1] > 0) != (right[1] > 0):
+            out.add(polish_root(d, left[0], right[0], start=t0))
+        else:
+            out.add(t0)
+    return sorted(t for t in out if -1.0 < t < 1.0)
 
 
 def _merge_intervals(iv: Sequence[tuple[float, float]]) -> list[tuple[float, float]]:
