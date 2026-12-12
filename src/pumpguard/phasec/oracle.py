@@ -1,5 +1,8 @@
 """The labelled A-orc research arm's engine site, built from truth (registration 6.1).
 
+A-orc is a **partial model oracle**: it receives the true as-installed pump curve but not the
+day-varying well and density.
+
 This is the only bridge from synthetic truth to an engine input, and it is used only for
 the oracle arm. The frozen engines take one :class:`~pumpguard.twin.plant.EspSite` at
 construction and cannot accept day-varying site parameters, so A-orc uses the true
@@ -19,7 +22,8 @@ from .truthgen import GenerationConfig, TruthParams, well_on_day
 __all__ = ["ORACLE_LIMITATION", "oracle_site"]
 
 ORACLE_LIMITATION = (
-    "The frozen engines take a single site at construction. A-orc therefore uses the true "
+    "A-orc is a partial model oracle. The frozen engines take a single site at construction. "
+    "A-orc therefore uses the true "
     "as-installed curve with the day-0 well and the day-0 density; later depletion and "
     "density changes are not given to the oracle arm."
 )

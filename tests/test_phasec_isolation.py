@@ -174,3 +174,69 @@ def test_history_and_frozen_code_are_byte_identical() -> None:
     for rel, digest in man["files"].items():
         data = (ROOT / rel).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(data).hexdigest() == digest, rel
+
+
+# ------------------------------------------------------------------ targeted review item 2
+
+
+def test_realisation_field_audit_is_complete() -> None:
+    from dataclasses import fields
+
+    from pumpguard.phasec.controls import HIDDEN_FIELDS, PERMITTED_FIELDS
+
+    names = {f.name for f in fields(WellRealisation)}
+    assert names == HIDDEN_FIELDS | PERMITTED_FIELDS
+    assert not HIDDEN_FIELDS & PERMITTED_FIELDS
+
+
+@pytest.fixture(scope="module")
+def extended() -> tuple[WellRealisation, list[WellRealisation]]:
+    """Base well and donors that differ in every hidden field: another P2 well, a W3 well
+    with a rejected attempt (other cell, rejections), and a numerical-failure outcome."""
+    base = _well(3)
+    other = _well(4)
+    rejected = generate_well(development_streams(9), "W3", measure_until=120)
+    assert rejected.rejections
+    failed = replace(
+        _well(5),
+        status="numerical_failure",
+        event=None,
+        numerical_failure={"day": 77, "diagnostic": "constructed donor"},
+    )
+    return base, [other, rejected, failed]
+
+
+def test_randomised_truth_replaces_every_hidden_field(extended) -> None:
+    from pumpguard.phasec.controls import HIDDEN_FIELDS, PERMITTED_FIELDS, randomised_truth
+
+    base, donors = extended
+    for d in donors:
+        r = randomised_truth(base, d)
+        for f in HIDDEN_FIELDS:
+            assert getattr(r, f) is getattr(d, f), f
+        for f in PERMITTED_FIELDS:
+            assert getattr(r, f) is getattr(base, f), f
+    for f in HIDDEN_FIELDS:  # the donor set exercises every hidden field
+        assert any(repr(getattr(d, f)) != repr(getattr(base, f)) for d in donors), f
+
+
+@pytest.mark.parametrize("arm", ["A-def", "A-match", "A-0.5", "A-2"])
+def test_identity_with_donors_differing_in_every_hidden_field(extended, arm: str) -> None:
+    base, donors = extended
+    res = truth_randomisation_identity(
+        lambda r: run_engines(r.measurements, arm_prior(arm)), base, donors
+    )
+    assert res["identical"] is True
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["cell", "delta_ref", "event", "numerical_failure", "params", "rejections", "status",
+     "truth"],
+)  # fmt: skip
+def test_per_field_positive_leakage_controls_are_detected(extended, field: str) -> None:
+    from phasec_leaky_engine import field_leak
+
+    base, donors = extended
+    res = truth_randomisation_identity(field_leak(field), base, donors)
+    assert res["identical"] is False, field

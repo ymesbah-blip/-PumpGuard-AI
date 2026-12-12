@@ -349,6 +349,77 @@ def decimal_ends_confirm_no_root(m: Model, p: dict[str, float], fac: float,
     return not (g0 >= 0 >= g1)
 
 
+def decimal_leak_classify(
+    m: Model, p: dict[str, float], kappa: float, wl: dict[str, float], n: float, iters: int = 220
+) -> dict[str, Any]:
+    """D-H2 in 50-digit arithmetic: is there an admissible operating point? (section 3.4)
+
+    Delivered flow D(Q_imp) = Q_imp - L(Q_imp) increases and G(Q_imp) = H_inst(Q_imp) -
+    H_sys(D(Q_imp)) decreases (registration 3.4), so:
+
+    * ``empty_domain``: D(Q_max) < 0, no admissible impeller flow at all;
+    * ``no_root``: the domain [lo, Q_max] is nonempty and G(lo) < 0 (pump cannot lift at the
+      smallest admissible flow) or G(Q_max) > 0 (curve end exceeded);
+    * ``root_exists``: G(lo) >= 0 >= G(Q_max).
+
+    lo (D(lo) = 0) is bracketed by decimal bisection, [lo_a, lo_b] with D(lo_a) < 0 <= D(lo_b).
+    G(lo) <= G_clamped(lo_a) (H decreasing, H_sys evaluated at zero delivered flow) and
+    G(lo) >= G(lo_b), so each verdict is decided by a bound, not by a rounded point.
+    """
+    D = Decimal
+    c = m.dec["c"]
+    r = D(str(n)) / D(3600)
+    a_h, a_q = D(repr(p["a_h"])), D(repr(p["a_q"]))
+    k = D(repr(kappa))
+    q_hi = (1 + a_q) * m.dec["q_max"] * r
+    q_e = (1 + a_q) * m.dec["q_eta"] * r
+    g_d = D(repr(G))
+    rho = D(repr(wl["rho"]))
+
+    def h(q: Decimal) -> Decimal:
+        x = q / (1 + a_q) / r
+        return (1 + a_h) * N_STAGES * r * r * (c[0] + x * (c[1] + x * (c[2] + x * c[3])))
+
+    h_e = h(q_e)
+
+    def deliv(qi: Decimal) -> Decimal:
+        return qi - k * q_e * (h(qi) / h_e).sqrt()
+
+    def hsys(q: Decimal) -> Decimal:
+        pin = D(repr(wl["p_r"])) - q / D(repr(wl["pi"]))
+        pout = D(repr(wl["p_wh"])) + rho * g_d * D(repr(wl["lift"])) + D(repr(wl["k"])) * q * q
+        return (pout - pin) / (rho * g_d)
+
+    def g(qi: Decimal) -> Decimal:
+        return h(qi) - hsys(max(deliv(qi), D(0)))
+
+    d_hi = deliv(q_hi)
+    if d_hi < 0:
+        return {"status": "empty_domain", "delivered_at_q_max": float(d_hi)}
+    if k == 0:
+        lo_a = lo_b = D(0)
+    else:
+        lo_a, lo_b = D(0), q_hi
+        for _ in range(iters):
+            mid = (lo_a + lo_b) / 2
+            if deliv(mid) < 0:
+                lo_a = mid
+            else:
+                lo_b = mid
+    g_hi = g(q_hi)
+    g_lo_upper = g(lo_a)  # >= G(lo)
+    g_lo_lower = g(lo_b)  # <= G(lo)
+    out = {"g_lo_bounds": [float(g_lo_lower), float(g_lo_upper)], "g_hi": float(g_hi),
+           "lo_bracket": [float(lo_a), float(lo_b)]}  # fmt: skip
+    if g_hi > 0:
+        return {"status": "no_root", "reason": "G(Q_max) > 0", **out}
+    if g_lo_upper < 0:
+        return {"status": "no_root", "reason": "G(lo) < 0", **out}
+    if g_lo_lower >= 0:
+        return {"status": "root_exists", **out}
+    return {"status": "undecided", **out}  # bounds straddle 0: never classed as F3
+
+
 # ---------------------------------------------------------------- well re-simulation
 
 
@@ -443,11 +514,13 @@ def verify_well(rec: dict[str, Any], m: Model, cfg: dict[str, Any], cal: dict[st
         c: list[str] = []
         if o is None:
             c.append("F3")
-            # 50-digit end check implemented for the uniform-wear families; a D-H2 F3 is
-            # reported as unconfirmed (False) and fails the run
-            f3_confirmed = (
-                decimal_ends_confirm_no_root(m, p, 1 - w, wl, n) if h_fam != "D-H2" else False
-            )
+            # demonstrated absence needs the 50-digit check (uniform families: G at both
+            # ends; D-H2: domain and bounds on G); otherwise the outcome is N, never F3
+            if h_fam == "D-H2":
+                f3_confirmed = decimal_leak_classify(m, p, kappa, wl, n)["status"] in (
+                    "empty_domain", "no_root")  # fmt: skip
+            else:
+                f3_confirmed = decimal_ends_confirm_no_root(m, p, 1 - w, wl, n)
         if b >= 1.0:
             c.append("F1")
             if abs(b - 1.0) < 1e-9:
@@ -546,6 +619,10 @@ def main(argv: list[str] | None = None) -> int:
         "ties": sum(len(w.get("ties", [])) for w in wells),
         "f3_events": len(f3),
         "f3_confirmed": sum(bool(w["f3_absence_confirmed_50_digits"]) for w in f3),
+        # registration 3.4: an F3 the verifier does not confirm is outcome N, never F3
+        "f3_unconfirmed_to_be_classed_N": [
+            w["well"] for w in f3 if not w["f3_absence_confirmed_50_digits"]
+        ],
         "result": "PASS" if not t.fails and all(
             w["f3_absence_confirmed_50_digits"] for w in f3) else "FAIL",
     }  # fmt: skip

@@ -22,7 +22,7 @@ Everything is synthetic; nothing here describes real equipment.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal
 
 import numpy as np
@@ -49,6 +49,7 @@ __all__ = [
     "GenerationConfig",
     "TruthParams",
     "WellRealisation",
+    "apply_f3_verification",
     "draw_parameters",
     "generate_well",
     "solve_leakage",
@@ -795,6 +796,25 @@ def q_ref_bpd() -> float:
 
 def q_ul_m3s() -> float:
     return bpd_to_m3s(Q_UL_BPD)
+
+
+def apply_f3_verification(r: WellRealisation, confirmed: bool | None) -> WellRealisation:
+    """Registration 3.4/3.5: F3 is a physical event only if the independent verifier
+    confirms the absence of an operating point. An unconfirmed F3 (``confirmed`` False or
+    None, i.e. disagreement or no verdict) becomes outcome N: excluded, counted, never an
+    event and never a well without false alerts. Other wells are returned unchanged."""
+    if r.event is None or "F3" not in r.event.causes or confirmed:
+        return r
+    return replace(
+        r,
+        status="numerical_failure",
+        event=None,
+        numerical_failure={
+            "day": r.event.day,
+            "diagnostic": "F3 not confirmed by the independent verifier (outcome N)",
+            "provisional_causes": list(r.event.causes),
+        },
+    )
 
 
 def _clean(v: float) -> float | None:

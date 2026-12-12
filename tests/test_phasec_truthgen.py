@@ -14,7 +14,7 @@ import logging
 import math
 import subprocess
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -469,3 +469,109 @@ def test_verifier_confirms_absence_of_an_operating_point_in_50_digits() -> None:
     well = well_on_day(_gen(0, "R0", 2).params, 0, CFG)
     assert isinstance(solve_uniform(AsInstalledCurve(), 0.3, well, N_REF_RPM), NoOperatingPoint)
     assert not isinstance(solve_uniform(AsInstalledCurve(), 1.0, well, N_REF_RPM), NoOperatingPoint)
+
+
+# ------------------------------------------------------------------ D-H2 F3 (targeted review 1)
+
+
+def _vw(well: truthgen.WellState) -> dict[str, float]:
+    return {"p_r": well.reservoir_pa, "pi": well.pi_m3s_per_pa,
+            "k": well.friction_pa_per_m3s2, "rho": well.density, "p_wh": well.wellhead_pa,
+            "lift": well.lift_m}  # fmt: skip
+
+
+def _p0() -> dict[str, float]:
+    return dict.fromkeys(("a_h", "a_q", "e_p", "u_pi", "r_d_bar_per_30d", "u_f", "g_rho"), 0.0)
+
+
+def _well_with_root_at(c: AsInstalledCurve, kappa: float, qi: float, base: truthgen.WellState):
+    """Wellhead pressure that puts the D-H2 root of G exactly at impeller flow ``qi``
+    (delivered flow clamped at 0 below the admissible domain)."""
+    leak = truthgen._leak(c, kappa, N_REF_RPM)
+    q = max(qi - float(leak(qi)), 0.0)
+    rho_g = base.density * 9.80665
+    p_wh = (float(c.head(qi, N_REF_RPM)) * rho_g - rho_g * base.lift_m
+            - base.friction_pa_per_m3s2 * q * q + float(base.intake_pa(q)))  # fmt: skip
+    return replace(base, wellhead_pa=p_wh)
+
+
+D_H2_CASES = {
+    # name: (kappa, where the root is put: fraction of the admissible domain, expected)
+    "interior": (0.30, 0.5, "root_exists"),
+    "near_upper_inside": (0.30, 1 - 1e-7, "root_exists"),
+    "near_upper_outside": (0.30, 1 + 1e-7, "no_root"),
+    "near_lower_inside": (0.30, 1e-7, "root_exists"),
+    "near_lower_outside": (0.30, -1e-3, "no_root"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(D_H2_CASES))
+def test_d_h2_constructed_cases_agree_with_the_50_digit_verifier(name: str) -> None:
+    kappa, frac, expected = D_H2_CASES[name]
+    v = _verifier_module()
+    m = v.Model(v.nominal_values())
+    c = AsInstalledCurve()
+    base = well_on_day(_gen(0, "R0", 2).params, 0, CFG)
+    lo = truthgen._admissible_low(c, kappa, N_REF_RPM)
+    hi = c.q_max(N_REF_RPM)
+    qi = lo + frac * (hi - lo)
+    well = _well_with_root_at(c, kappa, qi, base)
+    op = solve_leakage(c, kappa, well, N_REF_RPM, None)
+    verdict = v.decimal_leak_classify(m, _p0(), kappa, _vw(well), N_REF_RPM)
+    assert verdict["status"] == expected, verdict
+    if expected == "root_exists":
+        assert not isinstance(op, NoOperatingPoint)
+        assert op.q_imp == pytest.approx(qi, rel=1e-9)
+        assert v.op_leak(m, _p0(), kappa, _vw(well), N_REF_RPM) is not None
+    else:
+        assert isinstance(op, NoOperatingPoint)
+        assert v.op_leak(m, _p0(), kappa, _vw(well), N_REF_RPM) is None
+
+
+def test_d_h2_empty_admissible_domain() -> None:
+    v = _verifier_module()
+    m = v.Model(v.nominal_values())
+    c = AsInstalledCurve()
+    well = well_on_day(_gen(0, "R0", 2).params, 0, CFG)
+    assert truthgen._admissible_low(c, 50.0, N_REF_RPM) is None
+    op = solve_leakage(c, 50.0, well, N_REF_RPM, None)
+    assert isinstance(op, NoOperatingPoint)
+    assert "delivered flow < 0" in op.reason
+    assert v.decimal_leak_classify(m, _p0(), 50.0, _vw(well), N_REF_RPM)["status"] == (
+        "empty_domain"
+    )
+    # nonempty domain, pump cannot lift at its smallest admissible flow
+    high = replace(well, wellhead_pa=well.wellhead_pa + 400e5)
+    assert isinstance(solve_leakage(c, 0.3, high, N_REF_RPM, None), NoOperatingPoint)
+    got = v.decimal_leak_classify(m, _p0(), 0.3, _vw(high), N_REF_RPM)
+    assert (got["status"], got["reason"]) == ("no_root", "G(lo) < 0")
+
+
+def test_unconfirmed_f3_becomes_numerical_failure() -> None:
+    r = _gen(0, "R0", 5)
+    f3 = replace(r, event=truthgen.Event(r.event.day, ("F3", "F1")))
+    assert truthgen.apply_f3_verification(f3, True) is f3
+    for verdict in (False, None):
+        n = truthgen.apply_f3_verification(f3, verdict)
+        assert n.status == "numerical_failure"
+        assert n.event is None
+        assert not n.censored
+        assert n.numerical_failure["provisional_causes"] == ["F3", "F1"]
+    assert truthgen.apply_f3_verification(r, False) is r  # F1 only: unchanged
+
+
+def test_d_h2_solver_failure_is_numerical_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"n": 0}
+    real = truthgen._brent
+
+    def flaky(*a, **k):
+        calls["n"] += 1
+        if calls["n"] > 400:
+            raise truthgen.NumericalFailure("forced D-H2 non-convergence")
+        return real(*a, **k)
+
+    monkeypatch.setattr(truthgen, "_brent", flaky)
+    r = _gen(1, "H2", 50)
+    assert r.status == "numerical_failure"
+    assert r.event is None
+    assert "forced" in r.numerical_failure["diagnostic"]
