@@ -1,0 +1,26 @@
+{
+  "description": "PB-G0a reference values: decimal, 40 digits computed, 20 stored",
+  "precision_digits_computed": 40,
+  "precision_digits_stored": 20,
+  "values": {
+    "b1_frequency_ratio_60_to_50": "8.3333333333333333333E-1",
+    "b2_rpm_ratio_3600_to_2950": "8.1944444444444444444E-1",
+    "hand1_hydraulic_power_w": "9.8066500000000000000E+1",
+    "hand2_efficiency_at_150w": "6.5377666666666666667E-1",
+    "hand3_affinity_flow": "8.3333333333333333333E-1",
+    "hand3_affinity_head": "6.9444444444444444444E-1",
+    "hand3_affinity_power": "5.7870370370370370370E-1",
+    "hand4_omega_3000rpm_rad_s": "3.1415926535897932385E+2",
+    "hand4_torque_150w_nm": "4.7746482927568600731E-1",
+    "hand5_torque_factor": "6.9444444444444444444E-1",
+    "hand6_density_factor": "8.5000000000000000000E-1",
+    "hand7_pressure_rise_pa": "9.8066500000000000000E+4",
+    "hand8_q_r_m3_s": "2.2081568740000000000E-3",
+    "hand9_v1_eta_at_1": "1.1880896226415094340E+0",
+    "n2_root": "-1.7692923542386314152E+0",
+    "r7_root": "1.0000000000000000000E-4",
+    "regression_eta_at_1_corrected": "7.9844861642245136342E-1",
+    "regression_eta_at_1_v1_rule": "1.1880896226415094340E+0",
+    "regression_x_hat": "9.5199368851897610520E-1"
+  }
+}

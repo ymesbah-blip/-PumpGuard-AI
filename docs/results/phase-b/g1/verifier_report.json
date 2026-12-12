@@ -1,0 +1,403 @@
+{
+ "overall": "PASS",
+ "checks": {
+  "fixture_rational": {
+   "checked": 5,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:verifier_vs_registered": {
+   "checked": 15,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:package_vs_registered": {
+   "checked": 15,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:package_vs_verifier": {
+   "checked": 15,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:positions": {
+   "checked": 9,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:count": {
+   "checked": 14,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:flags": {
+   "checked": 12,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:verifier_residual": {
+   "checked": 13,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "root_cases:package_residual": {
+   "checked": 13,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "R6:near_miss": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "N1:bisection_fallback": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "N2:safeguard": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "V1:defect_exact": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "V2:defect_exact": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "V3:defect_exact": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "V1:package_invalid_curve": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "V2:package_invalid_curve": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "V3:package_invalid_curve": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "regression:x_hat": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "regression:package_x_hat": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "D1": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "D2": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "S2": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "S3": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "B1": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "B2": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "B3": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "B4": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:draws_identical": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:b": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:x_hat": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:s_max": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:p0": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:flag": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:b_nonnegative": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:h_end": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c1:eta_range": {
+   "checked": 200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "values:head": {
+   "checked": 4000,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "values:power": {
+   "checked": 4000,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "values:power_rho850": {
+   "checked": 4000,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "values:efficiency": {
+   "checked": 4000,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "values:torque": {
+   "checked": 4000,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "values:pressure": {
+   "checked": 4000,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:domain": {
+   "checked": 2400,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:category": {
+   "checked": 2400,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:count": {
+   "checked": 2400,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:flags": {
+   "checked": 2400,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:position": {
+   "checked": 2200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:pkg_root_in_verifier_residual": {
+   "checked": 2200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "op:verifier_root_in_pkg_residual": {
+   "checked": 2200,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0:points_identical": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0:x_hat": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0:p0": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:category": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:count": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:flags": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:position": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:pkg_root_in_verifier_residual": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:verifier_root_in_pkg_residual": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:unique": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "c0_full_system:vs_solve_operating_point": {
+   "checked": 2,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "b4:unknown_limits_not_verified": {
+   "checked": 6,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "b4:frequency_status": {
+   "checked": 9,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "b4:burst_not_a_limit": {
+   "checked": 3,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  },
+  "package_properties_all_pass": {
+   "checked": 1,
+   "failed": 0,
+   "first_failure": "",
+   "status": "PASS"
+  }
+ },
+ "counts": {
+  "c1_curves": 200,
+  "operating_point_cases": 2400,
+  "verifier_operating_point_outcomes": {
+   "unique": 2200,
+   "none_pump_head_below_system": 200
+  }
+ }
+}

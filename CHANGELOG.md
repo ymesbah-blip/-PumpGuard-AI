@@ -6,6 +6,23 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase B: generic stage model, root search, synthetic B4/B5 (PB-G1 candidate)
+- `PumpCurve` gains optional brake power, efficiency, torque, differential pressure rise,
+  density scaling, validity checks (`InvalidCurveError`) and an opt-in relaxed monotonic check.
+  Existing curves behave as before. Speed basis helpers `speed_ratio`, `speed_from_frequency`,
+  `frequency_status` (50/60 Hz catalog, 40–70 Hz unvalidated extension).
+- `find_operating_points` and `pumpguard.operating_roots`: complete operating-point root
+  search with the registered outcome categories (PB-G0a section 6). `solve_operating_point`
+  is unchanged.
+- `pumpguard.synthetic_curves` (C1, 200 curves, PCG64 seed 20261213; C0 with a synthetic power
+  law) and `pumpguard.stage_domains` (B4, synthetic only: PASS / FAIL / NOT VERIFIED per limit).
+- Independent verifier `scripts/phaseb/verify_generic.py` (no `pumpguard` import), suite runner,
+  decimal reference fixture, and the registered run in `docs/results/phase-b/g1/`.
+  Documentation: `docs/stage-model.md`. Synthetic only; catalog calibration stays blocked.
+- **Compatibility:** `PumpCurve(n_stages=True)` is now rejected with `ValueError` (it was
+  accepted as one stage). This is an intentional input-validation correction required by the
+  registered case S2. Integer and integral-float stage counts behave as before.
+
 ### v0.6 Phase B: definition and generic registration (no code)
 - `docs/research/v06-phase-b.md`: Phase B definition (physics-based ESP stage model; catalog
   calibration blocked until permission). `docs/research/v06-phase-b-g0a.md`: generic

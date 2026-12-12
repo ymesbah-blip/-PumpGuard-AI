@@ -1,0 +1,10 @@
+{
+ "commit": "b712355f5e4bb464e0cffec64c11e62005214a47",
+ "pumpguard_version": "0.5.0",
+ "python": "3.13.18",
+ "numpy": "2.5.5",
+ "platform": "Linux x86_64",
+ "seed": 20261213,
+ "c1_curves": 200,
+ "clean_environment": "clean-env: /mnt/attach/project-files entries=0 at 2026-12-12T12:09:28Z"
+}
