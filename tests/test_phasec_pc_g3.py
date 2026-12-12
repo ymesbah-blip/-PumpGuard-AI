@@ -213,3 +213,27 @@ def test_dry_run_and_independent_recomputation(tmp_path: Path) -> None:
     assert json.loads((tmp_path / "rc.json").read_text())["result"] == "PASS"
     assert man["config"]["cell_order"] == list(CELLS)
     assert [row[0] for row in man["config"]["cells"]] == list(CELLS)
+
+
+def test_archive_fields_of_registration_12() -> None:
+    """Per-day measurement hash and identity flag; per-assessment p_hat, cause-specific
+    p_hat, q05..q95 and interval type, consistent with the scoring code."""
+    rec = evaluation.evaluate_well(development_streams(4), "R0", ("A-def",))
+    assert rec["status"] == "valid"
+    by_day = rec["measurement_sha256_by_day"]
+    assert len(by_day) == rec["n_measurements"]
+    assert all(len(h) == 64 for _d, h in by_day)
+    flags = rec["truth_days"]["identity_flag"]
+    assert len(flags) == len(rec["truth_days"]["w"])
+    assert all(flags)  # R0 is D-H1: the exact identity holds every day
+    rows = [a for a in rec["arms"]["A-def"]["assessments"] if "forecast" in a]
+    assert rows
+    for a in rows:
+        f = a["forecast"]
+        days, _modes = scoring.particles_arrays(a["particles"])
+        iv = scoring.interval_from_particles(days)
+        assert f["quantiles"]["q10"] == iv["q10"]
+        assert f["quantiles"]["q90"] == iv["q90"]
+        assert f["interval_type"] == ("open" if iv["open"] else "finite")
+        assert f["p_hat"]["365"] == pytest.approx(1 - scoring.survival(days)[365], abs=1e-12)
+        assert sum(f["p_hat_cause"][c]["365"] for c in ("F1", "F2")) <= f["p_hat"]["365"] + 1e-12

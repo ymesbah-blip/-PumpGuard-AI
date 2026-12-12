@@ -54,6 +54,24 @@ def particles_arrays(hist: Sequence[Sequence[int]]) -> tuple[np.ndarray, np.ndar
     return days.astype(int), modes.astype(int)
 
 
+def forecast_summary(hist: Sequence[Sequence[int]]) -> dict[str, Any]:
+    """Archive fields of one assessment (registration 12) from its particle histogram:
+    p_hat and cause-specific p_hat at 90/180/365 d, q05..q95 by the order-statistic rule of
+    ``interval_from_particles`` and the interval type. S_hat(t), t = 0..365, is the exact
+    step function ``survival`` of the same histogram and is not stored a second time."""
+    pd_, pm = particles_arrays(hist)
+    iv = interval_from_particles(pd_)
+    return {
+        "p_hat": {str(h): float(np.mean(pd_ <= h)) for h in HORIZONS},
+        "p_hat_cause": {
+            c: {str(h): float(np.mean((pd_ <= h) & (pm == code))) for h in HORIZONS}
+            for c, code in CAUSE_MODE.items()
+        },
+        "quantiles": {k: v for k, v in iv.items() if k.startswith("q")},
+        "interval_type": "open" if iv["open"] else "finite",
+    }
+
+
 def survival(days: np.ndarray, horizon: int = 365) -> np.ndarray:
     """S(t) = #{T_i > t}/n for t = 0..horizon (right-continuous step function)."""
     t = np.arange(horizon + 1)

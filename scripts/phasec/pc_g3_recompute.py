@@ -113,6 +113,32 @@ def brier365(recs: list[dict[str, Any]], arm: str, eng: str) -> float | None:
     return sum(se) / len(se) if se else None
 
 
+def archived_forecast_mismatches(recs: list[dict[str, Any]]) -> tuple[int, int]:
+    """Re-derive every archived per-assessment p_hat(365) and q10/q90 from the particle
+    histogram with this script's own order-statistic rule; return (checked, mismatches)."""
+    n = bad = 0
+    for r in recs:
+        for arm in r["arms"].values():
+            for a in arm["assessments"]:
+                if "forecast" not in a:
+                    continue
+                days = sorted(d for d, _m, k in a["particles"] for _ in range(k))
+                tot = len(days)
+                q10 = days[max(math.ceil(0.10 * tot) - 1, 0)]
+                q90 = days[max(math.ceil(0.90 * tot) - 1, 0)]
+                p365 = sum(d <= 365 for d in days) / tot
+                f = a["forecast"]
+                ok = (
+                    f["quantiles"]["q10"] == q10
+                    and f["quantiles"]["q90"] == q90
+                    and math.isclose(f["p_hat"]["365"], p365, rel_tol=TOL, abs_tol=1e-12)
+                    and f["interval_type"] == ("open" if q90 > 365 else "finite")
+                )
+                n += 1
+                bad += not ok
+    return n, bad
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("archive", type=Path)
@@ -154,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
             sum(r["status"] == "generation_failure" for r in recs[c]),
             st["generation_failures"],
         )
+        n_fc, bad_fc = archived_forecast_mismatches(valid[c])
+        close(f"{c}:archived_forecast_mismatches(of {n_fc})", bad_fc, 0)
         for arm in man["config"]["arms"]:
             for eng in ("phde", "kalman"):
                 theirs = ana["descriptive"][c][arm][eng]["rul"]["brier"]["365"]["decomposition"]

@@ -33,6 +33,7 @@ import numpy as np
 from .freeze import T_MON_FROZEN
 from .harness import ARM_NAMES, NOMINAL_SITE, arm_prior, run_engines
 from .oracle import oracle_site
+from .scoring import forecast_summary
 from .streams import WellStreams
 from .truthgen import (
     CELLS,
@@ -106,6 +107,27 @@ def measurement_digest(r: WellRealisation) -> str:
     return h.hexdigest()
 
 
+def measurement_digests_by_day(r: WellRealisation) -> list[list[Any]]:
+    """[day, sha256 of that day's measurement record] (registration 12, per-day hash)."""
+    return [
+        [m.day, hashlib.sha256(json.dumps(asdict(m), sort_keys=True).encode()).hexdigest()]
+        for m in r.measurements
+    ]
+
+
+IDENTITY_TOL = 1e-12
+
+
+def identity_flags(r: WellRealisation, last: int) -> list[bool | None]:
+    """Per truth day: does d_tot = w + delta_op - w * delta_op hold (|residual| <= 1e-12)?
+    Defined for the uniform-wear families D-H1 and D-H3 only (registration 2); None
+    otherwise."""
+    if CELLS[r.cell].hydraulic not in ("D-H1", "D-H3"):
+        return [None] * (last + 1)
+    w, dop, dt = (np.asarray(r.truth[k][: last + 1], float) for k in ("w", "delta_op", "d_tot"))
+    return [bool(x) for x in np.abs(dt - (w + dop - w * dop)) <= IDENTITY_TOL]
+
+
 def _num(x: Any) -> float | None:
     if x is None:
         return None
@@ -143,6 +165,7 @@ def run_arm(r: WellRealisation, arm: str, cfg: GenerationConfig) -> dict[str, An
             rec["belief"] = b["belief"]
             rec["growth_source"] = b["growth_source"]
             rec["growth_clipped_derived"] = b["growth_clipped_derived"]
+            rec["forecast"] = forecast_summary(rec["particles"])
         ass.append(rec)
     return {
         "days": _compact_days(out["days"]),
@@ -179,7 +202,9 @@ def evaluate_well(
         return rec
     last = (r.measurements[-1].day if r.measurements else 0) + 1
     rec["truth_days"] = {k: [_num(v) for v in r.truth[k][: last + 1]] for k in ARCHIVE_TRUTH_FIELDS}
+    rec["truth_days"]["identity_flag"] = identity_flags(r, last)
     rec["measurement_sha256"] = measurement_digest(r)
+    rec["measurement_sha256_by_day"] = measurement_digests_by_day(r)
     rec["arms"] = {arm: run_arm(r, arm, cfg) for arm in arms}
     return rec
 
