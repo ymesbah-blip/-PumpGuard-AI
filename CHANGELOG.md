@@ -19,6 +19,9 @@ All notable changes are documented here. The format follows
 - Independent verifier `scripts/phaseb/verify_generic.py` (no `pumpguard` import), suite runner,
   decimal reference fixture, and the registered run in `docs/results/phase-b/g1/`.
   Documentation: `docs/stage-model.md`. Synthetic only; catalog calibration stays blocked.
+- **Compatibility:** `PumpCurve(n_stages=True)` is now rejected with `ValueError` (it was
+  accepted as one stage). This is an intentional input-validation correction required by the
+  registered case S2. Integer and integral-float stage counts behave as before.
 
 ### v0.6 Phase B: definition and generic registration (no code)
 - `docs/research/v06-phase-b.md`: Phase B definition (physics-based ESP stage model; catalog

@@ -18,14 +18,16 @@ description: [`docs/stage-model.md`](../../../stage-model.md).
 
 Development runs before this one (disclosed): a 20-curve trial of the suite (12:01:09Z) and verifier while
 the code was written, and the 12-curve and 4-curve runs inside the test suite. They use the
-first curves of the same seed. Nothing registered was changed after them.
+first curves of the same seed. This is **prior exposure**: the first 20 of the 200 registered
+curves were seen before the registered execution, so the suite is not an untouched evaluation
+set (section 4.0).
 
 ## 2. PB-G1 criteria
 
 | Criterion | Status | Evidence |
 |---|---|---|
 | Generic B1 implemented (power, efficiency, torque, Δp, density, stages, speed basis, validity) | PASS | `hydraulics.py`; `tests/test_phaseb_curves.py` |
-| B3 properties on all 200 C1 curves and C0 | PASS | §3; 0 of 36,392 property checks failed |
+| B3 properties on all 200 C1 curves and C0 | PASS on what was checked; coverage incomplete | §3; 0 of 36,392 property checks failed. Gaps against registration section 5 (stages on 199 curves, units, grid density, verifier `rpm_ratio`) in 4.5 |
 | Complete root search, registered cases R1–R14, N1, N2 | PASS | `tests/test_phaseb_roots.py`; verifier `root_cases:*` |
 | Full-system C0 at 3,600 and 3,000 rpm agrees with `solve_operating_point` | PASS | 2.3088889e-3 and 1.3773090e-3 m³/s; differences 1.2e-17 and 1.7e-17 m³/s |
 | Validity cases V1–V3 give `invalid_curve` | PASS | V1 η ≥ 1; V2 head ≤ 0; V3 power ≤ 0 |
@@ -73,6 +75,33 @@ not a BEP.
 Added 2026-12-12 at the owner's request, after the registered run. Nothing was rerun or retuned.
 These are **pre-execution implementation decisions** (all were in the code at commit `b712355`,
 which produced the registered outputs). They are not retrospectively preregistered cases.
+
+### 4.0 Development trial before the registered execution (prior exposure)
+
+- **What:** a 20-curve run of `run_generic_suite.py --n 20` at 12:01:09Z, and the first run of
+  the verifier on its outputs (12:02:59Z, PASS). Outputs were kept outside the repository and
+  are not evidence. Smaller runs (12 and 4 curves) also happen inside the test suite.
+- **Exposure:** the first 20 of the 200 registered C1 curves, their B3 property results and
+  their 240 operating-point outcomes were seen before the registered execution. The verifier
+  was **written after** the trial's suite outputs existed.
+- **What changed between the trial and `b712355`.** There is no code snapshot of the trial,
+  so this is shown from outputs and from the edit history of the session:
+  - **Outputs:** the trial's C1 parameters, C1 value table, registered C2 cases, C0 values,
+    B4 examples, well definitions and all 240 operating-point records are **identical** to the
+    first 20 curves of the registered run. The trial produced the same set of property names and
+    the same 65 verifier check groups.
+  - **Edits made after the trial:**
+    - a counter of verifier outcomes (reporting only);
+    - the run record: the private-folder listing was replaced by the clean-environment log line,
+      and the platform string was shortened;
+    - lint and format changes (`zip(strict=…)`, line wrapping, typing of two root loops in
+      `hydraulics.py`);
+    - all tests.
+  - **No change was made** to the generator, the root search, the validity rules, the
+    tolerances, the wells, the frequencies or any pass/fail criterion.
+- **Consequence:** the registered run is **not an untouched evaluation suite**. The 2,400
+  operating-point results are exploratory (4.1). All other results are reported as registered
+  but with this disclosed exposure of curves 0–19.
 
 ### 4.1 Synthetic wells for the C1 operating points (W0, W1, W2)
 
@@ -137,20 +166,20 @@ The verifier agreed on category, count, flags and position in all 2,400 cases.
 |---|---|---|
 | 1 | Operating-point domain capped at 0.999999999 × the zero-intake flow, as `solve_operating_point` does | `find_operating_points`; never binding for W0–W2 |
 | 2 | Operating-point frequencies 40/50/60/70 Hz with one stage | 4.1 only (exploratory) |
-| 3 | `near_miss` recorded at every critical point with e < r ≤ 1e-6 m, including between two resolved roots (R3, R4, R7). It never changes the outcome | diagnostics only |
+| 3 | `near_miss` recorded at every critical point with e < \|r\| ≤ 1e-6 m, including between two resolved roots (R3, R4, R7). It never changes the outcome | diagnostics only |
 | 4 | `unresolved_cluster` carries the merged interval(s) and a root-count range: from the resolved roots outside the cluster, up to those plus the critical points inside plus one, capped at the degree. For R8 the interval is a single point, 0.29999999999999993 | R8 diagnostic fields |
 | 5 | Rule 7 is applied to tangent roots (only they carry a resolution width) | none observed |
 | 6 | Degree-1 residual: boundary rule first, then the closed-form root | R1, R9, R11, R13 |
-| 7 | **Deviation from the registration text.** Package critical points are polished by a guarded Newton on r′ (at most 8 steps; a step is kept only if it stays in (−1, 1) and lowers r′). The registration says the polish uses "the same safeguarded iteration", which is bracketed and has a bisection fallback. Every outcome agrees with the verifier, which does not use this code. Proposed fix after the PB-G1 decision, with its own test and note; not applied, because the registered evidence came from `b712355` | package critical points |
+| 7 | **Deviation from the registration text.** Package critical points are polished by a guarded Newton on r′ (at most 8 steps; a step is kept only if it stays in (−1, 1) and lowers \|r′\|). The registration says the polish uses "the same safeguarded iteration", which is bracketed and has a bisection fallback. Every registered outcome agrees with the verifier, which does not use this code (a supplementary disagreement is reported in 4.4). Proposed fix after the PB-G1 decision, with its own test and note; not applied, because the registered evidence came from `b712355` | package critical points |
 | 8 | V2 is rejected by the existing catalog-head check, which now raises `InvalidCurveError` (a `ValueError` subclass) | V2 |
-| 9 | **Changed existing behaviour.** `n_stages=True` was accepted as 1 stage and is now rejected. The registered case S2 requires this | S2 |
+| 9 | **Compatibility change (accepted by the owner 2026-12-12 as an intentional input-validation correction required by S2).** `PumpCurve(n_stages=True)` was accepted as 1 stage before this PR and now raises `ValueError`. `n_stages=1`, `1.0` and other positive integers or integral floats behave as before. Recorded in the CHANGELOG | S2 |
 | 10 | C1 curves go to `PumpCurve` as 11 evenly spaced exact points (head degree 2, power degree 1, `require_monotonic=False`) | all C1 package values |
-| 11 | Validity and efficiency-maximum candidates use eigenvalue roots with Im ≤ 1e-12 | validity, η_max |
+| 11 | Validity and efficiency-maximum candidates use eigenvalue roots with \|Im\| ≤ 1e-12 | validity, η_max |
 | 12 | B3 probes are 4 grid flows (indices 0, 333, 666, 999) per curve, frequency and basis. Validity and fit use the full 1,000-point grid. The verifier's value file has 5 flows per curve and frequency | B3 counts |
 | 13 | The stage check (×250) runs on C1 curve 0 and on C0 only | S1 |
-| 14 | The reported "max error" in the property table is a = b/max(a, b, S). Pass/fail uses the registered rule | reporting only |
+| 14 | The reported "max error" in the property table is the normalised difference \|a − b\| / max(\|a\|, \|b\|, S_q) (efficiency: \|a − b\|). Pass/fail uses the registered rule \|a − b\| ≤ atol_q + rtol·max(\|a\|, \|b\|). (Corrected 2026-12-12: the earlier text lost its absolute-value bars) | reporting only |
 | 15 | B4 examples: C0 (250 stages) in `illustrative_well()` at 50/60/70 Hz (60 Hz = 3,600 rpm basis). Three limit sets: none; synthetic 60 kW, 200 N·m, 300 bar working pressure plus the C0 operating range; burst 600 bar only. These are invented values, not equipment | B4 examples |
-| 16 | Verifier: a quadratic is a double root when the discriminant ≤ 8u(b² + 4ac); a critical point of a polynomial with p ≤ e counts as a touching root during isolation | verifier R8, R5 |
+| 16 | Verifier: a quadratic c0 + c1·t + c2·t² is treated as a double root when \|c1² − 4·c2·c0\| ≤ 8u·(c1² + 4·\|c2·c0\|); during isolation of r′, a critical point c with \|p(c)\| ≤ e_p(c) counts as a touching root of p. Reviewed in section 4.4 | verifier R8, R5 |
 | 17 | Verifier uses `numpy.random` only, to redraw the C1 parameters | B5 |
 | 18 | Input errors (density, speed, stage count) raise a plain `ValueError`, which the suite reports as `invalid_input`. `find_operating_points` returns `invalid_input` for a bad speed | D2, S2, B4 |
 | 19 | Clean-environment wrapper mounts a read-only 1 MB tmpfs over the private folder and records the entry count | run record |
@@ -179,6 +208,59 @@ independent**:
 
 B3 is checked independently by the verifier's own `values:*` groups: head, power, power at
 850 kg/m³, efficiency, torque and pressure, at 4,000 points each.
+
+**Split of the 42,169 verifier checks.** Not all of them are independent.
+
+| Category | Checks | Groups |
+|---|---|---|
+| Exploratory supplementary (wells, 4.1) | 16,200 | `op:*` |
+| Independent recomputation compared with a package value | 25,229 | `c1:draws_identical`, `c1:b`, `c1:x_hat`, `c1:s_max`, `c1:p0`, `c1:flag`, `values:*` (24,000), `root_cases:package_vs_verifier`, `c0:x_hat`, `c0:p0`, `c0_full_system:*` except `unique` and `vs_solve_operating_point` |
+| Registered expected answer compared with a package value | 97 | `root_cases:package_vs_registered`, `positions`, `count`, `flags`, `package_residual`; `R6`, `N1`, `N2`; `V1`–`V3:package_invalid_curve`; `regression:package_x_hat`; `D1`, `D2`, `S2`, `S3`, `B1`–`B4`; `b4:*` |
+| Verifier-internal (no package value involved) | 639 | `fixture_rational`, `root_cases:verifier_vs_registered`, `root_cases:verifier_residual`, `V1`–`V3:defect_exact`, `regression:x_hat`, `c1:b_nonnegative`, `c1:h_end`, `c1:eta_range`, `c0_full_system:unique` |
+| Package self-assessment (not independent) | 3 | `package_properties_all_pass`, `c0_full_system:vs_solve_operating_point` |
+| Input consistency | 1 | `c0:points_identical` |
+
+### 4.4 Review of decision 16 (verifier double roots), done after the registered run
+
+Read against the verifier code (`real_roots`, `search`):
+- **Negative discriminant.** A negative discriminant is treated as a double root only when its
+  magnitude is within the rounding bound 8u·(c1² + 4·\|c2·c0\|). The test is relative to the
+  coefficients, so it is scale-invariant. Any larger negative value gives no real root.
+- **Where a false double root can go.** `real_roots` is only applied to r′ and its derivatives.
+  So a spurious double root can only add a **critical point** of r. It can never add a root of r
+  directly. Every critical point then goes through rule 3 on r itself:
+  - \|r(t_c)\| > e(t_c): not a root, at most a `near_miss`;
+  - otherwise tangent or cluster, according to r″.
+  A near-miss critical point therefore cannot become a tangent root. The one exception is
+  \|r(t_c)\| ≤ e(t_c), which is exactly the registered tangent condition.
+- **Supplementary probes** (not part of the registered run). Package and verifier agree on:
+  - **(t − 0.3)² + ε:** for ε = 1e-6 … 1e-15, `none_pump_head_above_system` with `near_miss`;
+    for ε ≤ 1e-16 (below e(0.3) ≈ 6.4e-16), `tangent`. That is the registered rule.
+  - **(t − 0.3)²(t + 0.5) ± ε:** one simple root, or three roots.
+  - **Pairs of close critical points** (separation 1e-3 to 1e-9): multiple roots, or a cluster.
+- **Confirmed disagreement (supplementary).** For r = t³ − 0.9t² + (0.27 + δ)t + c, r′ has a
+  complex pair with \|Im\| ≈ √(δ/3). At δ = 1e-14:
+  - the package keeps the pair as critical points, because the registered \|Im\| ≤ 1e-7
+    filter lets them through, and reports `unresolved_cluster`;
+  - the verifier's closed form correctly finds no real critical point and reports `unique`.
+
+  This does not affect any registered output: no registered case is near this region. It is a
+  numerical consistency gap of the registered package rule, carried to the corrective PR.
+
+### 4.5 B3 coverage against the merged registration (section 5) and decisions 12 and 13
+
+| Registered B3 property | Covered in the registered run | Gap |
+|---|---|---|
+| Validity, every C1 curve and C0 | Analytic and full 1,000-point grid, 201 curves | none |
+| Affinity at 40/50/60/70 Hz, both bases | Package: 4 grid flows per curve, frequency and basis. Verifier: 5 flows, `frequency_ratio` only | **partial**: not on the 1,000-point grid (registration section 4); the verifier does not cover `rpm_ratio` |
+| Torque T ∝ s² | As affinity | **partial**, as above |
+| Density ρ/ρ_ref | Package: 4 flows per curve at the reference speed. Verifier: power only, 5 flows × 4 speeds | **partial**: not on the grid; Δp density scaling not independently recomputed |
+| Stages: n-stage head and power = n × stage | **C1 curve 0 and C0 only** (decision 13) | **missing for 199 C1 curves**, and not checked under both speed bases |
+| Units: SI consistency, conversion round trips | Not in the suite. Existing unit tests cover conversions in general | **missing** as a registered B3 property |
+
+These gaps are carried to the corrective PR as targeted and supplementary tests. Running the
+added checks on all 200 curves would be a new pass over the registered suite, so it needs
+separate owner authorisation.
 
 ## 5. Files
 
