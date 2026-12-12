@@ -420,11 +420,10 @@ uses any number in 30000–39999 as a seed, and the literal 30000 occurs in no `
 
    | Key | SHA-256 of the raw 32 bytes |
    |---|---|
-   | KEY-G3 | `[OWNER TO INSERT]` |
-   | KEY-G4 | `[OWNER TO INSERT]` |
+   | KEY-G3 | `f4e78c6da3ac7d5a7fd728023563d4ea68a7cae4296a83482bdbf7aac9ec445f` |
+   | KEY-G4 | `88abe12699a938376e84cf3823e03ce08e98d3f17e87c565fb1912badb55976f` |
 
-   The private keys stay with the owner, outside the repository. **This registration cannot be
-   merged while either placeholder remains.**
+   The private keys stay with the owner, outside the repository. The owner supplied both commitments on 2026-12-12 at 17:34Z.
 2. **KEY-G3** is released only with the PC-G3 execution approval, after the PC-G3 code commit is
    frozen.
 3. **KEY-G4** is released only with the PC-G4 execution approval, after every candidate commit and
