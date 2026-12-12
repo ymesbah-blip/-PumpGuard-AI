@@ -15,16 +15,23 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("pc_g3_run", ROOT / "scripts/phasec/pc_g3_run.py")
-assert _spec is not None and _spec.loader is not None
+assert _spec is not None
+assert _spec.loader is not None
 run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(run)
 
 
 def _git(repo: Path, *a: str) -> str:
-    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
-               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")  # fmt: skip
-    return subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True,
-                          env=env).stdout.strip()  # fmt: skip
+    env = dict(
+        os.environ,
+        GIT_AUTHOR_NAME="t",
+        GIT_AUTHOR_EMAIL="t@example.invalid",
+        GIT_COMMITTER_NAME="t",
+        GIT_COMMITTER_EMAIL="t@example.invalid",
+    )
+    return subprocess.run(
+        ["git", *a], cwd=repo, check=True, capture_output=True, text=True, env=env
+    ).stdout.strip()
 
 
 @pytest.fixture
@@ -39,10 +46,16 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     out, ledger, key = tmp_path / "out", tmp_path / "ledger", tmp_path / "key.bin"
     key.write_bytes(b"\0" * 32)  # never read by the preflight
     rec = {
-        "decision": "D-99", "gate": "PC-G3", "frozen_code_commit": frozen, "approved_by": "owner",
-        "approved_at": "2026-12-13T00:00:00Z", "output": str(out.resolve()),
-        "ledger": str(ledger.resolve()), "workers": 4, "settings": run.REGISTERED_SETTINGS,
-    }  # fmt: skip
+        "decision": "D-99",
+        "gate": "PC-G3",
+        "frozen_code_commit": frozen,
+        "approved_by": "owner",
+        "approved_at": "2026-12-13T00:00:00Z",
+        "output": str(out.resolve()),
+        "ledger": str(ledger.resolve()),
+        "workers": 4,
+        "settings": run.REGISTERED_SETTINGS,
+    }
     (r / run.APPROVAL_RECORD).write_text(json.dumps(rec))
     (r / run.REGISTER).write_text(
         f"| D-99 | PC-G3 execution approved at `{frozen[:7]}` | **Decided 2026-12-13** |\n"
@@ -55,8 +68,13 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
 
 def _args(ctx: dict[str, Any], **kw: Any) -> argparse.Namespace:
-    base = {"approval": "D-99", "n_boot": 20000, "ledger": ctx["ledger"], "out": ctx["out"],
-            "workers": 4}  # fmt: skip
+    base = {
+        "approval": "D-99",
+        "n_boot": 20000,
+        "ledger": ctx["ledger"],
+        "out": ctx["out"],
+        "workers": 4,
+    }
     return argparse.Namespace(**{**base, **kw})
 
 

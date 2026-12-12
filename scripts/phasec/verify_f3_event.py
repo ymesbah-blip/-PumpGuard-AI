@@ -44,13 +44,22 @@ from typing import Any
 
 _VT_PATH = Path(__file__).resolve().with_name("verify_truthgen.py")
 _spec = importlib.util.spec_from_file_location("_phasec_verify_truthgen", _VT_PATH)
-assert _spec is not None and _spec.loader is not None
+assert _spec is not None
+assert _spec.loader is not None
 vt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(vt)
 
 PARAM_KEYS = ("a_h", "a_q", "e_p", "u_pi", "r_d_bar_per_30d", "u_f", "g_rho")
-RECORD_KEYS = {"well", "cell", "well_seed_id", "event_day", "provisional_causes", "params",
-               "state", "t_mon"}  # fmt: skip
+RECORD_KEYS = {
+    "well",
+    "cell",
+    "well_seed_id",
+    "event_day",
+    "provisional_causes",
+    "params",
+    "state",
+    "t_mon",
+}
 SCHEMA = "pumpguard.phasec.f3_event_state/1"
 
 

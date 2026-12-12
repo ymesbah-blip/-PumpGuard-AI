@@ -200,7 +200,9 @@ def f3_event_state(r: WellRealisation) -> dict[str, Any]:
     """The archived event state of a provisional F3 well, as the key-free verifier reads
     it: physical parameters, event day, degradation state on that day and T_mon. Holds no
     entropy and nothing derived from it beyond the realisation itself."""
-    assert r.event is not None and "F3" in r.event.causes and r.params is not None
+    assert r.event is not None
+    assert "F3" in r.event.causes
+    assert r.params is not None
     d = r.event.day
     return {
         "well": f"{r.cell}/{r.well_seed_id}",
@@ -249,6 +251,8 @@ def evaluate_well(
         r = apply_f3_verification(r, bool(f3_confirmed))
     rec: dict[str, Any] = r.summary()
     rec["stream_label"] = r.stream_label
+    rec["hydraulic_family"] = CELLS[cell].hydraulic
+    rec["mechanical_family"] = CELLS[cell].mechanical
     rec["realisation_sha256"] = fp
     rec["f3_verdict"] = bool(f3_confirmed) if has_f3 else None
     rec["true_onset_day"] = None if r.params is None else r.params.onset_day
@@ -326,7 +330,7 @@ def verify_f3(
             by_well.setdefault(e["well"], []).append(e)
     verdicts: dict[tuple[str, int], bool] = {}
     decisions: dict[str, str] = {}
-    for (c, s), st in sent.items():
+    for c, s in sent:
         tag = f"{c}/{s}"
         es = by_well.get(tag, [])
         if evidence["returncode"] != 0 or raw is None:
@@ -387,8 +391,9 @@ def sha256_file(path: Path) -> str:
 
 
 def _write_json(path: Path, obj: Any) -> None:
-    path.write_text(json.dumps(obj, indent=1, sort_keys=True, default=json_default) + "\n",
-                    encoding="utf-8")  # fmt: skip
+    path.write_text(
+        json.dumps(obj, indent=1, sort_keys=True, default=json_default) + "\n", encoding="utf-8"
+    )
 
 
 def run_batch(
@@ -426,10 +431,13 @@ def run_batch(
         t_gen = time.time() - t0
         fps = {(c, s): fp for c, s, fp, _ in gen}
         states = [st for *_, st in gen if st is not None]
-        _write_json(out_dir / "first_pass.json", {
-            "wells": [[c, s, fp] for (c, s), fp in fps.items()],
-            "f3_event_states": states,
-        })  # fmt: skip
+        _write_json(
+            out_dir / "first_pass.json",
+            {
+                "wells": [[c, s, fp] for (c, s), fp in fps.items()],
+                "f3_event_states": states,
+            },
+        )
         nom = export_document([])["nominal"]
         verdicts, evidence = verify_f3(states, nom, verifier_runner)
         _write_json(out_dir / "f3_verification.json", evidence)

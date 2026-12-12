@@ -17,8 +17,11 @@ import numpy as np
 
 from .scoring import (
     BINS,
+    CAUSES_WITHOUT_FORECAST,
     ENGINES,
     HORIZONS,
+    STAGE_BASIS,
+    STAGES,
     brier_decomposition,
     dcal_bins,
     decide_h11,
@@ -129,6 +132,20 @@ def _rul_summary(
         out[f"cause_{c}_brier_365"] = float(np.mean((p - y) ** 2)) if rows else None
         out[f"cause_{c}_mean_p_365"] = float(p.mean()) if rows else None
         out[f"cause_{c}_obs_365"] = float(y.mean()) if rows else None
+    for c in CAUSES_WITHOUT_FORECAST:  # kept in every all-cause outcome above
+        out[f"cause_{c}_forecast"] = "unavailable (no advisor failure mode)"
+        out[f"cause_{c}_obs_365"] = (
+            float(
+                np.mean(
+                    [
+                        r["t_obs"] is not None and r["t_obs"] <= 365 and c in r["causes"]
+                        for r in rows
+                    ]
+                )
+            )
+            if rows
+            else None
+        )
     out["dcal"] = dcal_bins(rows, rng_dcal)
     fin = [r for r in rows if not r["interval"]["open"]]
     opn = [r for r in rows if r["interval"]["open"]]
@@ -156,7 +173,7 @@ def _rul_summary(
         "mean": float(np.mean(iss)) if iss else None,
     }
     strata = {}
-    for st in ("pre_onset", "post_onset_undetected", "post_detection"):
+    for st in STAGES:
         rs = [r for r in rows if r["stage"] == st]
         sc = [r["score"] for r in rs if r["score"] != "unscorable"]
         strata[st] = {
@@ -205,8 +222,11 @@ def analyse(
             "generation_failures": gf,
             "numerical_failures": nf,
             "valid": len(valid[c]),
+            "successfully_generated": len(rs) - gf,
+            # registration 3.6: generation failures over the registered well count
             "generation_failure_over_1pct": gf > 0.01 * n_reg,
-            "numerical_failure_over_1pct": nf > 0.01 * n_reg,
+            # registration 3.5: N over the successfully generated wells
+            "numerical_failure_over_1pct": nf > 0.01 * (len(rs) - gf),
         }
     # one resample matrix per cell, cell-table order, one generator
     idx = {c: rng.integers(0, max(len(valid[c]), 1), size=(n_boot, len(valid[c]))) for c in cells}
@@ -216,21 +236,65 @@ def analyse(
     out: dict[str, Any] = {"status": status, "resamples": n_boot, "descriptive_rows": N_DESCRIPTIVE}
     prim: dict[str, Any] = {}
 
-    def cell_bad(c: str) -> bool:
-        s = status[c]
-        return bool(s["generation_failure_over_1pct"] or s["numerical_failure_over_1pct"])
+    def gen_bad(c: str) -> bool:
+        return bool(status[c]["generation_failure_over_1pct"])
 
-    # H1.1-PHDE: P2, A-def
+    def n_bad(c: str) -> bool:
+        return bool(status[c]["numerical_failure_over_1pct"])
+
+    def failure_rule(d: dict[str, Any], cs: Sequence[str], continuous: bool) -> dict[str, Any]:
+        """Registration 3.5/3.6. Generation failures over 1 %: inconclusive. N over 1 %:
+        inconclusive unless the 7.5 sensitivity leaves the decision unchanged; continuous
+        metrics have no registered imputation, so for them N over 1 % is inconclusive."""
+        if any(gen_bad(c) for c in cs):
+            return {
+                "decision": "inconclusive",
+                "reason": "generation failures over 1 %",
+                "would_be": d,
+            }
+        if continuous and any(n_bad(c) for c in cs):
+            return {
+                "decision": "inconclusive",
+                "reason": "numerical failures over 1 % (no registered imputation for a "
+                "continuous metric)",
+                "would_be": d,
+            }
+        return d
+
+    def counts(c: str, vals: np.ndarray | None = None) -> dict[str, Any]:
+        st = status[c]
+        keys = (
+            "registered",
+            "generated",
+            "generation_failures",
+            "successfully_generated",
+            "numerical_failures",
+            "valid",
+        )
+        out_c = {k: st[k] for k in keys}
+        if vals is not None:
+            out_c["scored"] = int(np.isfinite(vals).sum())
+            out_c["valid_but_undefined"] = int(st["valid"] - out_c["scored"])
+        return out_c
+
+    # H1.1-PHDE: P2, A-def. Complete case over eligible wells; ineligible and undefined
+    # wells are counted and reported, never imputed.
     if "P2" in cells and "A-def" in arms:
         u = [m["phde"] for m in wm["P2"]["A-def"]]
         vals = _arr(u, "h11_mean", "h11_eligible")
         ci = _ci(vals, idx["P2"], (0.95, 0.99))
-        d = decide_h11(ci)
-        if cell_bad("P2"):
-            d = {"decision": "inconclusive", "reason": "cell failure rate over 1 %", "would_be": d}
+        d = failure_rule(decide_h11(ci), ["P2"], continuous=True)
+        n_inel = sum(not v["h11_eligible"] for v in u)
         prim["H1.1-PHDE"] = {
-            "eligible": int(np.isfinite(vals).sum()),
-            "valid": len(u),
+            "counts": {
+                **counts("P2", vals),
+                "eligible": int(np.isfinite(vals).sum()),
+                "ineligible": n_inel,
+                "ineligible_with_values": sum(
+                    (not v["h11_eligible"]) and v["h11_mean"] is not None for v in u
+                ),
+            },
+            "missing_data": "complete case over eligible valid wells; N excluded and counted",
             "interval": ci,
             **d,
             "ineligible_wells_mean": _ci(
@@ -244,43 +308,58 @@ def analyse(
                 idx_d["P2"],
             ),
         }
-    # H1.3: N2, A-def
+    # H1.3: N2, A-def. Complete case on valid wells; 7.5 event / no-event imputation of
+    # the N wells; the decision stands only if all three agree.
     if "N2" in cells and "A-def" in arms:
         n_missing = status["N2"]["numerical_failures"]
         for e, key in (("phde", "H1.3-PHDE"), ("kalman", "H1.3-Kalman")):
             u = [m[e] for m in wm["N2"]["A-def"]]
             x, n = sum(v["false_alert"] for v in u), len(u)
-            d = decide_h13(x, n)
+            cc = decide_h13(x, n)
             sens = {
                 "event_imputation": decide_h13(x + n_missing, n + n_missing),
                 "no_event_imputation": decide_h13(x, n + n_missing),
             }
-            if sens["event_imputation"]["decision"] != sens["no_event_imputation"]["decision"]:
+            agree = {k: v["decision"] == cc["decision"] for k, v in sens.items()}
+            d = dict(cc)
+            if not all(agree.values()):
                 d = {
-                    **d,
+                    **cc,
                     "decision": "inconclusive",
-                    "reason": "missing-outcome sensitivity",
-                    "would_be": d["decision"],
+                    "would_be": cc["decision"],
+                    "reason": "missing-outcome sensitivity changes the decision",
                 }
+            if n == 0:
+                d = {"decision": "inconclusive", "reason": "no valid wells"}
+            d = failure_rule(d, ["N2"], continuous=False)
             prim[key] = {
                 **d,
+                "complete_case": cc,
                 "sensitivity_7_5": sens,
+                "sensitivity_agrees_with_complete_case": agree,
+                "counts": counts("N2"),
                 "missing_wells": n_missing,
                 "exposure_lt_90": sum(m["exposure_days"] < 90 for m in wm["N2"]["A-def"]),
                 "false_alert_04": sum(v["false_alert_04"] for v in u),
             }
-    # H4.1-PHDE: MAE(P2) - MAE(R0), A-def, cells resampled independently
+    # H4.1-PHDE: MAE(P2) - MAE(R0), A-def, cells resampled independently; complete case
     if {"P2", "R0"} <= set(cells) and "A-def" in arms:
         mae_p2 = _arr([m["phde"] for m in wm["P2"]["A-def"]], "mae_wref")
         mae_r0 = _arr([m["phde"] for m in wm["R0"]["A-def"]], "mae_wref")
         diff = _mean_resample(mae_p2, idx["P2"]) - _mean_resample(mae_r0, idx["R0"])
-        point = float(np.nanmean(mae_p2) - np.nanmean(mae_r0))
+        fin_p2, fin_r0 = mae_p2[np.isfinite(mae_p2)], mae_r0[np.isfinite(mae_r0)]
+        point = float(fin_p2.mean() - fin_r0.mean()) if fin_p2.size and fin_r0.size else None
         ci = interval_summary(diff, point, (0.95, 0.99))
-        d = decide_h41(ci)
-        if cell_bad("P2") or cell_bad("R0"):
-            d = {"decision": "inconclusive", "reason": "cell failure rate over 1 %", "would_be": d}
-        prim["H4.1-PHDE"] = {"interval": ci, **d}
+        d = failure_rule(decide_h41(ci), ["P2", "R0"], continuous=True)
+        prim["H4.1-PHDE"] = {
+            "interval": ci,
+            **d,
+            "counts": {"P2": counts("P2", mae_p2), "R0": counts("R0", mae_r0)},
+            "missing_data": "complete case over valid wells with a defined MAE; N excluded "
+            "and counted",
+        }
     out["primary"] = prim
+    out["field_availability"] = _field_availability(wm, cells, arms)
 
     # ------------------------------------------------------------ descriptive (95 %)
     desc: dict[str, Any] = {}
@@ -316,18 +395,7 @@ def analyse(
                 }
                 ed["bias_wref_by_sign"] = _bias_strata(valid[c], u)
                 ad[e] = ed
-            det = [
-                m["phde_detection_day"] - m["onset_day"]
-                for m in wm[c][a]
-                if m["phde_detection_day"] is not None
-                and m["onset_day"] is not None
-                and m["phde_detection_day"] >= m["onset_day"]
-            ]
-            ad["phde_detection_delay"] = {
-                "n": len(det),
-                "median": float(np.median(det)) if det else None,
-                "mean": float(np.mean(det)) if det else None,
-            }
+            ad["phde_detection_delay"] = _detection_summary(wm[c][a])
             ad["exposure_lt_90"] = sum(m["exposure_days"] < 90 for m in wm[c][a])
             cd[a] = ad
         desc[c] = cd
@@ -482,6 +550,75 @@ def _secondary(
                     "false_alert": paired_binary(fa, fb, 0.95) if fa else None,
                 }
     out["arm_contrasts"] = pairs
+    return out
+
+
+def _detection_summary(ms: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Conditional PHDE detection delay, with every well accounted for (choice 9)."""
+    onset = [m for m in ms if m["onset_day"] is not None and not m.get("no_mechanical_onset")]
+    in_window = [m for m in onset if m["onset_day"] <= m["exposure_days"]]
+    det = [
+        m
+        for m in in_window
+        if m["phde_detection_day"] is not None and m["phde_detection_day"] >= m["onset_day"]
+    ]
+    delays = [m["phde_detection_day"] - m["onset_day"] for m in det]
+    return {
+        "valid_wells": len(ms),
+        "no_mechanical_onset": sum(bool(m.get("no_mechanical_onset")) for m in ms),
+        "onset_after_monitoring": len(onset) - len(in_window),
+        "onset_in_monitoring": len(in_window),
+        "detected_after_onset": len(det),
+        "premature_detection": sum(
+            m["phde_detection_day"] is not None and m["phde_detection_day"] < m["onset_day"]
+            for m in onset
+        ),
+        "undetected_after_onset": sum(m["phde_detection_day"] is None for m in in_window),
+        "delay_n": len(delays),
+        "delay_median": float(np.median(delays)) if delays else None,
+        "delay_mean": float(np.mean(delays)) if delays else None,
+        "note": "delay is conditional on detection on or after onset",
+    }
+
+
+GROWTH_FIELDS = ("growth", "growth_sd", "growth_source", "growth_clipped", "onset_window_days")
+
+
+def _field_availability(
+    wm: dict[str, Any], cells: Sequence[str], arms: Sequence[str]
+) -> dict[str, Any]:
+    """Registration 7.4 / 7.5: how often each growth and stage field is present on available
+    assessments, per engine. A field never present is NOT VERIFIED (never reconstructed)."""
+    out: dict[str, Any] = {}
+    for e in ENGINES:
+        rows = [
+            r
+            for c in cells
+            for a in arms
+            for m in wm[c][a]
+            for r in m[e]["assessments"]
+            if "p" in r
+        ]
+        fe: dict[str, Any] = {"available_assessments": len(rows)}
+        for f in (*GROWTH_FIELDS, "stage"):
+            k = sum(r.get(f) is not None for r in rows)
+            fe[f] = {
+                "present": k,
+                "status": "NOT VERIFIED"
+                if k == 0
+                else "present on every assessment"
+                if k == len(rows)
+                else "partial",
+            }
+        out[e] = fe
+    wells = [m for c in cells for m in wm[c][arms[0]]] if arms else []
+    out["truth"] = {
+        "valid_wells": len(wells),
+        "true_onset_day_present": sum(m["onset_day"] is not None for m in wells),
+        "true_growth_and_b": "archived per well (true_growth, truth_days.b)",
+    }
+    out["stage_basis"] = STAGE_BASIS
+    out["cause_specific_forecast_unavailable"] = list(CAUSES_WITHOUT_FORECAST)
     return out
 
 

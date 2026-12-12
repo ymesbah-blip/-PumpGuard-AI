@@ -110,9 +110,7 @@ def _outside_repo(p: Path) -> bool:
 def environment() -> dict[str, Any]:
     import pumpguard
 
-    dists = sorted(
-        f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions()
-    )
+    dists = sorted(f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions())
     return {
         "platform": platform.platform(),
         "python": sys.version,
@@ -141,8 +139,17 @@ def registered_preflight(args: argparse.Namespace) -> dict[str, Any]:
     if tracked != APPROVAL_RECORD:
         raise PreflightError(f"no tracked approval record {APPROVAL_RECORD} at HEAD")
     rec = json.loads((ROOT / APPROVAL_RECORD).read_text(encoding="utf-8"))
-    need = {"decision", "gate", "frozen_code_commit", "approved_by", "approved_at", "output",
-            "ledger", "workers", "settings"}  # fmt: skip
+    need = {
+        "decision",
+        "gate",
+        "frozen_code_commit",
+        "approved_by",
+        "approved_at",
+        "output",
+        "ledger",
+        "workers",
+        "settings",
+    }
     if not isinstance(rec, dict) or not need <= set(rec):
         raise PreflightError("approval record is missing fields")
     if rec["decision"] != args.approval or rec["gate"] != "PC-G3" or rec["approved_by"] != "owner":
@@ -155,8 +162,11 @@ def registered_preflight(args: argparse.Namespace) -> dict[str, Any]:
         changed = set(git("diff", "--name-only", frozen, head).splitlines())
         if not changed <= APPROVAL_PATHS:
             raise PreflightError(f"HEAD changes more than the approval files: {sorted(changed)}")
-    rows = [ln for ln in (ROOT / REGISTER).read_text("utf-8").splitlines()
-            if ln.startswith(f"| {args.approval} |")]  # fmt: skip
+    rows = [
+        ln
+        for ln in (ROOT / REGISTER).read_text("utf-8").splitlines()
+        if ln.startswith(f"| {args.approval} |")
+    ]
     if len(rows) != 1 or "**Decided" not in rows[0] or frozen[:7] not in rows[0]:
         raise PreflightError("decision register has no Decided row naming the frozen commit")
     if rec["settings"] != REGISTERED_SETTINGS:
@@ -206,14 +216,17 @@ def main(argv: list[str] | None = None) -> int:
     preflight: dict[str, Any] = {}
     if args.registered:
         preflight = registered_preflight(args)
-        initiate(args.ledger, {
-            "gate": "PC-G3",
-            "decision": args.approval,
-            "head": preflight["head"],
-            "output": str(args.out.resolve()),
-            "host": socket.gethostname(),
-            "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        })  # fmt: skip
+        initiate(
+            args.ledger,
+            {
+                "gate": "PC-G3",
+                "decision": args.approval,
+                "head": preflight["head"],
+                "output": str(args.out.resolve()),
+                "host": socket.gethostname(),
+                "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            },
+        )
         try:
             entropy = load_evaluation_entropy("KEY-G3")
         except EvaluationKeyError as exc:
@@ -246,12 +259,20 @@ def main(argv: list[str] | None = None) -> int:
         result = analyse(recs, PC_G3_ARMS, registered_counts=registered_counts, n_boot=args.n_boot)
         timing["seconds_analysis"] = time.time() - t1
     except BaseException as exc:  # keep every partial artefact and say why it stopped
-        status_path.write_text(json.dumps({
-            "state": "interrupted",
-            "error": type(exc).__name__,
-            "detail": "".join(traceback.format_exception_only(type(exc), exc))[-2000:],
-            "files": sorted(p.name for p in args.out.iterdir()),
-        }, indent=1, sort_keys=True) + "\n", encoding="utf-8")  # fmt: skip
+        status_path.write_text(
+            json.dumps(
+                {
+                    "state": "interrupted",
+                    "error": type(exc).__name__,
+                    "detail": "".join(traceback.format_exception_only(type(exc), exc))[-2000:],
+                    "files": sorted(p.name for p in args.out.iterdir()),
+                },
+                indent=1,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         raise
     (args.out / "analysis.json").write_text(
         json.dumps(result, indent=1, sort_keys=True, default=float) + "\n", encoding="utf-8"

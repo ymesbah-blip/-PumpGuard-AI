@@ -43,6 +43,15 @@ ENGINES = ("phde", "kalman")
 PRIMARY = ("H1.1-PHDE", "H1.3-PHDE", "H1.3-Kalman", "H4.1-PHDE")
 ALPHA_IS = 0.2
 CAUSE_MODE = {"F1": 1, "F2": 0}  # advisor mode codes: 1 bearing, 0 underload trip
+#: F3 and F4 stay in every all-cause outcome; the advisor has no failure mode for them, so
+#: their cause-specific forecast is unavailable (never reported as zero).
+CAUSES_WITHOUT_FORECAST = ("F3", "F4")
+#: Choice 2 (owner-accepted with clarification): stages come from the PHDE detection day
+#: (first day the advisor's PHDE-driven bearing status is "detected" in that arm) and are
+#: shared by both engines' assessments. Wells of cells without a mechanical family are
+#: "no_mechanical_onset" throughout.
+STAGE_BASIS = "PHDE detection day (advisor bearing status), shared by both engines"
+STAGES = ("pre_onset", "post_onset_undetected", "post_detection", "no_mechanical_onset")
 
 
 # ------------------------------------------------------------------ forecasts
@@ -139,7 +148,8 @@ def well_metrics(rec: dict[str, Any], arm: str, t_truth: int = 2000) -> dict[str
     ev = rec["event"]
     e_day = None if ev is None else int(ev["day"])
     causes = [] if ev is None else ev["causes"]
-    onset = rec["true_onset_day"]
+    no_mech = "mechanical_family" in rec and rec["mechanical_family"] is None
+    onset = None if no_mech else rec["true_onset_day"]
     onset_day = None if onset is None or not math.isfinite(onset) else math.ceil(onset)
     det = _detection_day(a["bearing_status"])
     out: dict[str, Any] = {
@@ -147,6 +157,7 @@ def well_metrics(rec: dict[str, Any], arm: str, t_truth: int = 2000) -> dict[str
         "event_day": e_day,
         "causes": causes,
         "onset_day": onset_day,
+        "no_mechanical_onset": no_mech,
         "phde_detection_day": det,
     }
     for e in ENGINES:
@@ -203,9 +214,11 @@ def well_metrics(rec: dict[str, Any], arm: str, t_truth: int = 2000) -> dict[str
             if asm["engine"] != e:
                 continue
             s = int(asm["day"])
-            row: dict[str, Any] = {"day": s, "available": bool(asm["available"])}
+            row: dict[str, Any] = {"day": s, "available": bool(asm["available"]), "causes": causes}
             stage = (
-                "pre_onset"
+                "no_mechanical_onset"
+                if no_mech
+                else "pre_onset"
                 if onset_day is None or s < onset_day
                 else "post_onset_undetected"
                 if det is None or s < det
@@ -245,6 +258,9 @@ def well_metrics(rec: dict[str, Any], arm: str, t_truth: int = 2000) -> dict[str
                     growth_sd=None
                     if asm.get("belief") is None
                     else asm["belief"].get("bearing_growth_sd"),
+                    onset_window_days=None
+                    if asm.get("belief") is None
+                    else asm["belief"].get("bearing_onset_window_days"),
                 )
                 if not iv["open"] and t_obs is not None:
                     lo, hi = iv["q10"], iv["q90"]

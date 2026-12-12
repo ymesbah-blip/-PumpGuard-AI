@@ -47,7 +47,8 @@ def states() -> list[dict[str, Any]]:
     out = []
     for s in F3_SEEDS:
         r = generate_only(_streams(s), "F3", gen_cfg=CFG)
-        assert r.event is not None and r.event.causes == ("F3",)
+        assert r.event is not None
+        assert r.event.causes == ("F3",)
         out.append(f3_event_state(r))
     return out
 
@@ -141,7 +142,8 @@ def test_verdicts_must_be_explicit_and_bound(states, nominal) -> None:  # noqa: 
 
     good = {"verdicts": [entry(0), entry(1)]}
     v, ev = verify_f3(states, nominal, _fake(good))
-    assert all(v.values()) and len(v) == 2
+    assert all(v.values())
+    assert len(v) == 2
     cases = {
         "no output": _fake(None),
         "malformed": _fake("{not json"),
@@ -169,30 +171,45 @@ def test_regeneration_must_match_first_pass() -> None:
 @pytest.mark.slow
 def test_batch_integration_with_the_real_verifier(tmp_path: Path) -> None:
     plan = {"F3": [*F3_SEEDS, 1], "R0": [1]}
-    res = run_batch(plan, _streams, tmp_path, arms=("A-def",), workers=1, log=lambda _m: None,
-                    gen_cfg=CFG)  # fmt: skip
-    assert res["f3_wells"] == 2 and res["f3_confirmed"] == 2
+    res = run_batch(
+        plan, _streams, tmp_path, arms=("A-def",), workers=1, log=lambda _m: None, gen_cfg=CFG
+    )
+    assert res["f3_wells"] == 2
+    assert res["f3_confirmed"] == 2
     ev = json.loads((tmp_path / "f3_verification.json").read_text())
     assert ev["returncode"] == 0
     assert set(ev["decisions"].values()) == {"confirmed"}
     first = json.loads((tmp_path / "first_pass.json").read_text())
-    assert len(first["wells"]) == 4 and len(first["f3_event_states"]) == 2
+    assert len(first["wells"]) == 4
+    assert len(first["f3_event_states"]) == 2
     with gzip.open(tmp_path / "wells_F3.jsonl.gz", "rt") as fh:
         recs = {r["well_seed_id"]: r for r in map(json.loads, fh)}
     fps = {(c, s): fp for c, s, fp in first["wells"]}
     for s in F3_SEEDS:
-        assert recs[s]["status"] == "valid" and recs[s]["event"]["causes"] == ["F3"]
-        assert recs[s]["f3_verdict"] is True and recs[s]["arms"]
+        assert recs[s]["status"] == "valid"
+        assert recs[s]["event"]["causes"] == ["F3"]
+        assert recs[s]["f3_verdict"] is True
+        assert recs[s]["arms"]
         assert recs[s]["realisation_sha256"] == fps[("F3", s)]
     assert recs[1]["f3_verdict"] is None
 
 
 @pytest.mark.slow
 def test_batch_verifier_failure_makes_f3_outcome_n(tmp_path: Path) -> None:
-    res = run_batch({"F3": [F3_SEEDS[0]]}, _streams, tmp_path, arms=("A-def",), workers=1,
-                    log=lambda _m: None, gen_cfg=CFG, verifier_runner=_fake(None, 1))  # fmt: skip
+    res = run_batch(
+        {"F3": [F3_SEEDS[0]]},
+        _streams,
+        tmp_path,
+        arms=("A-def",),
+        workers=1,
+        log=lambda _m: None,
+        gen_cfg=CFG,
+        verifier_runner=_fake(None, 1),
+    )
     assert res["f3_confirmed"] == 0
     with gzip.open(tmp_path / "wells_F3.jsonl.gz", "rt") as fh:
         (rec,) = map(json.loads, fh)
-    assert rec["status"] == "numerical_failure" and rec["event"] is None and rec["arms"] == {}
+    assert rec["status"] == "numerical_failure"
+    assert rec["event"] is None
+    assert rec["arms"] == {}
     assert rec["numerical_failure"]["provisional_causes"] == ["F3"]
