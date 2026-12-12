@@ -1,0 +1,5 @@
+clean-env: /mnt/attach/project-files entries=0 at 2026-12-12T14:30:10Z
+package side: 15477000 checks, 0 failed
+package exit 0
+independent side: PASS, 17488609 checks, 0 failed
+verifier exit 0

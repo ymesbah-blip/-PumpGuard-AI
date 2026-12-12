@@ -1,0 +1,130 @@
+{
+ "kind": "supplementary engineering verification (not the registered PB-G1 execution)",
+ "commit": "e54bb3c8fb2cac312eba70e5398935bca28ec8b8",
+ "pumpguard_version": "0.5.0",
+ "python": "3.13.18",
+ "numpy": "2.5.5",
+ "platform": "Linux x86_64",
+ "clean_environment": "clean-env: /mnt/attach/project-files entries=0 at 2026-12-12T14:30:10Z",
+ "seed": 20261213,
+ "c1_curves": 200,
+ "smoke": false,
+ "c0": true,
+ "grid_points": 1000,
+ "frequencies_hz": [
+  40.0,
+  50.0,
+  60.0,
+  70.0
+ ],
+ "bases": [
+  "frequency_ratio",
+  "rpm_ratio"
+ ],
+ "tolerance": {
+  "rtol": 1e-12,
+  "atol": "1e-12 * S_q"
+ },
+ "properties": {
+  "units_flow_bpd_round_trip": {
+   "checked": 201000,
+   "failed": 0,
+   "max_normalised_error": 2.2830157359509996e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_head_ft_round_trip": {
+   "checked": 201000,
+   "failed": 0,
+   "max_normalised_error": 1.8184136290464294e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_pressure_bar_round_trip": {
+   "checked": 201000,
+   "failed": 0,
+   "max_normalised_error": 1.4551908384680892e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_pressure_psi_round_trip": {
+   "checked": 201000,
+   "failed": 0,
+   "max_normalised_error": 1.3190587254130647e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "units_head_pressure_consistency": {
+   "checked": 201000,
+   "failed": 0,
+   "max_normalised_error": 9.328745508339246e-17,
+   "failures": [],
+   "status": "PASS"
+  },
+  "affinity_head": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 1.4210854715202005e-15,
+   "failures": [],
+   "status": "PASS"
+  },
+  "affinity_power": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 5.433636395589329e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "affinity_torque": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 6.5601088145545145e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "affinity_efficiency": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 8.604228440844963e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "density_power": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 2.6121529552224617e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "density_pressure": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 2.6122787334229065e-16,
+   "failures": [],
+   "status": "PASS"
+  },
+  "stages_head": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "stages_power": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  },
+  "stages_efficiency": {
+   "checked": 1608000,
+   "failed": 0,
+   "max_normalised_error": 0.0,
+   "failures": [],
+   "status": "PASS"
+  }
+ },
+ "total_checked": 15477000,
+ "total_failed": 0
+}
