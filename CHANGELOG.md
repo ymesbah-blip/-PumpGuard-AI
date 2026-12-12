@@ -6,7 +6,7 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-### v0.6 Phase C: truth generator (PC-G1, proposed for closure)
+### v0.6 Phase C: truth generator (PC-G1 closed, D-44)
 
 - `pumpguard.phasec`: synthetic truth generator of the Phase C registration (mismatch M0–M3,
   degradation D-H1–H3 and D-M1–M3, events F1–F4, V1/V2 rejection, numerical failures), a runner
