@@ -6,7 +6,7 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-### v0.6 Phase C: development freeze (PC-G2, D-45 Proposed)
+### v0.6 Phase C: development freeze (PC-G2 closed, D-45)
 
 - `pumpguard.phasec.stats` (Clopper–Pearson, Wilson, Newcombe method 10, well-level bootstrap),
   `pumpguard.phasec.identifiability` (CW3 static map, I-A analytic derivatives, ranks, Fisher,

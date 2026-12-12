@@ -24,3 +24,6 @@ Reproduce (from the repository root, with `pip install -e ".[dev]"`):
     python scripts/phasec/pc_g2_generation.py --out OUT
     python scripts/phasec/pc_g2_precision.py --t-mon 548 --out OUT
     python scripts/phasec/pc_g2_identifiability.py --t-mon 548 --out OUT
+
+**Closure (2026-12-12):** PC-G2 closed under D-45 after owner acceptance (21:08Z), the merge of PR #50
+(`987d703`) and CI run 49028031959 passing on Linux, Windows and arm64 macOS.
