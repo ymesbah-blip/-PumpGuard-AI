@@ -1,7 +1,7 @@
 # v0.6 Phase C: PC-G0 research registration
 
-> **Status:** final text, signed off by the owner on 2026-12-12 at 17:28Z subject to these
-> amendments. It is **frozen when this PR merges.** It is self-contained: reproducing the
+> **Status:** final text. The owner signed it off on 2026-12-12 (17:28Z) and approved the merge
+> (17:35Z) under D-43. It is **frozen at its merge, which closes PC-G0.** It is self-contained: reproducing the
 > registered experiments needs no other Phase C document.
 >
 > **Values marked ⟨P⟩** are fixed later by a rule registered here, applied to development seeds

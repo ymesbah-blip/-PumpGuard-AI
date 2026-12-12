@@ -4,7 +4,7 @@
 > ([`v06-phase-c-registration.md`](v06-phase-c-registration.md)) holds every equation, cell,
 > seed, metric and decision rule.
 
-**Status:** Proposed (D-43).
+**Status:** Decided (D-43, 2026-12-12). PC-G0 closes when this document and the registration merge.
 **Baseline:** PB-G1 closed (D-42, `f5cc03f`); Phase A closed (D-40).
 **Phase B:** stays open. PB-G0b, PB-G2, PB-G3 and manufacturer-dependent PB-G4 are BLOCKED, and
 PB-G5 is deferred.
