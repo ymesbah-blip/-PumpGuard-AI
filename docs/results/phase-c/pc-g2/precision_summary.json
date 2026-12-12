@@ -1,0 +1,491 @@
+{
+ "bootstrap": {
+  "generator": "SeedSequence(DEV_ENTROPY, spawn_key=(721013,)) (development only)",
+  "per_cell_matrix": true,
+  "resamples": 2000
+ },
+ "environment": {
+  "commit": "6bc2eccd8847a697944932c973570cce31398563",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "scipy": "1.18.1",
+  "workers": 4,
+  "working_tree_clean": true
+ },
+ "results": {
+  "H1.1-PHDE": {
+   "band_pp": [
+    -0.5,
+    0.5
+   ],
+   "bootstrap": {
+    "95": {
+     "half_width": 0.01676461646931529,
+     "hi": 0.02072041197938754,
+     "lo": -0.012808820959243045
+    },
+    "99": {
+     "half_width": 0.02222034854229977,
+     "hi": 0.02608403068521801,
+     "lo": -0.018356666399381525
+    },
+    "estimable": true,
+    "point": 0.0035069851047604345,
+    "resamples": 2000,
+    "undefined": 0
+   },
+   "cell_arm": "P2 A-def",
+   "eligible_wells": 64,
+   "ineligible_mean_pp": -0.042480284772189875,
+   "note": "Supported needs the 99 % interval inside a 1.0 pp wide band.",
+   "valid_wells": 100
+  },
+  "H1.3-Kalman": {
+   "cp95": [
+    0.00012658102786701836,
+    0.02754189845720562
+   ],
+   "cp99": [
+    2.5062395050651068e-05,
+    0.036559130532778435
+   ],
+   "exposure_lt_90_days": 0,
+   "false_alert_wells": 1,
+   "half_width_95": 0.0137076587146693,
+   "half_width_99": 0.01826703406886389,
+   "one_sided_99_5": [
+    2.5062395050651068e-05,
+    0.036559130532778435
+   ],
+   "proportion": 0.005,
+   "valid_wells": 200,
+   "wells_with_event_before_t_mon": 0
+  },
+  "H1.3-PHDE": {
+   "cp95": [
+    0.0,
+    0.01827534035513624
+   ],
+   "cp99": [
+    0.0,
+    0.026143762983521262
+   ],
+   "exposure_lt_90_days": 0,
+   "false_alert_wells": 0,
+   "half_width_95": 0.00913767017756812,
+   "half_width_99": 0.013071881491760631,
+   "one_sided_99_5": [
+    0.0,
+    0.026143762983521262
+   ],
+   "proportion": 0.0,
+   "valid_wells": 200,
+   "wells_with_event_before_t_mon": 0
+  },
+  "H4.1-PHDE": {
+   "95": {
+    "half_width": 0.6215250862592405,
+    "hi": 5.213060740306957,
+    "lo": 3.9700105677884756
+   },
+   "99": {
+    "half_width": 0.8021984589922218,
+    "hi": 5.393474873361281,
+    "lo": 3.789077955376838
+   },
+   "cell_arm": "P2 vs R0, A-def",
+   "mae_p2_pp": 4.735163582813703,
+   "mae_r0_pp": 0.16299555707657376,
+   "margin_pp": 0.5,
+   "point_pp": 4.572168025737129
+  },
+  "H5.2-PHDE": {
+   "assessments": 2823,
+   "bins": [
+    {
+     "bin": [
+      0.0,
+      0.05
+     ],
+     "n": 0,
+     "obs_minus_pred": null,
+     "supported": false,
+     "wells": 0
+    },
+    {
+     "bin": [
+      0.05,
+      0.15
+     ],
+     "n": 0,
+     "obs_minus_pred": null,
+     "supported": false,
+     "wells": 0
+    },
+    {
+     "bin": [
+      0.15,
+      0.3
+     ],
+     "n": 2,
+     "obs_minus_pred": 0.73,
+     "supported": false,
+     "wells": 2
+    },
+    {
+     "bin": [
+      0.3,
+      0.5
+     ],
+     "n": 2198,
+     "obs_minus_pred": -0.09172429481346678,
+     "supported": true,
+     "wells": 96
+    },
+    {
+     "bin": [
+      0.5,
+      0.7
+     ],
+     "n": 187,
+     "obs_minus_pred": -0.08319073083778966,
+     "supported": true,
+     "wells": 58
+    },
+    {
+     "bin": [
+      0.7,
+      0.9
+     ],
+     "n": 43,
+     "obs_minus_pred": 0.051860465116279175,
+     "supported": true,
+     "wells": 29
+    },
+    {
+     "bin": [
+      0.9,
+      1.0
+     ],
+     "n": 393,
+     "obs_minus_pred": 0.0024003392705682636,
+     "supported": true,
+     "wells": 65
+    }
+   ],
+   "bonferroni_level_for_outside_claims": 0.998,
+   "brier": 0.20521844373597828,
+   "cell_arm": "R0 A-match",
+   "citl": {
+    "95": {
+     "half_width": 0.06418850656804619,
+     "hi": -0.008557760910780744,
+     "lo": -0.13693477404687313
+    },
+    "99": {
+     "half_width": 0.08939477661910866,
+     "hi": 0.019959125137983053,
+     "lo": -0.15883042810023426
+    },
+    "estimable": true,
+    "point": -0.07528633841067423,
+    "resamples": 2000,
+    "undefined": 0
+   },
+   "per_bin": {
+    "[0.3, 0.5]": {
+     "95": {
+      "half_width": 0.07449427653163089,
+      "hi": -0.012691704115863367,
+      "lo": -0.16168025717912515
+     },
+     "99": {
+      "half_width": 0.10487285312430965,
+      "hi": 0.026253313918011556,
+      "lo": -0.18349239233060774
+     },
+     "99.8": {
+      "half_width": 0.12484769682573403,
+      "hi": 0.043458267335648344,
+      "lo": -0.20623712631581972
+     },
+     "estimable": true,
+     "point": -0.09172429481346678,
+     "resamples": 2000,
+     "undefined": 0
+    },
+    "[0.5, 0.7]": {
+     "95": {
+      "half_width": 0.11843753968985007,
+      "hi": 0.03786307558828468,
+      "lo": -0.19901200379141545
+     },
+     "99": {
+      "half_width": 0.15655516652869977,
+      "hi": 0.07923376613849722,
+      "lo": -0.23387656691890235
+     },
+     "99.8": {
+      "half_width": 0.18484935634564548,
+      "hi": 0.11180030786931171,
+      "lo": -0.25789840482197923
+     },
+     "estimable": true,
+     "point": -0.08319073083778966,
+     "resamples": 2000,
+     "undefined": 0
+    },
+    "[0.7, 0.9]": {
+     "95": {
+      "half_width": 0.12153501524225493,
+      "hi": 0.16682357658380084,
+      "lo": -0.07624645390070901
+     },
+     "99": {
+      "half_width": 0.15329133391608396,
+      "hi": 0.18783391025641033,
+      "lo": -0.11874875757575758
+     },
+     "99.8": {
+      "half_width": 0.18779980844815414,
+      "hi": 0.19627526232114484,
+      "lo": -0.1793243545751634
+     },
+     "estimable": true,
+     "point": 0.051860465116279175,
+     "resamples": 2000,
+     "undefined": 0
+    },
+    "[0.9, 1.0]": {
+     "95": {
+      "half_width": 0.004778983370922238,
+      "hi": 0.005965562386156516,
+      "lo": -0.0035924043556879587
+     },
+     "99": {
+      "half_width": 0.006388872295551814,
+      "hi": 0.006492600857697061,
+      "lo": -0.006285143733406568
+     },
+     "99.8": {
+      "half_width": 0.008076283622200336,
+      "hi": 0.006953318471489033,
+      "lo": -0.00919924877291164
+     },
+     "estimable": true,
+     "point": 0.0024003392705682636,
+     "resamples": 2000,
+     "undefined": 0
+    }
+   },
+   "regions_spanned": 2,
+   "support_condition_met": true,
+   "supported_bins": 4
+  },
+  "compute": {
+   "engine_seconds_total": 295.7,
+   "registration_assumed": 0.44,
+   "seconds_per_well_arm_year": 0.4618407673331835,
+   "well_arm_runs": 500
+  },
+  "false_alert_rates": {
+   "N2 A-def kalman": {
+    "any_alert_wells": 1,
+    "cp95": [
+     0.00012658102786701836,
+     0.02754189845720562
+    ],
+    "exposure_lt_90_days": 0,
+    "false_alert_wells": 1,
+    "false_alert_wells_sens04": 1,
+    "rate": 0.005,
+    "wells": 200
+   },
+   "N2 A-def phde": {
+    "any_alert_wells": 0,
+    "cp95": [
+     0.0,
+     0.01827534035513624
+    ],
+    "exposure_lt_90_days": 0,
+    "false_alert_wells": 0,
+    "false_alert_wells_sens04": 0,
+    "rate": 0.0,
+    "wells": 200
+   },
+   "P2 A-def kalman": {
+    "any_alert_wells": 63,
+    "cp95": [
+     0.398321129503301,
+     0.601678870496699
+    ],
+    "exposure_lt_90_days": 1,
+    "false_alert_wells": 50,
+    "false_alert_wells_sens04": 46,
+    "rate": 0.5,
+    "wells": 100
+   },
+   "P2 A-def phde": {
+    "any_alert_wells": 72,
+    "cp95": [
+     0.398321129503301,
+     0.601678870496699
+    ],
+    "exposure_lt_90_days": 1,
+    "false_alert_wells": 50,
+    "false_alert_wells_sens04": 46,
+    "rate": 0.5,
+    "wells": 100
+   },
+   "R0 A-def kalman": {
+    "any_alert_wells": 84,
+    "cp95": [
+     0.0,
+     0.03621669264517641
+    ],
+    "exposure_lt_90_days": 1,
+    "false_alert_wells": 0,
+    "false_alert_wells_sens04": 0,
+    "rate": 0.0,
+    "wells": 100
+   },
+   "R0 A-def phde": {
+    "any_alert_wells": 82,
+    "cp95": [
+     0.0,
+     0.03621669264517641
+    ],
+    "exposure_lt_90_days": 1,
+    "false_alert_wells": 0,
+    "false_alert_wells_sens04": 0,
+    "rate": 0.0,
+    "wells": 100
+   },
+   "R0 A-match kalman": {
+    "any_alert_wells": 84,
+    "cp95": [
+     0.0,
+     0.03621669264517641
+    ],
+    "exposure_lt_90_days": 1,
+    "false_alert_wells": 0,
+    "false_alert_wells_sens04": 0,
+    "rate": 0.0,
+    "wells": 100
+   },
+   "R0 A-match phde": {
+    "any_alert_wells": 82,
+    "cp95": [
+     0.0,
+     0.03621669264517641
+    ],
+    "exposure_lt_90_days": 1,
+    "false_alert_wells": 0,
+    "false_alert_wells_sens04": 0,
+    "rate": 0.0,
+    "wells": 100
+   }
+  },
+  "paired_contrasts": {
+   "N2 false-alert proportion: PHDE - Kalman (Newcombe method 10)": {
+    "95": {
+     "half_width": 0.021031729415504304,
+     "hi": 0.014289754433115674,
+     "lo": -0.02777370439789293
+    },
+    "99": {
+     "half_width": 0.034305975721259985,
+     "hi": 0.027411069522280018,
+     "lo": -0.041200881920239955
+    },
+    "point": -0.005,
+    "table_e_f_g_h": [
+     0,
+     0,
+     1,
+     199
+    ]
+   },
+   "R0 PHDE Brier(p365): A-match - A-def": {
+    "95": {
+     "half_width": 0.014302302128996896,
+     "hi": 0.02124200890820997,
+     "lo": -0.007362595349783825
+    },
+    "99": {
+     "half_width": 0.019789966562547334,
+     "hi": 0.025846385031823297,
+     "lo": -0.01373354809327137
+    },
+    "estimable": true,
+    "point": 0.007479387570354656,
+    "resamples": 2000,
+    "undefined": 0
+   },
+   "R0 PHDE MAE(w_ref): A-match - A-def (pp)": {
+    "95": {
+     "half_width": 0.0,
+     "hi": 0.0,
+     "lo": 0.0
+    },
+    "99": {
+     "half_width": 0.0,
+     "hi": 0.0,
+     "lo": 0.0
+    },
+    "estimable": true,
+    "point": 0.0,
+    "resamples": 2000,
+    "undefined": 0
+   },
+   "candidate - baseline (PC-G4)": "NOT VERIFIED: no candidate exists before the PC-G4 addendum"
+  },
+  "status_counts": {
+   "N2 A-def": {
+    "generation_failure": 0,
+    "numerical_failure": 0,
+    "valid": 200
+   },
+   "P2 A-def": {
+    "generation_failure": 0,
+    "numerical_failure": 0,
+    "valid": 100
+   },
+   "R0 A-def": {
+    "generation_failure": 0,
+    "numerical_failure": 0,
+    "valid": 100
+   },
+   "R0 A-match": {
+    "generation_failure": 0,
+    "numerical_failure": 0,
+    "valid": 100
+   }
+  }
+ },
+ "runs": [
+  "R0 A-def",
+  "R0 A-match",
+  "P2 A-def",
+  "N2 A-def"
+ ],
+ "runtime_s": 106.7,
+ "seeds": {
+  "N2": [
+   0,
+   199
+  ],
+  "P2": [
+   0,
+   99
+  ],
+  "R0": [
+   0,
+   99
+  ],
+  "entropy": "development (public)"
+ },
+ "t_mon": 548,
+ "title": "PC-G2 development precision (development seeds only; synthetic E2)"
+}

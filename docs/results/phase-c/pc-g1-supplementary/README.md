@@ -115,3 +115,6 @@ These are in [`../pc-g1/README.md`](../pc-g1/README.md) and in
 D-44 stays **Proposed**. PC-G1 closes only after owner acceptance, the merge, and Linux,
 Windows and arm64 macOS CI on `main`. PC-G2 does not start before then. PC-G3 and PC-G4
 remain unauthorised.
+
+**Closure (2026-12-12):** PC-G1 closed under D-44 after owner acceptance, the merge of PR #49
+(`33df99f`) and CI run 49016895932 passing on Linux, Windows and arm64 macOS.

@@ -1,0 +1,635 @@
+{
+ "cells": {
+  "B2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 100,
+   "attempts": 100,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 100,
+   "events_before_t_mon": 50,
+   "events_by_primary_cause": {
+    "F1": 90,
+    "F2": 10
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0752,
+   "generation_seconds_total": 7.52,
+   "median_event_day": 548.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    99
+   ],
+   "valid": 100,
+   "wells": 100
+  },
+  "B3": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 47,
+    "F2": 3
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0807,
+   "generation_seconds_total": 4.04,
+   "median_event_day": 523.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "C2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 1,
+   "events": 49,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 48,
+    "F2": 1
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 1.3845,
+   "generation_seconds_total": 69.23,
+   "median_event_day": 501.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "F1": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 47,
+    "F2": 3
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0809,
+   "generation_seconds_total": 4.05,
+   "median_event_day": 524.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "F2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 100,
+   "attempts": 100,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 100,
+   "events_before_t_mon": 50,
+   "events_by_primary_cause": {
+    "F1": 90,
+    "F2": 10
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0762,
+   "generation_seconds_total": 7.62,
+   "median_event_day": 548.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    99
+   ],
+   "valid": 100,
+   "wells": 100
+  },
+  "F3": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 46,
+    "F2": 4
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0762,
+   "generation_seconds_total": 3.81,
+   "median_event_day": 524.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "H2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 49,
+    "F2": 1
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.4381,
+   "generation_seconds_total": 21.91,
+   "median_event_day": 524.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "H3": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 100,
+   "attempts": 100,
+   "below_90pct": false,
+   "censored_at_t_truth": 2,
+   "events": 98,
+   "events_before_t_mon": 50,
+   "events_by_primary_cause": {
+    "F1": 98
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 1.3368,
+   "generation_seconds_total": 133.68,
+   "median_event_day": 524.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    99
+   ],
+   "valid": 100,
+   "wells": 100
+  },
+  "N0": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 50,
+   "events": 0,
+   "events_before_t_mon": 0,
+   "events_by_primary_cause": {},
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.2566,
+   "generation_seconds_total": 12.83,
+   "median_event_day": null,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "N2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 200,
+   "attempts": 200,
+   "below_90pct": false,
+   "censored_at_t_truth": 194,
+   "events": 6,
+   "events_before_t_mon": 0,
+   "events_by_primary_cause": {
+    "F2": 6
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.2403,
+   "generation_seconds_total": 48.06,
+   "median_event_day": 1245.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    199
+   ],
+   "valid": 200,
+   "wells": 200
+  },
+  "P1": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 47,
+    "F2": 3
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0791,
+   "generation_seconds_total": 3.95,
+   "median_event_day": 524.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "P2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 100,
+   "attempts": 100,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 100,
+   "events_before_t_mon": 50,
+   "events_by_primary_cause": {
+    "F1": 89,
+    "F2": 11
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0756,
+   "generation_seconds_total": 7.56,
+   "median_event_day": 548.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    99
+   ],
+   "valid": 100,
+   "wells": 100
+  },
+  "P3": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 27,
+   "events_by_primary_cause": {
+    "F1": 45,
+    "F2": 5
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0761,
+   "generation_seconds_total": 3.8,
+   "median_event_day": 496.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "R0": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 100,
+   "attempts": 100,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 100,
+   "events_before_t_mon": 50,
+   "events_by_primary_cause": {
+    "F1": 90,
+    "F2": 10
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0763,
+   "generation_seconds_total": 7.63,
+   "median_event_day": 548.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    99
+   ],
+   "valid": 100,
+   "wells": 100
+  },
+  "W1": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 50,
+   "attempts": 50,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 26,
+   "events_by_primary_cause": {
+    "F1": 43,
+    "F2": 7
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0877,
+   "generation_seconds_total": 4.39,
+   "median_event_day": 524.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  },
+  "W2": {
+   "acceptance_attempt_level": 1.0,
+   "acceptance_first_attempt": 1.0,
+   "accepted_wells": 100,
+   "attempts": 100,
+   "below_90pct": false,
+   "censored_at_t_truth": 0,
+   "events": 100,
+   "events_before_t_mon": 53,
+   "events_by_primary_cause": {
+    "F1": 70,
+    "F2": 30
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0715,
+   "generation_seconds_total": 7.15,
+   "median_event_day": 495.5,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [],
+   "seed_ids": [
+    0,
+    99
+   ],
+   "valid": 100,
+   "wells": 100
+  },
+  "W3": {
+   "acceptance_attempt_level": 0.8771929824561403,
+   "acceptance_first_attempt": 0.86,
+   "accepted_wells": 50,
+   "attempts": 57,
+   "below_90pct": true,
+   "censored_at_t_truth": 0,
+   "events": 50,
+   "events_before_t_mon": 30,
+   "events_by_primary_cause": {
+    "F1": 33,
+    "F2": 17
+   },
+   "events_with_several_causes": 0,
+   "generation_failure_rate": 0.0,
+   "generation_failures": 0,
+   "generation_seconds_per_well": 0.0714,
+   "generation_seconds_total": 3.57,
+   "median_event_day": 437.0,
+   "numerical_failure_diagnostics": [],
+   "numerical_failure_rate": 0.0,
+   "numerical_failures": 0,
+   "rejections": [
+    {
+     "code": "V1",
+     "count": 4,
+     "reason": "u_PI <= -0.8"
+    },
+    {
+     "code": "V1",
+     "count": 2,
+     "reason": "u_f <= -0.8"
+    },
+    {
+     "code": "V2",
+     "count": 1,
+     "reason": "initial flow below Q_UL"
+    }
+   ],
+   "seed_ids": [
+    0,
+    49
+   ],
+   "valid": 50,
+   "wells": 50
+  }
+ },
+ "cells_below_90pct_acceptance": [
+  "W3"
+ ],
+ "cells_over_1pct_generation_failure": [],
+ "cells_over_1pct_numerical_failure": [],
+ "config": {
+  "b0": 0.05,
+  "depletion_floor_bar": 50.0,
+  "failure_severity": 1.0,
+  "growth_range": [
+   0.015,
+   0.045
+  ],
+  "leak_grid": 2001,
+  "low_intake_bar": 5.0,
+  "m2_exponent": 1.5,
+  "m3_beta": 4.0,
+  "match_bracket": [
+   0.0,
+   0.01
+  ],
+  "match_days": 365,
+  "max_attempts": 20,
+  "onset_mean_days": 500.0,
+  "q_ul_bpd": 469.7,
+  "speed_rpm": 3500.0,
+  "t_mon": 548,
+  "t_truth": 2000,
+  "wear_cap": 0.59,
+  "wear_noise": 0.0001,
+  "wear_rate_range": [
+   0.0001,
+   0.0005
+  ]
+ },
+ "environment": {
+  "commit": "6bc2eccd8847a697944932c973570cce31398563",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "scipy": "1.18.1",
+  "workers": 4,
+  "working_tree_clean": true
+ },
+ "f3": {
+  "confirmed": 0,
+  "events": 0,
+  "unconfirmed_to_N": []
+ },
+ "runtime_s": 93.0,
+ "seeds": {
+  "entropy": "development (public)",
+  "seed_ids": "0..n-1 per cell"
+ },
+ "t_mon_rule": {
+  "note": "Generation with the provisional T_mon = 730; R0 (M0, no density ramp) event days do not depend on T_mon.",
+  "rule": "smallest T in {365, 548, 730, 1095} with >= 50 % of R0 development wells having an event before T (event day < T)",
+  "seed_ids": [
+   0,
+   99
+  ],
+  "selected_t_mon": 548,
+  "sorted_event_days_around_median": [
+   432,
+   449,
+   452,
+   484,
+   507,
+   542,
+   554,
+   583,
+   588,
+   593,
+   594,
+   613
+  ],
+  "table": [
+   {
+    "events_before": 38,
+    "meets_50pct": false,
+    "t_mon": 365,
+    "valid_wells": 100
+   },
+   {
+    "events_before": 50,
+    "meets_50pct": true,
+    "t_mon": 548,
+    "valid_wells": 100
+   },
+   {
+    "events_before": 65,
+    "meets_50pct": true,
+    "t_mon": 730,
+    "valid_wells": 100
+   },
+   {
+    "events_before": 89,
+    "meets_50pct": true,
+    "t_mon": 1095,
+    "valid_wells": 100
+   }
+  ],
+  "wells_with_event_by_t_truth": 100
+ },
+ "thresholds": {
+  "acceptance_owner_decision_below": 0.9,
+  "generation_failure_max": 0.01,
+  "numerical_failure_max": 0.01
+ },
+ "title": "PC-G2 generation assessment (development seeds only; synthetic E1/E2)"
+}

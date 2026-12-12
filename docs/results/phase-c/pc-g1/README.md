@@ -129,3 +129,6 @@ PC-G1 closes only by the owner, after this PR is merged and Linux, Windows and a
 pass on `main`. PC-G2 (identifiability, precision and the development freeze record) has not
 started. PC-G3 and PC-G4 are not authorised; KEY-G3 and KEY-G4 stay with the owner. Phase B
 stays open and manufacturer-dependent work stays BLOCKED.
+
+**Closure (2026-12-12):** PC-G1 closed under D-44 after owner acceptance, the merge of PR #49
+(`33df99f`) and CI run 49016895932 passing on Linux, Windows and arm64 macOS.
