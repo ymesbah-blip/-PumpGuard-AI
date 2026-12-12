@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase B: definition and generic registration (no code)
+- `docs/research/v06-phase-b.md`: Phase B definition (physics-based ESP stage model; catalog
+  calibration blocked until permission). `docs/research/v06-phase-b-g0a.md`: generic
+  registration PB-G0a (synthetic curves, complete operating-point root search, comparison
+  rules, clean-environment controls). Decision D-41.
+
 ### v0.6 Phase A, A5: independent prior as the default; final report (synthetic twin)
 - `TwinScenario` now uses `A4_INDEPENDENT_PRIOR` by default, as registered in D-35 section 3.3.
   The implicit fallback to the simulator's own prior is removed: `twin_prior=None` raises, and
