@@ -1,6 +1,11 @@
 # v0.6 Phase C: PC-G2 development freeze record
 
 > **Status: Proposed (D-45).** It takes effect only when the owner approves and merges it.
+>
+> **Owner decisions, 2026-12-12 20:58Z** (decision card, "Accept all as recommended"):
+> W3 acceptance of 87.7 % accepted with the distributions unchanged; **H5.2-PHDE declared
+> descriptive** (reported in full, outside the primary family; the other four primary hypotheses
+> keep two-sided 99 % bounds); the implementation choices of §5 accepted; erratum E-2 accepted.
 > **Synthetic only, development seeds only.** Every number here comes from development seed IDs
 > 0–999 with the public development entropy. No evaluation seed ID (30000–39999) was generated
 > and neither evaluation key was requested or read. The registration
