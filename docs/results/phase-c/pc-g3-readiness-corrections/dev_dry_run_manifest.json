@@ -1,0 +1,185 @@
+{
+ "approval": null,
+ "command": "python scripts/phasec/pc_g3_run.py --dev-dry-run --per-cell 10 --out /tmp/pcg3dev10b --workers 4 --n-boot 20000",
+ "commit": "40a5f3fac3d97ec9b87eec39016bc606999410fb",
+ "config": {
+  "arms": [
+   "A-def",
+   "A-match",
+   "A-0.5",
+   "A-2",
+   "A-orc"
+  ],
+  "boot_seed": 20261218,
+  "cell_order": [
+   "R0",
+   "P2",
+   "W2",
+   "F2",
+   "N2",
+   "H3",
+   "B2",
+   "P1",
+   "P3",
+   "W1",
+   "W3",
+   "F1",
+   "F3",
+   "H2",
+   "B3",
+   "C2",
+   "N0"
+  ],
+  "cells": [
+   [
+    "R0",
+    0,
+    9,
+    10
+   ],
+   [
+    "P2",
+    0,
+    9,
+    10
+   ],
+   [
+    "W2",
+    0,
+    9,
+    10
+   ],
+   [
+    "F2",
+    0,
+    9,
+    10
+   ],
+   [
+    "N2",
+    0,
+    9,
+    10
+   ],
+   [
+    "H3",
+    0,
+    9,
+    10
+   ],
+   [
+    "B2",
+    0,
+    9,
+    10
+   ],
+   [
+    "P1",
+    0,
+    9,
+    10
+   ],
+   [
+    "P3",
+    0,
+    9,
+    10
+   ],
+   [
+    "W1",
+    0,
+    9,
+    10
+   ],
+   [
+    "W3",
+    0,
+    9,
+    10
+   ],
+   [
+    "F1",
+    0,
+    9,
+    10
+   ],
+   [
+    "F3",
+    0,
+    9,
+    10
+   ],
+   [
+    "H2",
+    0,
+    9,
+    10
+   ],
+   [
+    "B3",
+    0,
+    9,
+    10
+   ],
+   [
+    "C2",
+    0,
+    9,
+    10
+   ],
+   [
+    "N0",
+    0,
+    9,
+    10
+   ]
+  ],
+  "dcal_seed": 20261220,
+  "n_boot": 20000,
+  "t_mon": 548,
+  "t_truth": 2000
+ },
+ "files": {
+  "analysis.json": "ce9cb3d784f73198e86632f86435b263f8c665c877f127b6c4a10187ecbd64d0",
+  "environment.json": "392565430612e052b9a38b8f78f1bab013dc4680fcb6b4b82d5a6092af1661e1",
+  "f3_verification.json": "546187e3d0f3237f32365a69480baa2a6da26f260780e41af02fd6c3f11b0d6b",
+  "first_pass.json": "4a8355c1588a9b9ae4eb27eafe7b3a7e6fc31568ddf0d2e374eef87839cd8f7d",
+  "run_status.json": "bcd3fbf1fe029d50da1327143d901b8a5c12ef5dfc585f067a61dcbe5bdac778",
+  "wells_B2.jsonl.gz": "9c08615061a087005da27f0301822ba7fa83bc37a53341c043acf6b36a0a657f",
+  "wells_B3.jsonl.gz": "54aec5bfaeac542f5d919d7797917b8ce3bf85e44ea775e3fe5103b599014291",
+  "wells_C2.jsonl.gz": "fce48297a8faf7af0a6b44507f821adb9d6f70609b7cd7c4595e23d000da6824",
+  "wells_F1.jsonl.gz": "b702ee084474f7ccc88b6d2793f00260e91138c259d952f9db9c35b688c79b7c",
+  "wells_F2.jsonl.gz": "1ad80ba6b8e5a1c53253f558c46c0f3d81c600d8dcc0f14cdebf7477035c20ec",
+  "wells_F3.jsonl.gz": "1852ee650eb8f4681b6cf295bb2f36ca1a69a855dc6fdc93eba013b4c7ed3295",
+  "wells_H2.jsonl.gz": "ecf42466654f33706df2613ce5d994fef61c05fe954468c674851debec00e0fa",
+  "wells_H3.jsonl.gz": "77679d6166c5b81becdd9a10d5a8c995e7bfad7dea452ef706a22bea01492d52",
+  "wells_N0.jsonl.gz": "3b1d0f311ccfb6932ef675001f16ac3628d565062b83bcba48d83743de57eba5",
+  "wells_N2.jsonl.gz": "55d3aa312a35d747a2b76077a9670c610322df08e5440a13d38701dc04243198",
+  "wells_P1.jsonl.gz": "e4c4a021239b65902b22fa34532f44ab4ca5fd21f74d0953d4e0f914319269ac",
+  "wells_P2.jsonl.gz": "ef7a799aa3e7dd4e2623e083c375faf72deee24cb97397125aefe8dacfbcb01b",
+  "wells_P3.jsonl.gz": "6dcab4369ed6fcf2df8c6fe6d052db8556cf9eb143b3bb8e157c5f5b6db1ff6e",
+  "wells_R0.jsonl.gz": "957b1ef6370a289c553a2e0287038c885851bcb924555b3053772bb8d45f1b0f",
+  "wells_W1.jsonl.gz": "efcb4e3fd93913d1dd1c01fe10ca8a4882aa725d9a88f9409e56eb4888787e0c",
+  "wells_W2.jsonl.gz": "0d3da111147dbb78a39e2505954c099bb92b93b6c6fbc0454331588161f4262c",
+  "wells_W3.jsonl.gz": "99e2f91863a50804513e0ebeaef335e41956abac13489751fd1bc32ac42b723f"
+ },
+ "frozen_code_commit": null,
+ "key_check": "not used (development dry run)",
+ "mode": "development dry run",
+ "numpy": "2.5.3",
+ "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "pumpguard_module": "/home/user/-PumpGuard-AI/src/pumpguard/__init__.py",
+ "python": "3.13.18",
+ "scipy": "1.18.1",
+ "seconds": {
+  "f3_confirmed": 0,
+  "f3_wells": 0,
+  "seconds_analysis": 19.055970191955566,
+  "seconds_engines": 160.60943007469177,
+  "seconds_generation": 12.650375843048096,
+  "total": 193.4079818725586
+ },
+ "title": "PC-G3 development dry run",
+ "workers": 4,
+ "working_tree_clean": true
+}

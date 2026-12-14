@@ -1,0 +1,10 @@
+{
+ "archive_commit": "40a5f3fac3d97ec9b87eec39016bc606999410fb",
+ "checks": 771,
+ "failures": 0,
+ "first_failures": [],
+ "mode": "development dry run",
+ "recompute": "scripts/phasec/pc_g3_recompute.py (no pumpguard import)",
+ "result": "PASS",
+ "scope": "integrity, inventory, counts and failure rules, forecast archive (all horizons and quantiles), Brier at 90/180/365, the four primary decisions end to end; descriptive and secondary statistics are not recomputed"
+}

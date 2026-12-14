@@ -79,7 +79,10 @@ def test_only_the_oracle_and_controls_import_the_generator() -> None:
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and (node.module or "").endswith("truthgen"):
                 importers.add(path.name)
-    assert importers == {"oracle.py", "controls.py"}
+    # evaluation.py is the PC-G3 driver: it generates wells (truth side) and hands only
+    # measurements to the harness. Scoring and analysis read archived records, not the
+    # generator, and the harness never imports it.
+    assert importers == {"oracle.py", "controls.py", "evaluation.py"}
 
 
 @pytest.fixture(scope="module")
