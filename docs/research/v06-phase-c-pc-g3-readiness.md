@@ -307,3 +307,26 @@ unchanged. The new evidence is in `docs/results/phase-c/pc-g3-readiness-correcti
    Results go to a PR for owner review; any deviation is recorded in the register before merge
    (§13 of the registration). Never rerun. A failed or interrupted run keeps every artefact and
    the owner decides.
+
+## 11. Owner acceptance and follow-up before the execution freeze
+
+The owner accepted readiness on 2026-12-14 at 17:32Z after reviewing PR #52 at `0ce3a30`
+(PR CI run 49037102611): all nine choices with their clarifications, the widened import control
+for `evaluation.py` only, the key-free F3 path, fingerprinting, the run safeguards and ledger, the
+corrected failure-rate rules, the recomputation (771/771 checks) and 1,090 passing tests, the
+private archive plan and the disclosed growth-source limitations. PR #52 merged as `317302b`.
+**This is readiness acceptance only; PC-G3 execution is not authorised.** The single-run ledger is
+an operational safeguard, not a guarantee against execution on another machine; its location
+stays fixed under owner control.
+
+Carried-forward edge case, fixed in a follow-up PR (no registered threshold, distribution or
+physical equation changed):
+
+- **Non-degrading cells.** The generator can classify loss of an operating point as F3 in N0 and
+  N2 (uniform model, w = 0). `verify_f3_event.py` rejected those cells as having no hydraulic
+  family. It now verifies them with the uniform model at w = 0 and refuses any other w as
+  `invalid_input`. Constructed known-answer test: a weakened pump (a_h = −0.5) on a reservoir at
+  its 50-bar floor is `confirmed`, the nominal plant is `not_confirmed`, w = 0.1 is
+  `invalid_input`; the package's own solver agrees on both plants.
+- **Key isolation.** The verifier subprocess now runs with an environment that omits
+  `PUMPGUARD_EVAL_KEY_FILE` (tested).

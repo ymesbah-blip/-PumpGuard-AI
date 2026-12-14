@@ -19,6 +19,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -34,7 +35,7 @@ from .freeze import T_MON_FROZEN
 from .harness import ARM_NAMES, NOMINAL_SITE, arm_prior, run_engines
 from .oracle import oracle_site
 from .scoring import forecast_summary
-from .streams import WellStreams
+from .streams import KEY_ENV_VAR, WellStreams
 from .truthgen import (
     CELLS,
     GenerationConfig,
@@ -312,10 +313,13 @@ def verify_f3(
         inp = Path(d) / "states.json"
         inp.write_text(json.dumps(evidence["inputs"], sort_keys=True), encoding="utf-8")
         out = Path(d) / "verdicts.json"
+        # the verifier never needs the key: its environment omits the key variable
+        env = {k: v for k, v in os.environ.items() if k != KEY_ENV_VAR}
         proc = runner(
             [sys.executable, "-I", str(F3_EVENT_VERIFIER), str(inp), "--out", str(out)],
             capture_output=True,
             text=True,
+            env=env,
         )
         evidence["returncode"] = getattr(proc, "returncode", None)
         try:

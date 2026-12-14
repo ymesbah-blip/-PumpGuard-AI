@@ -213,3 +213,55 @@ def test_batch_verifier_failure_makes_f3_outcome_n(tmp_path: Path) -> None:
     assert rec["event"] is None
     assert rec["arms"] == {}
     assert rec["numerical_failure"]["provisional_causes"] == ["F3"]
+
+
+def _n0_state(**params: float) -> dict[str, Any]:
+    base = {"a_h": 0.0, "a_q": 0.0, "e_p": 0.0, "u_pi": 0.0, "r_d_bar_per_30d": 0.0,
+            "u_f": 0.0, "g_rho": 0.0, "wear_rate": 0.0002, "onset_day": 900.0,
+            "growth": 0.03, "r_l": None, "k_e": None, "m2_c": None}  # fmt: skip
+    return {"well": "N0/5", "cell": "N0", "well_seed_id": 5, "event_day": 600,
+            "provisional_causes": ["F3"], "params": {**base, **params},
+            "state": {"w": 0.0, "kappa": 0.0}, "t_mon": 548}  # fmt: skip
+
+
+def test_non_degrading_cells_known_answer(tmp_path: Path, nominal) -> None:  # noqa: ANN001
+    """N0/N2 have no hydraulic family: the uniform model with w = 0. Constructed known
+    answers: a weakened pump (a_h = -0.5) on a depleted reservoir (pressure at its 50-bar
+    floor by day 600) cannot lift the column; the nominal plant can. The package solver
+    agrees on both, and a non-zero w in a non-degrading cell is invalid."""
+    from pumpguard.phasec.truthgen import (
+        AsInstalledCurve,
+        NoOperatingPoint,
+        TruthParams,
+        solve_uniform,
+        well_on_day,
+    )
+
+    weak = _n0_state(a_h=-0.5, r_d_bar_per_30d=20.0)
+    nominal_plant = _n0_state()
+    worn = json.loads(json.dumps(weak))
+    worn["state"]["w"] = 0.1
+    out = _run(tmp_path, _doc(nominal, [weak, nominal_plant, worn]))
+    assert [v["verdict"] for v in out["verdicts"]] == [
+        "confirmed",
+        "not_confirmed",
+        "invalid_input",
+    ]
+    for st, absent in ((weak, True), (nominal_plant, False)):
+        p = TruthParams(**st["params"])
+        well = well_on_day(p, st["event_day"], GenerationConfig(t_mon=548))
+        op = solve_uniform(AsInstalledCurve(p.a_h, p.a_q, p.e_p), 1.0, well, 3500.0)
+        assert isinstance(op, NoOperatingPoint) is absent
+
+
+def test_verifier_does_not_inherit_the_key_variable(monkeypatch, states, nominal) -> None:  # noqa: ANN001
+    monkeypatch.setenv("PUMPGUARD_EVAL_KEY_FILE", "/nonexistent/key.bin")
+    seen: dict[str, Any] = {}
+
+    def runner(cmd: list[str], **kw: Any) -> Any:
+        seen.update(kw)
+        return _fake(None)(cmd, **kw)
+
+    verify_f3(states, nominal, runner)
+    assert "env" in seen
+    assert "PUMPGUARD_EVAL_KEY_FILE" not in seen["env"]

@@ -8,7 +8,8 @@ coefficient kappa for D-H2) and T_mon. From the registered text alone (the model
 50-digit checks of ``verify_truthgen.py``, loaded from its file) it rebuilds the well on the
 event day and decides whether an operating point is absent:
 
-* uniform-wear families (D-H1, D-H3): G at both ends of the domain in 50-digit arithmetic
+* uniform-wear families (D-H1, D-H3) and non-degrading cells (N0, N2, uniform model with
+  w = 0): G at both ends of the domain in 50-digit arithmetic
   must show no sign change;
 * D-H2: the 50-digit domain/bound classification must be ``empty_domain`` or ``no_root``.
 
@@ -81,8 +82,6 @@ def _validate(rec: Any) -> str | None:
     if cell not in vt.CELLS:
         return f"unknown cell {cell!r}"
     fam = vt.CELLS[cell][3]
-    if fam is None:
-        return "cell has no hydraulic degradation"
     sid, day, t_mon = rec["well_seed_id"], rec["event_day"], rec["t_mon"]
     for name, v in (("well_seed_id", sid), ("event_day", day), ("t_mon", t_mon)):
         if not isinstance(v, int) or isinstance(v, bool):
@@ -104,6 +103,9 @@ def _validate(rec: Any) -> str | None:
             return "D-H2 needs finite r_l and kappa"
         if not math.isclose(st["kappa"], p["r_l"] * day, rel_tol=1e-12, abs_tol=1e-15):
             return "kappa differs from r_l x event_day"
+    elif fam is None:  # non-degrading cells (N0, N2): the generator keeps w = 0
+        if st.get("w") != 0.0 or isinstance(st.get("w"), bool):
+            return "non-degrading cell needs w = 0"
     else:
         w = st.get("w")
         if not _finite(w) or not 0.0 <= w <= 0.59:
