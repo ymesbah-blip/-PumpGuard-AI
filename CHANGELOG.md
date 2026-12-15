@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: PC-G3 executed once (D-48 approval, D-49 outcome Proposed)
+
+- Registered PC-G3 run on 1,300 synthetic evaluation wells from frozen code `289182f` (checkout
+  `cb0e8b3`, approval-only commits). H1.1-PHDE supported, H1.3 (PHDE and Kalman) not supported
+  (0/200 false-alert wells), H4.1-PHDE supported. Independent recompute PASS (772 checks).
+  Summaries in `docs/results/phase-c/pc-g3/`; the full archive stays in private storage.
+  Synthetic evidence only.
+
 ### CI policy: macOS verification suspended (D-47); PC-G3 readiness accepted (D-46)
 
 - `ci.yml`: the `test-macos` job and its weekly schedule are removed (owner decision D-47, after
