@@ -31,6 +31,7 @@ from typing import Any
 
 import numpy as np
 
+from .candidates import CANDIDATES
 from .freeze import T_MON_FROZEN
 from .harness import ARM_NAMES, NOMINAL_SITE, arm_prior, run_engines
 from .oracle import oracle_site
@@ -152,13 +153,25 @@ def _particle_histogram(days: Sequence[int], modes: Sequence[int]) -> list[list[
 
 
 def run_arm(r: WellRealisation, arm: str, cfg: GenerationConfig) -> dict[str, Any]:
-    """The frozen engines and the advisor on one arm (measurements only, except A-orc)."""
-    if arm == "A-orc":
+    """The frozen engines and the advisor on one arm (measurements only, except A-orc).
+
+    An arm "BASE+CAND-k" runs BASE with the opt-in PC-G4 candidate layer CAND-k.
+    """
+    base, _, cand = arm.partition("+")
+    candidate = CANDIDATES[cand] if cand else None
+    if base == "A-orc":
         assert r.params is not None
         site = oracle_site(r.params, cfg)
     else:
         site = NOMINAL_SITE
-    out = run_engines(r.measurements, arm_prior(arm), site, instrument=True, bearing_status=True)
+    out = run_engines(
+        r.measurements,
+        arm_prior(base),
+        site,
+        instrument=True,
+        bearing_status=True,
+        candidate=candidate,
+    )
     instr = {(b["day"], b["engine"]): b for b in out["instrumentation"]}
     ass = []
     for a in out["assessments"]:
