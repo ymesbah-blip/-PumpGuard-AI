@@ -331,6 +331,24 @@ physical equation changed):
 - **Key isolation.** The verifier subprocess now runs with an environment that omits
   `PUMPGUARD_EVAL_KEY_FILE` (tested).
 
+## 12. Readiness closed (D-46 Decided) under the Linux and Windows platform policy (D-47)
+
+- PR #53 merged as `289182f` (owner card 2026-12-14 18:54Z). Main CI run 49366049455 on
+  `289182f`: Linux (Python 3.10–3.13) and Windows passed with 1,092 tests each; lint and
+  type-check, wheel, no-ML and the viewer replay passed. arm64 macOS: **NOT VERIFIED**. Six
+  hosted arm64 jobs were not acquired, and on 2026-12-15 at 17:01Z the owner suspended macOS
+  verification and made Linux and Windows the only mandatory platforms (D-47). Step 1 of §10
+  therefore reads "Linux and Windows CI pass on `main`"; it is met.
+- D-46 records **readiness acceptance only**. PC-G3 execution needs a separate owner approval
+  (a new Decided register entry and the approval record) and the release of KEY-G3. PC-G4 is not
+  authorised; KEY-G4 stays sealed.
+- **Frozen code commit for execution: `289182f`.** Later commits on `main`, including the D-46/D-47
+  policy commit itself (which changes `ci.yml`), change files outside the approval paths, so the
+  registered runner refuses a checkout of `main`. The execution checkout is therefore
+  `289182f` plus one commit that changes only the approval record, the decision register and
+  this file. That is what the runner's frozen-commit check allows. The same register rows are
+  also merged to `main`.
+
 ## 13. Execution approval (D-48)
 
 The owner approved the single registered PC-G3 run on 2026-12-15 at 17:47:37Z (decision card,
@@ -346,4 +364,3 @@ ledger path with the approval record. In this container `/mnt/project-files` is 
 to `/mnt/attach/project-files`, so the record now names the resolved path
 `/mnt/attach/project-files/v06-phase-c/pc-g3-ledger`. This is the same owner-controlled
 directory that was approved; the output path and every other field are unchanged.
-
