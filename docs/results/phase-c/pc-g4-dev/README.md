@@ -12,11 +12,13 @@ Report: `docs/research/v06-phase-c-pc-g4-development.md`.
 | `design_d100_curvature_variants_analysis.json.gz` | 100–149, R0 + B2 | curvature method, Q2/Q3/Q4 = accel_z 2/3/4 (Q3 = CAND-5) | A-def, CAND-3, Q2–Q4 |
 | `selection_d500_*` | seeds 500–599, 100 wells/cell | **de48de5** (rebased as 40e7e87, identical `src/` tree e45bc8e), run once after the candidates were fixed | A-def, A-def+CAND-1..5 |
 | `selection_r0.json` | selection | R0 guard differences (candidate − A-def, point), with the \|LQ − mean m10\| variant as `lqm` | |
-| `target_bootstrap.json` | selection | paired well bootstrap (4,000, seed 20261216) of the target contrasts | |
+| `target_bootstrap.json` | selection | **original, superseded (correction C-1):** coverage contrasts are 0 because of a wrong outcome-label filter; kept unchanged | |
+| `target_bootstrap_v2.json` | selection | corrected paired well bootstrap (4,000, seed 20261216) from the archived selection outputs only: marginal and joint-finite contrasts, transitions (`scripts/target_bootstrap_v2.py`) | |
 
 Command (selection): `PYTHONPATH=src python scripts/baseline.py 100 500 OUT
 "A-def,A-def+CAND-1,A-def+CAND-2,A-def+CAND-3,A-def+CAND-4,A-def+CAND-5"`, then `select.py
 OUT/analysis.json` and `boot.py`. Analysis bootstrap n = 2,000 (seed as registered; development
-only). `sweep.py` is kept in its last (curvature) form; the window variants are listed above.
+only). `boot.py` is kept in its corrected form (it produced neither file as committed; see C-1 in the
+report). `sweep.py` is kept in its last (curvature) form; the window variants are listed above.
 
 The per-well outputs of every block (about 340 MB) are kept outside the repository.

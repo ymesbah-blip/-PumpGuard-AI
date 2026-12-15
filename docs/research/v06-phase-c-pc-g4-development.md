@@ -29,6 +29,11 @@ candidate (tested).
 | CAND-4 | Both | CAND-1 + CAND-3 |
 | CAND-5 | RUL uncertainty (bearing) | After detection, a quadratic fit of log damage on day over all observations since onset; if the quadratic term is positive beyond 3 SE and the fitted slope today exceeds the engine's, the advisor uses the fitted level and slope |
 
+CAND-2 (and CAND-1) keep the engine's original wear SD: the commissioning offset's own
+uncertainty is not propagated into the reported wear SD or into the alert rule's SD. The
+offset is applied only when it differs from zero by more than 3 SE, but its SE is otherwise
+ignored downstream.
+
 Common details: the wear correction is applied to PHDE's wear estimate and to the wear alert
 rule only. It is **not** applied to the advisor's belief, because the underload trip depends
 on the total head deficit (wear plus as-installed offset), which the engine's uncorrected level
@@ -85,13 +90,30 @@ changed only the daily PHDE bearing estimate there, and no R0 guard metric.
 
 ### 3.2 Targets
 
-| Candidate | Target cell and metric | Baseline | Candidate | Paired 95 % (two-sided) |
-|---|---|---|---|---|
-| CAND-1 | P2 wear MAE vs w_ref | 4.00 pp | 0.85 pp | — |
-| CAND-2 | P2 wear MAE vs w_ref | 4.00 pp | 0.84 pp | −3.16 pp [−3.70, −2.63] |
-| CAND-3 | B2 finite 80 % coverage | 0.117 | 0.211 | +0.094 [+0.066, +0.122] |
-| CAND-4 | P2 wear MAE / B2 finite coverage | as CAND-1 / CAND-3 | | — |
-| CAND-5 | B2 finite 80 % coverage | 0.117 | 0.220 | +0.103 [+0.075, +0.133] |
+| Candidate | Target cell and metric | Baseline | Candidate | Paired 95 % (two-sided), marginal | Joint finite in both arms |
+|---|---|---|---|---|---|
+| CAND-1 | P2 wear MAE vs w_ref | 4.00 pp | 0.85 pp | — | — |
+| CAND-2 | P2 wear MAE vs w_ref | 4.00 pp | 0.84 pp | −3.16 pp [−3.70, −2.63] | same (100 wells, both arms) |
+| CAND-3 | B2 finite 80 % coverage | 42/359 = 0.117 | 76/361 = 0.211 | +0.094 [+0.067, +0.121] | +0.095 [+0.068, +0.123] (359) |
+| CAND-4 | P2 wear MAE / B2 finite coverage | as CAND-1 / CAND-3 | | — | — |
+| CAND-5 | B2 finite 80 % coverage | 42/359 = 0.117 | 79/359 = 0.220 | +0.103 [+0.075, +0.133] | +0.103 [+0.075, +0.132] (359) |
+
+Intervals from `target_bootstrap_v2.json` (corrected, see section 6). Definitions, per PHDE
+assessment:
+
+- **Available:** the arm produced a forecast. **Joint availability:** available in both arms.
+  On the selection block every assessment was available in both arms for all five candidates
+  (no candidate-missing / baseline-available assessment, so the section 10.6 sensitivity
+  cannot change any verdict here).
+- **Finite / open:** the 80 % interval is finite when q90 ≤ 365 days and open otherwise.
+  **Scored:** the outcome is observed (covered or miss).
+- **Marginal finite coverage** of an arm = covered ÷ that arm's own scored finite intervals
+  (the analysis-summary definition; denominators can differ between arms).
+- **Joint-finite contrast** = on jointly available assessments that are finite and scored in
+  both arms, candidate covered share minus baseline covered share.
+- **Transitions** (jointly available assessments, B2): CAND-5 had 359 finite in both, 2,459
+  open in both, 0 finite↔open changes; CAND-3 had 359 finite in both, 2,457 open in both,
+  2 open → finite, 0 finite → open.
 
 Other cells (descriptive): CAND-2 lowers wear MAE in W2 (6.60 → 2.94 pp) and N2 (7.37 →
 3.59 pp), leaves F2 and H3 unchanged (±0.01 pp), and lowers P2 false-alert wells 0.51 → 0.42.
@@ -146,10 +168,40 @@ effect only in the frozen addendum.
 4. **Still to build before an execution request:** the PC-G4 decision code (paired contrasts
    with joint availability, section 10.4 decisions, section 10.6 missing-prediction
    sensitivity, Newcombe interval for false-alert wells), its independent recompute, the
-   freeze addendum and an execution-readiness record. KEY-G4 stays sealed until a separate
-   approval.
+   freeze addendum and an execution-readiness record. At the owner's request (PR 56 review),
+   the readiness package will also include candidate-specific truth-randomisation tests,
+   causal-prefix tests (outputs up to day t unchanged when later measurements change), every
+   registered guard and the missing-prediction sensitivity. KEY-G4 stays sealed until a
+   separate approval.
 
-## 6. Evidence
+## 6. Correction C-1 (target bootstrap file), 2026-12-15
+
+Found in the owner's independent review of PR 56 at 9464102. The committed
+`docs/results/phase-c/pc-g4-dev/target_bootstrap.json` (sha256 803b96eb…0a0d, kept unchanged
+as the original evidence) reports point 0 and quantiles 0 for the CAND-5 and CAND-3 B2
+coverage contrasts, while this report gave +0.103 and +0.094.
+
+- **Cause.** The first run of `boot.py` (20:55:09Z) filtered scored intervals with the labels
+  "covered", "missed", "below" and "above". The scoring code uses "covered" and "miss", so
+  only covered intervals were kept: both arms had coverage 1 and the contrast was 0. The
+  `n_assess` values in that file (79 and 76 against 42) are the covered counts, not the
+  denominators. The filter was then corrected and the script run again. Its printed output
+  gave the report's numbers, but the run stopped on a broken pipe from truncated terminal
+  output before it rewrote the file. So the committed file is the first, wrong run.
+- **Correction.** `scripts/target_bootstrap_v2.py` recomputes every target contrast from the
+  archived selection outputs only (`sel_d500`, run once from de48de5). No engine was run and
+  nothing was retuned. It uses the same seed, 20261216, and 4,000 resamples. The output is
+  `target_bootstrap_v2.json`, sha256 42ff0bce…e637. It also adds the joint-finite contrasts
+  and the transition counts.
+- **Effect.**
+  - The CAND-2 and CAND-5 marginal results are reproduced exactly.
+  - The CAND-3 interval moves from [+0.066, +0.122] to [+0.067, +0.121]. The bootstrap
+    stream position changed, and the point estimate is unchanged.
+  - Selection uses point estimates from the analysis summary, which this error did not
+    touch. The verdicts are unchanged: CAND-2 and CAND-5 selected, CAND-1, CAND-3 and
+    CAND-4 not selected.
+
+## 7. Evidence
 
 - Code and tests: `src/pumpguard/phasec/candidates.py`, `harness.py` (`candidate=`),
   `evaluation.py` (arm "A-def+CAND-k"), `tests/test_phasec_candidates.py`.
