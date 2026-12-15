@@ -1,7 +1,7 @@
 # v0.6 Phase C — PC-G4 candidate development and draft addendum
 
-**Status:** development report and **draft** candidate addendum, for owner review.
-Nothing here is frozen. KEY-G4 is sealed and no PC-G4 evaluation well (seed IDs 35000–35699)
+**Status:** development report and **draft** candidate addendum. Candidate selection and the
+addendum settings are owner-confirmed; nothing is frozen yet. KEY-G4 is sealed and no PC-G4 evaluation well (seed IDs 35000–35699)
 has been generated. All numbers are synthetic development evidence (E1/E2), not industrial
 or field validation.
 
@@ -120,26 +120,27 @@ So k_c = 2, and each improvement bound is one-sided at level 1 − 0.05/2 = 0.97
 | Target cell | P2 | B2 |
 | Target metric | PHDE wear MAE vs w_ref (pp), joint availability | PHDE finite 80 % interval coverage, joint availability |
 | Direction | decrease | increase |
-| **Proposed margin** | 1.0 pp (upper 97.5 % bound below −1.0 pp) | 0.03 (lower 97.5 % bound above +0.03) |
+| **Margin** (owner-confirmed) | 1.0 pp (upper 97.5 % bound below −1.0 pp) | 0.03 (lower 97.5 % bound above +0.03) |
 | Guards | section 10.5 on R0, unchanged | section 10.5 on R0, unchanged |
 | Addendum cells | none | none |
 
-Margin rationale (owner decision): 1.0 pp is a quarter of the P2 baseline error and about six
+Margin rationale: 1.0 pp is a quarter of the P2 baseline error and about six
 times the R0 wear MAE; 0.03 equals the registered under-coverage guard margin. On the
-selection block the bounds were −2.63 pp and +0.075. Both margins are proposals only.
+selection block the bounds were −2.63 pp and +0.075. The owner confirmed both margins and
+the guard readings in points 2 and 3 below on 2026-12-15 21:28Z (decision card). They take
+effect only in the frozen addendum.
 
-## 5. Points for the owner
+## 5. Owner points (confirmed 2026-12-15 21:28Z)
 
-1. **Margins** in section 4 (proposals).
+1. **Margins** in section 4: confirmed as proposed.
 2. **Over-coverage guard.** Section 10.5 reads "finite coverage ≤ 0.90" as an absolute limit.
    On the 50-well design block the R0 baseline itself was 0.919, so any candidate that leaves
    RUL unchanged (CAND-2) would fail it there; on the 100-well selection block the baseline is
-   0.836 and every candidate passes. I applied it literally and recommend keeping it literal
-   (it cannot be loosened); it is recorded here because the PC-G4 baseline could exceed 0.90
+   0.836 and every candidate passes. Applied literally (confirmed; it cannot be loosened). It is recorded here because the PC-G4 baseline could exceed 0.90
    by chance.
 3. **Lower-quantile guard reference.** Section 10.5 uses |exceedance − 0.10|; section 7.3 says
-   the reference value is the mean of m10. I applied 0.10 as written; the m10 version is
-   reported alongside.
+   the reference value is the mean of m10. 0.10 is applied as written (confirmed); the m10
+   version is reported alongside and gives the same selection verdicts.
 4. **Still to build before an execution request:** the PC-G4 decision code (paired contrasts
    with joint availability, section 10.4 decisions, section 10.6 missing-prediction
    sensitivity, Newcombe interval for false-alert wells), its independent recompute, the
