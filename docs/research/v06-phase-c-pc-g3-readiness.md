@@ -330,3 +330,14 @@ physical equation changed):
   `invalid_input`; the package's own solver agrees on both plants.
 - **Key isolation.** The verifier subprocess now runs with an environment that omits
   `PUMPGUARD_EVAL_KEY_FILE` (tested).
+
+## 13. Execution approval (D-48)
+
+The owner approved the single registered PC-G3 run on 2026-12-15 at 17:47:37Z (decision card,
+"Approve, run here (key upload)"), separately from the D-46 readiness acceptance. The approval
+record is `docs/research/v06-phase-c-pc-g3-execution-approval.json`. This commit sits directly on
+the frozen code commit `289182f` and changes only the approval record, the decision register and
+this file, as the runner's frozen-commit check requires. macOS is NOT VERIFIED (D-47); Linux and
+Windows CI passed on `289182f` (run 49366049455). KEY-G3 is released by the owner only after this
+approval and is deleted after the run. Never rerun.
+
