@@ -6,7 +6,7 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-### v0.6 Phase C: PC-G3 executed once (D-48 approval, D-49 outcome Proposed)
+### v0.6 Phase C: PC-G3 executed once and closed (D-48 approval, D-49 outcome Decided)
 
 - Registered PC-G3 run on 1,300 synthetic evaluation wells from frozen code `289182f` (checkout
   `cb0e8b3`, approval-only commits). H1.1-PHDE supported, H1.3 (PHDE and Kalman) not supported

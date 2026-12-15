@@ -7,6 +7,7 @@
 | Item | Value |
 |---|---|
 | Approval | D-48, owner decision card 2026-12-15 17:47:37Z (separate from D-46 readiness) |
+| Outcome | D-49 Decided 2026-12-15 21:23Z: PC-G3 closed; owner verified the private archive (24 files OK, 0 mismatches). Never rerun |
 | Frozen code commit | `289182fe4ce3eac14449aa67a220e4bc6c39c3ab` |
 | Execution checkout | `cb0e8b3` = `289182f` + **two** approval-only commits, `3bf37af` (approval) and `cb0e8b3` (ledger path correction), each changing only the approval record, register and readiness record |
 | Command | `python scripts/phasec/pc_g3_run.py --registered --approval D-48 --out /home/user/pcg3-run/out --ledger /mnt/attach/project-files/v06-phase-c/pc-g3-ledger --workers 4` |
