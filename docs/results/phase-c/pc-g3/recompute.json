@@ -1,0 +1,28 @@
+{
+ "archive_commit": "cb0e8b3e59ebd0f4e69873ad9f0a11c233451edf",
+ "checks": 772,
+ "decisions": {
+  "H1.1-PHDE": [
+   "supported",
+   null
+  ],
+  "H1.3-Kalman": [
+   "not supported",
+   null
+  ],
+  "H1.3-PHDE": [
+   "not supported",
+   null
+  ],
+  "H4.1-PHDE": [
+   "supported",
+   null
+  ]
+ },
+ "failures": 0,
+ "first_failures": [],
+ "mode": "registered",
+ "recompute": "scripts/phasec/pc_g3_recompute.py (no pumpguard import)",
+ "result": "PASS",
+ "scope": "integrity, inventory, counts and failure rules, forecast archive (all horizons and quantiles), Brier at 90/180/365, the four primary decisions end to end; descriptive and secondary statistics are not recomputed"
+}

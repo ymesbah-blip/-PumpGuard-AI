@@ -349,3 +349,24 @@ physical equation changed):
   this file. That is what the runner's frozen-commit check allows. The same register rows are
   also merged to `main`.
 
+## 13. Execution approval (D-48)
+
+The owner approved the single registered PC-G3 run on 2026-12-15 at 17:47:37Z (decision card,
+"Approve, run here (key upload)"), separately from the D-46 readiness acceptance. The approval
+record is `docs/research/v06-phase-c-pc-g3-execution-approval.json`. This commit sits directly on
+the frozen code commit `289182f` and changes only the approval record, the decision register and
+this file, as the runner's frozen-commit check requires. macOS is NOT VERIFIED (D-47); Linux and
+Windows CI passed on `289182f` (run 49366049455). KEY-G3 is released by the owner only after this
+approval and is deleted after the run. Never rerun.
+
+Path correction (same location, before any key was handled): the runner compares the resolved
+ledger path with the approval record. In this container `/mnt/project-files` is a symbolic link
+to `/mnt/attach/project-files`, so the record now names the resolved path
+`/mnt/attach/project-files/v06-phase-c/pc-g3-ledger`. This is the same owner-controlled
+directory that was approved; the output path and every other field are unchanged.
+
+Clarification (owner review 2026-12-15 20:09Z): the execution checkout contained **two**
+approval-only commits on `289182f`: `3bf37af` (approval record, D-48 row, this section) and
+`cb0e8b3` (the ledger path correction above, D-50). The run's HEAD was `cb0e8b3`. "One commit"
+in §10 and §12 describes the rule (approval-only changes), not the count.
+

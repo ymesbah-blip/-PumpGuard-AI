@@ -1,0 +1,24 @@
+{
+ "decision": "D-48",
+ "gate": "PC-G3",
+ "frozen_code_commit": "289182fe4ce3eac14449aa67a220e4bc6c39c3ab",
+ "approved_by": "owner",
+ "approved_at": "2026-12-15T17:47:37Z",
+ "output": "/home/user/pcg3-run/out",
+ "ledger": "/mnt/attach/project-files/v06-phase-c/pc-g3-ledger",
+ "workers": 4,
+ "settings": {
+  "t_mon": 548,
+  "t_truth": 2000,
+  "arms": [
+   "A-def",
+   "A-match",
+   "A-0.5",
+   "A-2",
+   "A-orc"
+  ],
+  "n_boot": 20000,
+  "boot_seed": 20261218,
+  "dcal_seed": 20261220
+ }
+}

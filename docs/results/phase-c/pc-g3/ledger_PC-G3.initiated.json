@@ -1,0 +1,8 @@
+{
+ "decision": "D-48",
+ "gate": "PC-G3",
+ "head": "cb0e8b3e59ebd0f4e69873ad9f0a11c233451edf",
+ "host": "vm",
+ "output": "/home/user/pcg3-run/out",
+ "started_utc": "2026-12-15T18:01:24Z"
+}
