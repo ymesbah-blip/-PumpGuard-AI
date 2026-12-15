@@ -11,9 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  # Full CI on the release commit, including the macOS job that pull requests skip.
-  # A skipped or cancelled job is not a success, so a macOS runner shortage blocks the
-  # release instead of letting it through untested.
+  # Full CI (Linux and Windows) on the release commit. A skipped or cancelled job is not a
+  # success. macOS is not tested (D-47).
   ci:
     uses: ./.github/workflows/ci.yml
 
