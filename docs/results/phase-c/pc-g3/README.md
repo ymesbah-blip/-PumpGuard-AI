@@ -8,7 +8,7 @@
 |---|---|
 | Approval | D-48, owner decision card 2026-12-15 17:47:37Z (separate from D-46 readiness) |
 | Frozen code commit | `289182fe4ce3eac14449aa67a220e4bc6c39c3ab` |
-| Execution checkout | `cb0e8b3` = `289182f` + approval-only commits `3bf37af`, `cb0e8b3` (approval record, register, readiness record) |
+| Execution checkout | `cb0e8b3` = `289182f` + **two** approval-only commits, `3bf37af` (approval) and `cb0e8b3` (ledger path correction), each changing only the approval record, register and readiness record |
 | Command | `python scripts/phasec/pc_g3_run.py --registered --approval D-48 --out /home/user/pcg3-run/out --ledger /mnt/attach/project-files/v06-phase-c/pc-g3-ledger --workers 4` |
 | Started / ended | ledger 2026-12-15 18:01:24Z / run status `complete` 18:21Z, exit 0 (total 1,209 s: generation 73 s, engines 999 s, analysis 136 s) |
 | Environment | Linux x86_64, Python 3.13.18, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, package path `/home/user/pcg3-exec/src/pumpguard/__init__.py` (`environment.json`) |
@@ -44,9 +44,12 @@ Limitations carried from readiness: Kalman `growth_source` NOT VERIFIED (0 of 19
 | `ledger_PC-G3.initiated.json` | copy of the single-run ledger record |
 | `archive_sha256.txt` | SHA-256 of the 24 files of the full 275 MB archive |
 
-The full archive (per-well files, first pass, full analysis) is kept outside the repository in owner-controlled private storage. No raw evaluation file is published here.
+The full archive (per-well files, first pass, full analysis) is kept outside the repository in owner-controlled private storage, also as a single tar file (`pc-g3-archive.tar`, 287,918,080 bytes, SHA-256 `67ae823c7642918b98d4fb1528d2a6ad0bd22aeee8b9b98eb9a2fac7624708ce`) with a Windows verification script. No raw evaluation file is published here.
 
 ## Deviations and notes
+
+Recorded in the decision register before merge (registration §13): D-50, D-51 and D-52.
+
 
 1. After approval and before any key was handled, the approval record's ledger path was changed to the resolved path `/mnt/attach/project-files/…`. `/mnt/project-files` is a symbolic link to it, and the runner compares resolved paths. It is the same directory (commit `cb0e8b3`; readiness record §13).
 2. The ledger file was created with O_EXCL and mode 0444. The network mount reports it as 0644, so read-only protection there depends on the mount. The ledger remains an operational safeguard only.

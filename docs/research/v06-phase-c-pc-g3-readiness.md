@@ -364,3 +364,9 @@ ledger path with the approval record. In this container `/mnt/project-files` is 
 to `/mnt/attach/project-files`, so the record now names the resolved path
 `/mnt/attach/project-files/v06-phase-c/pc-g3-ledger`. This is the same owner-controlled
 directory that was approved; the output path and every other field are unchanged.
+
+Clarification (owner review 2026-12-15 20:09Z): the execution checkout contained **two**
+approval-only commits on `289182f`: `3bf37af` (approval record, D-48 row, this section) and
+`cb0e8b3` (the ledger path correction above, D-50). The run's HEAD was `cb0e8b3`. "One commit"
+in §10 and §12 describes the rule (approval-only changes), not the count.
+
