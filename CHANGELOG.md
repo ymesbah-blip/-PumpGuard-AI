@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### CI policy: macOS verification suspended (D-47); PC-G3 readiness accepted (D-46)
+
+- `ci.yml`: the `test-macos` job and its weekly schedule are removed (owner decision D-47, after
+  six arm64 macOS jobs for `289182f` were not acquired by GitHub). Linux and Windows are the
+  mandatory platforms; macOS is **NOT VERIFIED** for the current version. Tests unchanged.
+- D-46 Decided: PC-G3 readiness accepted at frozen code commit `289182f`. PC-G3 execution is
+  not authorised.
+
 ### v0.6 Phase C: PC-G3 execution readiness (D-46 Proposed)
 
 - `pumpguard.phasec.evaluation`, `scoring` and `analysis`: the registered PC-G3 evaluation

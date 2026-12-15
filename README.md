@@ -51,7 +51,7 @@ the classic signature of a defect rotating through the load zone.*
 - **Provenance:** every synthetic file gets a JSON sidecar with `"synthetic": true` and the full
   generator configuration.
 - **Engineering hygiene:** 280 tests (analytic checks, not just smoke tests), CI on
-  Linux/Windows/macOS for Python 3.10–3.13, ruff, strict mypy, pre-commit.
+  Linux and Windows for Python 3.10–3.13 (macOS NOT VERIFIED for the current version; D-47), ruff, strict mypy, pre-commit.
 
 ## Quick start
 
