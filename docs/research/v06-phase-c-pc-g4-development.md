@@ -14,7 +14,9 @@ guards and margins are unchanged.
 Every candidate is an **opt-in post-processing layer** (`src/pumpguard/phasec/candidates.py`)
 applied by the harness to the frozen PHDE engine's own outputs. `run_engines(...,
 candidate=None)` (the default) and a candidate with every option off are byte-identical to the
-frozen PC-G3 baseline at commit 289182f (tested against hashes computed from that commit). The
+frozen PC-G3 baseline at commit 289182f in the PC-G3 execution environment (checked against
+hashes computed from that commit). CI compares with the stored frozen outputs at relative
+tolerance 1e-9, because other runner CPUs can differ in the last floating-point bits. The
 layer reads measurements and the engine's state only; it cannot reach synthetic truth (import
 test, constructor signature test). The Kalman benchmark's outputs are unchanged under every
 candidate (tested).
