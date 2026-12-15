@@ -33,6 +33,7 @@ from ..twin.phde import PhdeConfig, PhdeEngine
 from ..twin.plant import EspSite, FleetPrior, Measurement, production_table, vibration_calibration
 from ..twin.validation import WearAlertRule
 from ..units import bpd_to_m3s
+from .candidates import CandidateConfig, CandidateLayer
 
 __all__ = [
     "ARM_NAMES",
@@ -100,6 +101,7 @@ def run_engines(
     n_particles: int = 300,
     instrument: bool = False,
     bearing_status: bool = False,
+    candidate: CandidateConfig | None = None,
 ) -> dict[str, Any]:
     """PHDE, the Kalman benchmark and the advisor on one well's measurements.
 
@@ -109,7 +111,9 @@ def run_engines(
     rest is byte-identical (PC-G1 test). With ``bearing_status=True`` a separate
     ``bearing_status`` block records PHDE's daily bearing status (read-only; used for the
     detection day and the stage strata of registration 7.2 and 7.5); the rest is again
-    byte-identical.
+    byte-identical. ``candidate`` applies an opt-in PC-G4 candidate layer to PHDE's
+    outputs (:mod:`.candidates`); with None (the default) the output is the frozen
+    baseline's, byte for byte.
     """
     cal = vibration_calibration(site.speed_rpm, site.n_vanes)
     table = production_table(site)
@@ -129,6 +133,7 @@ def run_engines(
         advisor.sample_futures_with_modes = recording  # type: ignore[method-assign]
 
     rules = {e: WearAlertRule() for e in ENGINES}
+    layer = None if candidate is None else CandidateLayer(candidate, prior)
     last = measurements[-1].day if measurements and last_day is None else (last_day or 0)
     origins = set(_origins(first_origin, assess_every, last))
     days: list[dict[str, Any]] = []
@@ -141,17 +146,24 @@ def run_engines(
         a = ph.step(m)
         k = kf.step(m)
         h = a.hydraulic
+        cand_wear = cand_bear = None
+        if layer is not None:
+            cand_wear = layer.wear(ph, a, m.day)
+            cand_bear = layer.bearing(ph, a, m.day)
+        phde_level = h.trend_deficit if cand_wear is None else cand_wear
         credible_k = not k.flagged and max(abs(k.ewma_intake), abs(k.ewma_discharge)) <= (
             kf.monitors["intake"].threshold
         )
         credible_p = not a.flagged and a.check.in_band
         alerts = {}
         for name, level, sd, cred in (
-            ("phde", h.trend_deficit, h.trend_deficit_sd, credible_p),
+            ("phde", phde_level, h.trend_deficit_sd, credible_p),
             ("kalman", k.wear, k.wear_sd, credible_k),
         ):
             alerts[name] = rules[name].update(level, sd, cred)
         bel_p = a.belief
+        if layer is not None and bel_p is not None:
+            bel_p = layer.belief(bel_p, cand_bear)
         if bearing_status:
             status_days.append([m.day, a.bearing.status])
         b_phde = (
@@ -160,7 +172,7 @@ def run_engines(
         days.append(
             {
                 "day": m.day,
-                "phde_wear": _f(h.trend_deficit),
+                "phde_wear": _f(phde_level),
                 "phde_wear_sd": _f(h.trend_deficit_sd),
                 "kalman_wear": _f(k.wear),
                 "kalman_wear_sd": _f(k.wear_sd),

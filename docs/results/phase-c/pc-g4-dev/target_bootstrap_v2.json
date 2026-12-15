@@ -1,0 +1,83 @@
+{
+ "source": "sel_d500",
+ "resamples": 4000,
+ "seed": 20261216,
+ "CAND-2 P2 mae_wref pp (well mean)": {
+  "point": -3.1612199976150004,
+  "q0025": -3.7007873071622144,
+  "q005": -3.5980944479127213,
+  "q095": -2.7250231310609188,
+  "q0975": -2.631942999071324,
+  "wells": 100
+ },
+ "CAND-5 B2 finite coverage, marginal (report definition)": {
+  "point": 0.1030640668523677,
+  "q0025": 0.07458345865851922,
+  "q005": 0.0790269415204194,
+  "q095": 0.12753623188405797,
+  "q0975": 0.13281628722299169,
+  "scored_finite": [
+   359,
+   359
+  ],
+  "covered": [
+   79,
+   42
+  ]
+ },
+ "CAND-5 B2 finite coverage, joint finite in both arms": {
+  "point": 0.1030640668523677,
+  "q0025": 0.0746741132002326,
+  "q005": 0.07894366197183099,
+  "q095": 0.1267605633802817,
+  "q0975": 0.1320771563342318,
+  "joint_scored_finite": 359,
+  "covered": [
+   79,
+   42
+  ]
+ },
+ "CAND-5 B2 interval transitions (candidate vs baseline)": {
+  "finite_both": 359,
+  "open_both": 2459,
+  "finite_to_open": 0,
+  "open_to_finite": 0,
+  "unscored_or_unavailable": 0,
+  "cand_missing_base_available": 0
+ },
+ "CAND-3 B2 finite coverage, marginal (report definition)": {
+  "point": 0.09353467233543468,
+  "q0025": 0.06745831731223517,
+  "q005": 0.07152663088356731,
+  "q095": 0.11614144387342439,
+  "q0975": 0.1212384345885254,
+  "scored_finite": [
+   361,
+   359
+  ],
+  "covered": [
+   76,
+   42
+  ]
+ },
+ "CAND-3 B2 finite coverage, joint finite in both arms": {
+  "point": 0.0947075208913649,
+  "q0025": 0.06811807716492269,
+  "q005": 0.0714191481341877,
+  "q095": 0.1176470588235294,
+  "q0975": 0.12256351108849367,
+  "joint_scored_finite": 359,
+  "covered": [
+   76,
+   42
+  ]
+ },
+ "CAND-3 B2 interval transitions (candidate vs baseline)": {
+  "finite_both": 359,
+  "open_both": 2457,
+  "finite_to_open": 0,
+  "open_to_finite": 2,
+  "unscored_or_unavailable": 0,
+  "cand_missing_base_available": 0
+ }
+}

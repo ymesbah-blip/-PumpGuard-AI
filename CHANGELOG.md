@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: PC-G4 candidate development (development seeds only)
+
+- `pumpguard.phasec.candidates`: five opt-in candidate layers on the frozen PHDE outputs
+  (CAND-1/2 commissioning offset, CAND-3/5 bearing acceleration, CAND-4 combined);
+  `run_engines(candidate=...)` and evaluation arms `A-def+CAND-k`. Defaults, engines, advisor
+  and Kalman unchanged; `candidate=None` is byte-identical to the frozen 289182f baseline.
+- Development report and draft addendum `docs/research/v06-phase-c-pc-g4-development.md`;
+  evidence `docs/results/phase-c/pc-g4-dev/`. Selected on development seeds: CAND-2 and CAND-5;
+  CAND-1, CAND-3 and CAND-4 not selected (guard failures). Not frozen; KEY-G4 sealed.
+- Correction C-1: the first committed `target_bootstrap.json` had zero coverage contrasts (wrong
+  outcome-label filter); recomputed from the archived selection outputs as
+  `target_bootstrap_v2.json`, original kept. Verdicts unchanged.
+
 ### v0.6 Phase C: PC-G3 executed once and closed (D-48 approval, D-49 outcome Decided)
 
 - Registered PC-G3 run on 1,300 synthetic evaluation wells from frozen code `289182f` (checkout
