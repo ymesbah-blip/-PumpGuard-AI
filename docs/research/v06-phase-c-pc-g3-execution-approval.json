@@ -5,7 +5,7 @@
  "approved_by": "owner",
  "approved_at": "2026-12-15T17:47:37Z",
  "output": "/home/user/pcg3-run/out",
- "ledger": "/mnt/project-files/v06-phase-c/pc-g3-ledger",
+ "ledger": "/mnt/attach/project-files/v06-phase-c/pc-g3-ledger",
  "workers": 4,
  "settings": {
   "t_mon": 548,

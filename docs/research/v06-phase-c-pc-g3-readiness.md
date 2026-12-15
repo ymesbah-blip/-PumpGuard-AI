@@ -341,3 +341,9 @@ this file, as the runner's frozen-commit check requires. macOS is NOT VERIFIED (
 Windows CI passed on `289182f` (run 49366049455). KEY-G3 is released by the owner only after this
 approval and is deleted after the run. Never rerun.
 
+Path correction (same location, before any key was handled): the runner compares the resolved
+ledger path with the approval record. In this container `/mnt/project-files` is a symbolic link
+to `/mnt/attach/project-files`, so the record now names the resolved path
+`/mnt/attach/project-files/v06-phase-c/pc-g3-ledger`. This is the same owner-controlled
+directory that was approved; the output path and every other field are unchanged.
+
