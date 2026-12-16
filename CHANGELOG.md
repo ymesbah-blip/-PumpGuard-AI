@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Tooling
+
+- Cap `mypy` below 2.5 in the `dev` extra. mypy 2.5.0 reports seven new numpy-typing errors in
+  `pumpguard.phasec.model` and `identifiability` (reproduced on `main` `27f3fc0`); no source code
+  changes. Revisit the typing deliberately later.
+
 ### v0.6 Phase C: PC-G4 executed once (D-54 approval, D-55 outcome Proposed)
 
 - Registered PC-G4 run on 700 synthetic evaluation wells from frozen code `13693f0` (checkout
