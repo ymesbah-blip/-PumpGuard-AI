@@ -6,6 +6,23 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.6 Phase C: PC-G4 execution readiness (D-53 Proposed; development seeds only)
+
+- `pumpguard.phasec.pcg4`: registration §10.4–10.6 decision for the two frozen candidates
+  (CAND-2, CAND-5): improvement bound, twelve R0 guards, failure rules and the
+  missing-prediction sensitivity. Runner `scripts/phasec/pc_g4_run.py` (registered mode needs a
+  separate approval record and KEY-G4) and independent recompute
+  `scripts/phasec/pc_g4_recompute.py`.
+- Freeze addendum `docs/research/v06-phase-c-pc-g4-addendum.md` and readiness record
+  `docs/research/v06-phase-c-pc-g4-readiness.md`; dry-run summaries in
+  `docs/results/phase-c/pc-g4-readiness/`. Candidate truth-randomisation, causal-prefix,
+  late-perturbation and key-hygiene tests. KEY-G4 sealed; no evaluation well generated.
+- Corrections after the independent readiness review: undefined statistics (empty well sets,
+  zero denominators) are not estimable instead of raising; the wear-MAE contrast uses jointly
+  available daily estimates with per-day baseline-error imputation; the recompute also checks
+  origins, particle counts, T_mon, T_truth, undefined counts and guard MC-SEs. Dev archives
+  unchanged; their decisions reproduce exactly.
+
 ### v0.6 Phase C: PC-G4 candidate development (development seeds only)
 
 - `pumpguard.phasec.candidates`: five opt-in candidate layers on the frozen PHDE outputs

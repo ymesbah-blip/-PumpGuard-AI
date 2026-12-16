@@ -1,0 +1,17 @@
+{
+ "decisions": {},
+ "input_sha256": {},
+ "inputs": {
+  "nominal": {
+   "eta_max": 0.6000000000000001,
+   "p0_w": 86.08020936237274,
+   "q_eta_3600_bpd": 1140.418907990135,
+   "q_ref_bpd": 1108.7406049904089,
+   "q_ul_bpd": 469.7
+  },
+  "schema": "pumpguard.phasec.f3_event_state/1",
+  "wells": []
+ },
+ "raw_output": null,
+ "verifier": "scripts/phasec/verify_f3_event.py (no pumpguard import, no key)"
+}
