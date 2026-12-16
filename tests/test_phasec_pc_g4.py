@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
@@ -291,11 +292,27 @@ def test_numerical_failure_rule_reaches_the_decision(base: Path, tmp_path: Path)
     assert out["result"] == "PASS", out["first_failures"]
 
 
-@pytest.mark.parametrize("corruption", ["decision", "guard_bound", "well_file", "addendum"])
+@pytest.mark.parametrize(
+    "corruption",
+    ["decision", "guard_bound", "well_file", "addendum", "undefined", "guard_mc_se", "t_mon"],
+)
 def test_corrupted_archives_fail(base: Path, tmp_path: Path, corruption: str) -> None:
     d = _copy(base, tmp_path)
     dec = json.loads((d / "decisions.json").read_text())
-    if corruption == "decision":
+    if corruption == "t_mon":
+        man = json.loads((d / "manifest.json").read_text())
+        man["config"]["t_mon"] = 730
+        (d / "manifest.json").write_text(json.dumps(man, sort_keys=True))
+        out = rc.recompute(d)
+        assert out["result"] == "FAIL"
+        assert any(f[0] == "t_mon" for f in out["first_failures"])
+        return
+    if corruption == "undefined":
+        dec["candidates"]["CAND-2"]["primary"]["improvement"]["undefined"] = 7
+    elif corruption == "guard_mc_se":
+        g = dec["candidates"]["CAND-5"]["primary"]["guards"]["open_share"]
+        g["upper_mc_se"] = (g.get("upper_mc_se") or 0.0) + 1e-3
+    elif corruption == "decision":
         cur = dec["candidates"]["CAND-2"]["decision"]
         dec["candidates"]["CAND-2"]["decision"] = "accepted" if cur != "accepted" else "rejected"
     elif corruption == "guard_bound":
@@ -357,3 +374,177 @@ def test_registered_mode_refuses_without_approval_and_key(tmp_path: Path) -> Non
         )
         assert p.returncode != 0
         assert not out.exists() or not any(out.iterdir())
+
+
+# ------------------------------------------------------------------ registered structure
+
+
+@pytest.mark.parametrize("change", ["particles", "origins", "monitoring_days"])
+def test_recompute_checks_the_registered_structure(base: Path, tmp_path: Path, change: str) -> None:
+    d = _copy(base, tmp_path)
+    recs = _records(d)
+    r = next(x for x in recs["R0"] if x["status"] == "valid")
+    for arm in r["arms"].values():  # every arm, so the arms stay mutually consistent
+        ph = [a for a in arm["assessments"] if a["engine"] == "phde"]
+        if change == "particles":
+            ok = next(a for a in ph if a["available"] and "particles" in a)
+            ok["particles"][0][2] += 1
+        elif change == "origins":
+            ph[-1]["day"] += 1
+        else:
+            arm["days"]["day"][-1] += 1
+    for c, rs in recs.items():
+        with gzip.open(d / f"wells_{c}.jsonl.gz", "wt", encoding="utf-8") as fh:
+            for x in rs:
+                fh.write(json.dumps(x, sort_keys=True) + "\n")
+    _rehash(d)
+    out = rc.recompute(d)
+    assert out["result"] == "FAIL"
+    assert any("registered structure" in f[0] for f in out["first_failures"]), out["first_failures"]
+
+
+# ------------------------------------------------------------------ empty and undefined
+
+
+ALL_STATS = [g for g, _, _ in pcg4.GUARDS if not g.endswith("_wells")]
+
+
+@pytest.mark.parametrize("sensitivity", [False, True])
+def test_statistics_of_an_empty_well_set_are_undefined(sensitivity: bool) -> None:
+    import numpy as np
+
+    idx = np.zeros((50, 0), dtype=int)
+    for name in ALL_STATS:
+        point = pcg4._statistic(name, [], None, sensitivity)
+        boot = pcg4._statistic(name, [], idx, sensitivity)
+        assert math.isnan(float(point)), name
+        assert np.isnan(boot).all(), name
+        assert math.isnan(float(rc.stat(name, [], None, sensitivity))), name
+        assert np.isnan(rc.stat(name, [], idx, sensitivity)).all(), name
+    for key in ("false_alert", "false_flag"):
+        assert pcg4._binary_guard([], key, 0.03)["status"] == "not_estimable"
+    guards = pcg4._guards([], idx, sensitivity)
+    assert {v["status"] for v in guards.values()} == {"not_estimable"}
+
+
+def _fail_wells(recs: dict[str, list[dict[str, Any]]], cell: str) -> None:
+    recs[cell] = [
+        {
+            **r,
+            "status": "numerical_failure",
+            "event": None,
+            "arms": {},
+            "numerical_failure": {"day": 1, "diagnostic": "fixture"},
+        }  # fmt: skip
+        for r in recs[cell]
+    ]
+
+
+@pytest.mark.parametrize("cell", ["R0", "P2"])
+def test_no_valid_wells_gives_not_estimable_and_inconclusive(
+    base: Path, tmp_path: Path, cell: str
+) -> None:
+    d = _copy(base, tmp_path)
+    recs = _records(d)
+    _fail_wells(recs, cell)
+    res = _rewrite(d, recs)
+    for name in ("CAND-2", "CAND-5"):
+        assert res["candidates"][name]["decision"] == "inconclusive"
+    c2 = res["candidates"]["CAND-2"]["primary"]
+    if cell == "R0":
+        assert set(c2["guard_status"].values()) == {"not_estimable"}
+    else:
+        assert c2["improvement"]["status"] == "not_estimable"
+    out = rc.recompute(d)
+    assert out["result"] == "PASS", out["first_failures"]
+
+
+def test_zero_denominators_give_not_estimable(base: Path, tmp_path: Path) -> None:
+    """No forecast in any arm on R0: every assessment-based guard is undefined, none raises,
+    and the width guard is not waved through as 'not applicable'."""
+    d = _copy(base, tmp_path)
+    recs = _records(d)
+    for r in recs["R0"]:
+        if r["status"] == "valid":
+            for arm in r["arms"]:
+                _drop_candidate_forecasts(r, arm, 1)
+    res = _rewrite(d, recs)
+    g = res["candidates"]["CAND-5"]["primary"]["guard_status"]
+    for name in ("brier_365", "finite_coverage", "open_coverage", "finite_coverage_candidate",
+                 "finite_width_rel", "interval_score_rel", "open_share",
+                 "lower_quantile_abs_dev"):  # fmt: skip
+        assert g[name] == "not_estimable", name
+    assert g["availability"] == "pass"  # eligible origins remain: 0 of n in both arms
+    assert res["candidates"]["CAND-5"]["decision"] == "inconclusive"
+    out = rc.recompute(d)
+    assert out["result"] == "PASS", out["first_failures"]
+
+
+# ------------------------------------------------------------------ wear MAE known answers
+
+
+def _wear_record(cand: list[float | None], base: list[float | None], w_ref: list[float]) -> dict:
+    """Days 1..n; truth_days indexed by day (index 0 unused)."""
+    n = len(cand)
+    days = list(range(1, n + 1))
+    return {
+        "truth_days": {"w_ref": [None, *w_ref, None]},
+        "arms": {
+            "C": {"days": {"day": days, "phde_wear": cand}},
+            "B": {"days": {"day": days, "phde_wear": base}},
+        },
+    }
+
+
+def test_wear_mae_contrast_known_answers() -> None:
+    n = 40
+    w = [0.10] * n
+    # days 1..29 never count; on days 30..40 the base errs by 0.02 every day; the candidate
+    # by 0.01, except days 35 and 36 where it has no estimate, and the base has none on 40
+    base = [0.12] * n
+    base[39] = None
+    cand: list[float | None] = [0.11] * n
+    cand[34] = cand[35] = None
+    rec = _wear_record(cand, base, w)
+    got = pcg4.wear_mae_pair(rec, "C", "B")
+    # joint days: 30..39 minus 35, 36 -> 8 days, each 0.01 - 0.02
+    assert got["joint_days"] == 8
+    assert got["cand_missing_days"] == 2
+    assert got["primary"] == pytest.approx(-0.01, abs=1e-15)
+    # sensitivity: 8 joint days at -0.01 and 2 imputed days at 0 -> -0.08 / 10
+    assert got["sensitivity"] == pytest.approx(-0.008, abs=1e-15)
+    mine = rc.mae_diff(rec, "C", "B")
+    assert mine["primary"] == pytest.approx(got["primary"], abs=1e-15)
+    assert mine["sensitivity"] == pytest.approx(got["sensitivity"], abs=1e-15)
+    assert (mine["joint_days"], mine["missing_days"]) == (8, 2)
+
+
+def test_wear_mae_contrast_wholly_missing_candidate_and_equal_well_weight() -> None:
+    import numpy as np
+
+    n = 40
+    w = [0.10] * n
+    # well A: 11 joint days at -0.01; well B: candidate never estimates (base errs 0.03);
+    # well C: 1 joint day (day 30) at +0.02, base missing afterwards
+    a = _wear_record([0.11] * n, [0.12] * n, w)
+    b = _wear_record([None] * n, [0.13] * n, w)
+    c_base: list[float | None] = [0.10] * 30 + [None] * 10
+    c = _wear_record([0.12] * n, c_base, w)
+    units = [{"mae_diff": pcg4.wear_mae_pair(r, "C", "B")} for r in (a, b, c)]
+    assert units[1]["mae_diff"]["primary"] is None
+    assert units[1]["mae_diff"]["sensitivity"] == 0.0
+    # primary: equal weight over wells A and C (not pooled over their 12 days)
+    p = pcg4._statistic("wear_mae_wref", units, None, False)
+    assert p == pytest.approx((-0.01 + 0.02) / 2, abs=1e-15)
+    # sensitivity: well B takes the baseline's error -> contributes 0
+    s = pcg4._statistic("wear_mae_wref", units, None, True)
+    assert s == pytest.approx((-0.01 + 0.0 + 0.02) / 3, abs=1e-15)
+    rc_units = [{"mae": rc.mae_diff(r, "C", "B")} for r in (a, b, c)]
+    assert rc.stat("wear_mae_wref", rc_units, None, False) == pytest.approx(p, abs=1e-15)
+    assert rc.stat("wear_mae_wref", rc_units, None, True) == pytest.approx(s, abs=1e-15)
+    idx = np.array([[0, 0, 0], [1, 1, 1], [0, 1, 2]])
+    boot = pcg4._statistic("wear_mae_wref", units, idx, False)
+    assert boot[0] == pytest.approx(-0.01, abs=1e-15)
+    assert math.isnan(boot[1])  # only well B: undefined, not an error
+    assert boot[2] == pytest.approx(0.005, abs=1e-15)
+    assert np.allclose(rc.stat("wear_mae_wref", rc_units, idx, False), boot, equal_nan=True)

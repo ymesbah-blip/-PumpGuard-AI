@@ -9,20 +9,27 @@ Does **not** import ``pumpguard``. From the archive files alone, with its own co
    table (registered run) or the manifest's contiguous development block (dry run); one
    record per seed ID, the right cell; every valid well carries exactly the manifest's arms,
    which must be the frozen arms; every other well none.
+   **Registered structure** of every valid well in every arm: daily records on days
+   1..n with n <= T_mon = 548, PHDE prediction origins on days 28, 42, ... <= n (identical
+   across arms), 300 particles in every available forecast, truth records covering the
+   monitoring period, event days within T_truth = 2000; the manifest's t_mon and t_truth.
 3. **Counts and failure rules:** registered, generated, generation failures, numerical
    failures N and valid wells per cell; the 1 % rules for R0 and each target cell.
 4. **The frozen addendum** (typed here independently) against the manifest and the
    decisions file.
 5. **Every PC-G4 decision end to end**, for the primary analysis and the section 10.6
-   missing-prediction sensitivity: per-well quantities re-derived from the raw arms
-   (PHDE wear MAE vs w_ref on days >= 30; false wear alerts at alert start with
-   w_ref < 0.05; sensor flags; per-assessment intervals q10/q90 from the particle
-   histograms by the order-statistic rule; scores by the A4 6.2 rule; p_365; lower-quantile
-   exceedance; interval scores), joint availability, the seeded well-level bootstrap (one
-   matrix per cell in cell-table order from one generator), one-sided percentile bounds,
-   Monte Carlo SE, fragility, estimability, the Newcombe (1998) method 10 paired interval
-   (own implementation), the width-guard applicability rule, the improvement and guard
-   statuses, the final decision with the sensitivity rule, and the counts.
+   missing-prediction sensitivity: per-well quantities re-derived from the raw arms (PHDE
+   wear-MAE contrast vs w_ref on days >= 30 where both arms estimate wear, equal well
+   weight, with the 10.6 baseline-error imputation on candidate-missing days; false wear
+   alerts at alert start with w_ref < 0.05; sensor flags; per-assessment intervals q10/q90
+   from the particle histograms by the order-statistic rule; scores by the A4 6.2 rule;
+   p_365; lower-quantile exceedance; interval scores), joint availability, the seeded
+   well-level bootstrap (one matrix per cell in cell-table order from one generator),
+   one-sided percentile bounds, Monte Carlo SE (improvement and guards), undefined-resample
+   counts, fragility, estimability (empty well sets and zero denominators are undefined,
+   never errors), the Newcombe (1998) method 10 paired interval (own implementation), the
+   width-guard applicability rule, the improvement and guard statuses, the final decision
+   with the sensitivity rule, and the counts.
 
 Exit 0 only if every value agrees (floats to a relative 1e-9). Descriptive tables
 (``analysis.json``) are not recomputed.
@@ -45,7 +52,10 @@ import numpy as np
 from scipy.stats import norm
 
 TOL = 1e-9
-T_TRUTH = 2000
+T_TRUTH = 2000  # registration: truth horizon (days)
+T_MON = 548  # D-45: monitoring duration (days)
+N_PARTICLES = 300  # registration 6: advisor particles per assessment
+FIRST_ORIGIN, ORIGIN_EVERY = 28, 14  # prediction origins: days 28, 42, ...
 #: Registration 6.2, typed here independently.
 REGISTERED_SEEDS: dict[str, tuple[int, int]] = {
     "R0": (35000, 35099),
@@ -96,15 +106,34 @@ def sha256(p: Path) -> str:
 # ---------------------------------------------------------------- per-well quantities
 
 
-def mae(rec: dict[str, Any], arm: str) -> float | None:
-    a = rec["arms"][arm]["days"]
+def mae_diff(rec: dict[str, Any], cand: str, base: str) -> dict[str, Any]:
+    """Wear-MAE contrast on the days >= 30 where both arms estimate wear (primary), and with
+    the candidate-missing / baseline-available days taking the baseline's error (10.6)."""
+    a, b = rec["arms"][cand]["days"], rec["arms"][base]["days"]
     wr = rec["truth_days"]["w_ref"]
-    v = [
-        abs(w - wr[d])
-        for d, w in zip(a["day"], a["phde_wear"], strict=True)
-        if w is not None and d >= 30 and wr[d] is not None
-    ]
-    return sum(v) / len(v) if v else None
+    j_c, j_b, s_c, s_b = 0.0, 0.0, 0.0, 0.0
+    nj = nm = 0
+    for i, d in enumerate(b["day"]):
+        wb = b["phde_wear"][i]
+        if d < 30 or wr[d] is None or wb is None:
+            continue
+        eb = abs(wb - wr[d])
+        wc = a["phde_wear"][i] if a["day"][i] == d else None
+        if wc is None:
+            nm += 1
+            s_c += eb
+            s_b += eb
+            continue
+        ec = abs(wc - wr[d])
+        nj += 1
+        j_c, j_b, s_c, s_b = j_c + ec, j_b + eb, s_c + ec, s_b + eb
+    ns = nj + nm
+    return {
+        "primary": (j_c - j_b) / nj if nj else None,
+        "sensitivity": (s_c - s_b) / ns if ns else None,
+        "joint_days": nj,
+        "missing_days": nm,
+    }
 
 
 def false_alert(rec: dict[str, Any], arm: str) -> bool:
@@ -122,15 +151,16 @@ def flagged(rec: dict[str, Any], arm: str) -> bool:
     return any(bool(x) for x in rec["arms"][arm]["days"]["flag_phde"])
 
 
-def rows(rec: dict[str, Any], arm: str) -> list[dict[str, Any] | None]:
-    """One entry per PHDE origin: None if unavailable, else the scored quantities."""
+def rows(rec: dict[str, Any], arm: str) -> list[tuple[int, dict[str, Any] | None]]:
+    """One (origin, entry) per PHDE origin: entry None if unavailable, else the scored
+    quantities."""
     ev = rec["event"]
-    out: list[dict[str, Any] | None] = []
+    out: list[tuple[int, dict[str, Any] | None]] = []
     for a in rec["arms"][arm]["assessments"]:
         if a["engine"] != "phde":
             continue
         if not a["available"] or "particles" not in a:
-            out.append(None)
+            out.append((int(a["day"]), None))
             continue
         s = int(a["day"])
         days = sorted(d for d, _, k in a["particles"] for _ in range(k))
@@ -160,16 +190,49 @@ def rows(rec: dict[str, Any], arm: str) -> list[dict[str, Any] | None]:
         }
         if not is_open and t is not None:
             r["is"] = (q90 - q10) + 10.0 * (max(q10 - t, 0) + max(t - q90, 0))
-        out.append(r)
+        out.append((s, r))
+    return out
+
+
+def structure_problems(rec: dict[str, Any], arms: list[str]) -> list[str]:
+    """Registered structure of one valid well: monitoring days, prediction origins and
+    particle counts in every arm, truth horizon. Returns the problems found."""
+    out: list[str] = []
+    n = int(rec["n_measurements"])
+    if not 1 <= n <= T_MON:
+        out.append(f"n_measurements {n} outside 1..{T_MON}")
+    want_days = list(range(1, n + 1))
+    want_origins = list(range(FIRST_ORIGIN, n + 1, ORIGIN_EVERY))
+    for k, v in rec["truth_days"].items():
+        if len(v) != n + 2:
+            out.append(f"truth_days[{k}] has {len(v)} days, not {n + 2}")
+    ev = rec["event"]
+    if ev is not None and not 0 < int(ev["day"]) <= T_TRUTH:
+        out.append(f"event day {ev['day']} outside 1..{T_TRUTH}")
+    for arm in arms:
+        a = rec["arms"][arm]
+        if a["days"]["day"] != want_days:
+            out.append(f"{arm}: daily records are not days 1..{n}")
+        og = [int(x["day"]) for x in a["assessments"] if x["engine"] == "phde"]
+        if og != want_origins:
+            out.append(f"{arm}: PHDE origins are not {FIRST_ORIGIN}, +{ORIGIN_EVERY} .. {n}")
+        for x in a["assessments"]:
+            if x["engine"] == "phde" and x["available"] and "particles" in x:
+                tot = sum(int(c) for _, _, c in x["particles"])
+                if tot != N_PARTICLES:
+                    out.append(f"{arm} day {x['day']}: {tot} particles, not {N_PARTICLES}")
     return out
 
 
 def unit(rec: dict[str, Any], cand: str, base: str) -> dict[str, Any]:
     rc, rb = rows(rec, cand), rows(rec, base)
+    if [x[0] for x in rc] != [x[0] for x in rb]:
+        raise SystemExit("arms have different prediction origins")
+    rc, rb = [x[1] for x in rc], [x[1] for x in rb]
     joint = [(x, y) for x, y in zip(rc, rb, strict=True) if x is not None and y is not None]
     base_only = [y for x, y in zip(rc, rb, strict=True) if x is None and y is not None]
     u: dict[str, Any] = {
-        "mae": (mae(rec, cand), mae(rec, base)),
+        "mae": mae_diff(rec, cand, base),
         "fa": (false_alert(rec, cand), false_alert(rec, base)),
         "flag": (flagged(rec, cand), flagged(rec, base)),
         "elig": (len(rc), len(rb)),
@@ -224,22 +287,13 @@ def ratio(num: np.ndarray, den: np.ndarray, idx: np.ndarray | None) -> Any:
 
 
 def col(units: list[dict[str, Any]], i: int, k: str) -> np.ndarray:
-    return np.array([u[i][k] for u in units], dtype=float)
+    return np.array([u[i][k] for u in units], dtype=float).reshape(-1)
 
 
 def stat(name: str, units: list[dict[str, Any]], idx: np.ndarray | None, sens: bool) -> Any:
     if name == "wear_mae_wref":
-        v = []
-        for u in units:
-            c, b = u["mae"]
-            v.append(
-                c - b
-                if c is not None and b is not None
-                else 0.0
-                if sens and c is None and b is not None
-                else math.nan
-            )
-        a = np.array(v, dtype=float)
+        v = [u["mae"]["sensitivity" if sens else "primary"] for u in units]
+        a = np.array([math.nan if x is None else x for x in v], dtype=float)
         if idx is None:
             f = a[np.isfinite(a)]
             return float(f.mean()) if f.size else math.nan
@@ -271,17 +325,19 @@ def stat(name: str, units: list[dict[str, Any]], idx: np.ndarray | None, sens: b
         eb = ratio(col(units, 1, "lq_b"), col(units, 1, "lq_n"), idx)
         return np.abs(ea - 0.1) - np.abs(eb - 0.1)
     if name == "availability":
-        av = np.array([u["avail"] for u in units], dtype=float)
-        el = np.array([u["elig"] for u in units], dtype=float)
+        av = np.array([u["avail"] for u in units], dtype=float).reshape(-1, 2)
+        el = np.array([u["elig"] for u in units], dtype=float).reshape(-1, 2)
         return ratio(av[:, 0], el[:, 0], idx) - ratio(av[:, 1], el[:, 1], idx)
     if name == "open_share":
         n = col(units, 0, "n")
         return ratio(col(units, 0, "open"), n, idx) - ratio(col(units, 1, "open"), n, idx)
     s, k = ("w_s", "w_n") if name == "finite_width_rel" else ("is_s", "is_n")
-    a = ratio(col(units, 0, s), col(units, 0, k), idx)
-    b = ratio(col(units, 1, s), col(units, 1, k), idx)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        return a / b - 1.0
+    a = np.asarray(ratio(col(units, 0, s), col(units, 0, k), idx), dtype=float)
+    b = np.asarray(ratio(col(units, 1, s), col(units, 1, k), idx), dtype=float)
+    out = np.full(a.shape, np.nan)
+    ok = np.isfinite(a) & np.isfinite(b) & (b != 0)
+    out[ok] = a[ok] / b[ok] - 1.0
+    return float(out) if idx is None else out
 
 
 def mc_se(sorted_vals: np.ndarray, p: float) -> float:
@@ -396,6 +452,7 @@ def candidate_checks(
         ti = th["improvement"]
         ck.close(f"{tag}:improvement:point", pt, ti["point"])
         ck.close(f"{tag}:improvement:estimable", b["estimable"], ti["estimable"])
+        ck.close(f"{tag}:improvement:undefined", b["undefined"], ti.get("undefined"))
         if b["estimable"]:
             for k, t in (
                 ("upper", "upper"),
@@ -419,12 +476,15 @@ def candidate_checks(
                 f = sum(a and not c for a, c in pairs)
                 gg = sum(c and not a for a, c in pairs)
                 h = len(pairs) - e - f - gg
-                lo, hi = newcombe10(e, f, gg, h, 0.90)
-                s2 = "pass" if hi <= m else "fail" if lo > m else "undetermined"
                 ck.close(f"{tag}:{g}:table", [e, f, gg, h], tg["table_e_f_g_h"])
-                ck.close(f"{tag}:{g}:lower", lo, tg["lower"])
-                ck.close(f"{tag}:{g}:upper", hi, tg["upper"])
-            elif g == "finite_width_rel" and not (math.isfinite(base_cov) and base_cov >= 0.75):
+                if not pairs:
+                    s2 = "not_estimable"
+                else:
+                    lo, hi = newcombe10(e, f, gg, h, 0.90)
+                    s2 = "pass" if hi <= m else "fail" if lo > m else "undetermined"
+                    ck.close(f"{tag}:{g}:lower", lo, tg["lower"])
+                    ck.close(f"{tag}:{g}:upper", hi, tg["upper"])
+            elif g == "finite_width_rel" and math.isfinite(base_cov) and base_cov < 0.75:
                 s2 = "pass"
                 ck.close(f"{tag}:{g}:not_applicable", True, "note" in tg)
             else:
@@ -432,9 +492,12 @@ def candidate_checks(
                 bb = bounds(stat(g, r0, idx["R0"], sens), 0.95)
                 ck.close(f"{tag}:{g}:point", p2, tg["point"])
                 ck.close(f"{tag}:{g}:estimable", bb["estimable"], tg["estimable"])
+                ck.close(f"{tag}:{g}:undefined", bb["undefined"], tg.get("undefined"))
                 if bb["estimable"]:
                     ck.close(f"{tag}:{g}:upper", bb["upper"], tg["upper"])
                     ck.close(f"{tag}:{g}:lower", bb["lower"], tg["lower"])
+                    ck.close(f"{tag}:{g}:upper_se", bb["upper_se"], tg.get("upper_mc_se"))
+                    ck.close(f"{tag}:{g}:lower_se", bb["lower_se"], tg.get("lower_mc_se"))
                 s2 = judge(bb, "ge" if kind == "ge" else "le", m)
             ck.close(f"{tag}:{g}:status", s2, tg["status"])
             gs[g] = s2
@@ -467,6 +530,17 @@ def candidate_checks(
     ck.close(
         f"{cname}:r0_missing", sum(u["miss"] for u in r0), cnt["r0_cand_missing_base_available"]
     )
+    ck.close(
+        f"{cname}:mae_defined",
+        sum(u["mae"]["primary"] is not None for u in tgt),
+        cnt["target_mae_defined_both"],
+    )
+    for key, units, field in (
+        ("target_wear_joint_days", tgt, "joint_days"),
+        ("target_wear_cand_missing_days", tgt, "missing_days"),
+        ("r0_wear_cand_missing_days", r0, "missing_days"),
+    ):
+        ck.close(f"{cname}:{key}", sum(u["mae"][field] for u in units), cnt.get(key))
 
 
 def _swap(u: dict[str, Any]) -> dict[str, Any]:
@@ -510,6 +584,8 @@ def recompute(archive: Path, own_outputs: tuple[str, ...] = ()) -> dict[str, Any
         ADDENDUM,
     )
     ck.close("boot seed", [cfg["boot_seed"], dec["boot_seed"]], [BOOT_SEED, BOOT_SEED])
+    ck.close("t_mon", cfg.get("t_mon"), T_MON)
+    ck.close("t_truth", cfg.get("t_truth"), T_TRUTH)
     n_boot = int(cfg["n_boot"])
     ck.close("resamples", dec["resamples"], n_boot)
     if man["mode"] == "registered":
@@ -532,6 +608,12 @@ def recompute(archive: Path, own_outputs: tuple[str, ...] = ()) -> dict[str, Any
             want = sorted(cfg["arms"]) if r["status"] == "valid" else []
             if sorted(r["arms"]) != want:
                 ck.close(f"{c}/{r['well_seed_id']}:arms", sorted(r["arms"]), want)
+        probs = [
+            f"{r['well_seed_id']}: {p}"
+            for r in valid[c]
+            for p in structure_problems(r, list(cfg["arms"]))
+        ]
+        ck.close(f"{c}:registered structure (days, origins, particles, horizon)", probs[:20], [])
         gf = sum(r["status"] == "generation_failure" for r in rs)
         nf = sum(r["status"] == "numerical_failure" for r in rs)
         status[c] = {

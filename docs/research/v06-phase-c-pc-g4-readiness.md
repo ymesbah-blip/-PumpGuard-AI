@@ -1,7 +1,7 @@
 # v0.6 Phase C: PC-G4 execution-readiness package (CAND-2, CAND-5)
 
-> **Status: submitted for independent review (D-53 Proposed). PC-G4 execution is not
-> authorised.** KEY-G4 is sealed: it has not been requested, read or used, and no PC-G4
+> **Status: corrected after the owner's independent readiness review of 2026-12-16 13:08Z
+> (§9); resubmitted for D-53 acceptance. PC-G4 execution is not authorised.** KEY-G4 is sealed: it has not been requested, read or used, and no PC-G4
 > evaluation seed ID (35000–35699) has been generated. Every number below comes from
 > development seed IDs (0–999) and only shows that the pipeline runs and how its rules behave;
 > it is **not** a PC-G4 result. All Phase C evidence is synthetic (E1/E2) and says nothing about
@@ -30,7 +30,7 @@ the guards, the frozen baseline (`289182f`) or any default.
 | §10.6 missing predictions | joint availability for contrasts; the full decision is recomputed under the sensitivity rule; a changed decision is inconclusive |
 | Failure rules | > 1 % generation failures or > 1 % numerical failures in R0 or the target cell → inconclusive |
 | §12 archive | `scripts/phasec/pc_g4_run.py`: manifest, per-cell well files (per assessment and arm), `decisions.json`, descriptive `analysis.json`, SHA-256 of every file |
-| §12 recompute | `scripts/phasec/pc_g4_recompute.py`: imports nothing from `pumpguard`; rebuilds per-well rows from the particle histograms (q10/q90 order statistics, A4 score rule, p̂₃₆₅, interval score), redraws the bootstrap, recomputes every bound, Newcombe interval, status and decision, primary and sensitivity |
+| §12 recompute | `scripts/phasec/pc_g4_recompute.py`: imports nothing from `pumpguard`; checks the registered structure (origins, particle counts, T_mon, T_truth, §9); rebuilds per-well rows from the particle histograms (q10/q90 order statistics, A4 score rule, p̂₃₆₅, interval score), redraws the bootstrap, recomputes every bound, Newcombe interval, status and decision, primary and sensitivity |
 | §11 controls | see §3 |
 
 **Registered-run safeguards** (carried over from PC-G3, retargeted to PC-G4):
@@ -67,15 +67,19 @@ the guards, the frozen baseline (`289182f`) or any default.
 9. **Undetermined guard** (neither pass nor fail, fragile, or not estimable) makes the decision
    inconclusive unless another rule rejects it.
 10. **Sensitivity rule (10.6):** a candidate-missing / base-available assessment is a candidate
-    miss in both its finite and open coverage denominators; the base keeps its own forecast; a
-    well whose candidate MAE is undefined while the base's is defined takes the base's MAE
-    (difference 0).
+    miss in both its finite and open coverage denominators; the base keeps its own forecast. For
+    wear MAE, every candidate-missing / base-available **day** takes the base's error, for
+    partly and wholly missing candidate wells alike (§9, correction 2).
 11. **Failure-rule scope:** generation failures are counted against registered wells and
     numerical failures against generated wells, per cell; only R0 and the candidate's target
     cell can make its decision inconclusive. Other cells are reported.
 12. **CAND-2 uncertainty:** CAND-2 keeps the engine's original wear SD; the uncertainty of the
-    commissioning offset is not propagated (development report, correction C-1 note). Wear
-    intervals are not part of the CAND-2 decision, so this affects only descriptive outputs.
+    commissioning offset is not propagated (development report, correction C-1 note). The same
+    original SD is the one the wear alert rule uses (an alert needs level − 2 SD above the
+    threshold on consecutive credible days), so the unpropagated offset uncertainty can make
+    CAND-2 alerts more frequent and **can affect the R0 false-alert guard**; the final dry run's
+    one candidate-only R0 false alert (§4) is consistent with this. Wear intervals are not part
+    of the CAND-2 decision.
 13. **Development dry runs** use the same development seed ID block in every cell, as the PC-G3
     dry runs did; each cell draws from its own substream, so wells differ between cells.
 
@@ -96,7 +100,8 @@ the guards, the frozen baseline (`289182f`) or any default.
 | Corruption | same | a changed decision, guard bound, well file or addendum makes the recompute FAIL |
 | Runner safeguards | `tests/test_phasec_pc_g4_runner.py` | approval record, frozen commit, registered settings, clean tree, ledger, key hygiene |
 
-Full suite at commit `cb1ddb1`: 1,154 passed, 10 skipped (Python 3.13, Linux); ruff and mypy
+Full suite at commit `cb1ddb1`: 1,154 passed, 10 skipped (Python 3.13, Linux); after the §9
+corrections 1,174 passed, 10 skipped; ruff and mypy
 clean. Linux and Windows CI run on the PR (D-47; macOS NOT VERIFIED).
 
 ## 4. Development dry runs (development seeds only)
@@ -207,3 +212,52 @@ final, `276c31d3…b7a9` trial); `analysis.json` (2 MB) is not committed.
 - No PC-G4 evaluation well before the separate execution approval and KEY-G4 release.
 - PC-G3, A4 and G6 are never rerun. Phase B manufacturer calibration stays blocked.
 - Keys stay out of the repository, logs and public outputs.
+
+## 9. Corrections after the independent readiness review (2026-12-16 13:08Z)
+
+The owner reviewed PR 57 at `9db3e2b` (all nine CI jobs green). Accepted: the scientific design,
+candidate configurations, margins, the twelve guards and the dry-run results. **No registration
+amendment:** Newcombe method 10, the 100-well R0 cell and every margin stay; inconclusive
+outcomes are acceptable. Narrow corrections, made without retuning and without new simulation:
+
+1. **Empty well sets and zero denominators.** Every statistic now returns "undefined" instead of
+   raising: availability arrays keep their shape when empty; the width and interval-score ratios
+   no longer divide a zero float; a paired binary guard with no valid well is not estimable; an
+   undefined base coverage no longer makes the width guard "not applicable". Undefined values
+   follow the registered not-estimable → inconclusive rule. Same changes in the independent
+   recompute.
+2. **Wear MAE on jointly available daily estimates.** The CAND-2 contrast and the R0 wear guard
+   are now per-well means over the days ≥ 30 on which both arms estimate wear, then an equal-
+   weight mean over wells (`pcg4.wear_mae_pair`). Before, each arm's MAE was taken over its own
+   days. The 10.6 imputation (the baseline's error for the candidate) now applies to every
+   candidate-missing / base-available day, for partly and wholly missing wells. New counts:
+   joint wear days and candidate-missing days (target and R0).
+3. **Recompute checks.** Per valid well and arm: daily records on days 1..n with n ≤ T_mon = 548;
+   PHDE origins 28, 42, … ≤ n, identical across arms; 300 particles in every available forecast;
+   truth records covering the monitoring period; event day ≤ T_truth = 2000; manifest t_mon and
+   t_truth. Also undefined-resample counts (improvement and guards) and guard MC-SEs, and the new
+   wear counts. Checks per archive: 316 → 457.
+
+**Clarification (choice 12):** the unpropagated CAND-2 offset uncertainty also concerns the SD of
+the wear alert rule and can therefore affect the false-alert guard.
+
+**Verification on the existing development archives** (both kept unchanged; the corrected code
+was applied to hard-linked copies with only `decisions.json` and `manifest.json` replaced):
+
+| Archive | Decision values vs the committed `decisions.json` | New counts (CAND-2 / CAND-5) | Corrected recompute |
+|---|---|---|---|
+| Final 800–899 | identical (every point, bound, MC-SE, status, decision) | joint wear days 37,806 / 37,458; missing days 0 | PASS, 457 checks |
+| Trial 700–799 | identical | joint wear days 36,759 / 36,759; missing days 0 | PASS, 457 checks |
+
+In the dev archives the candidate and the base estimate wear on exactly the same days, so the
+joint-day rule changes no number there; it matters only when the candidate drops days, which the
+new constructed tests cover. On the unmodified original archives the corrected recompute agrees on
+every value it checked before and reports only the six new count fields as absent (451 of 457).
+
+**New tests** (`tests/test_phasec_pc_g4.py`): every statistic on an empty well set (package and
+recompute, primary and sensitivity); no valid wells in R0 or in the target cell → not estimable,
+inconclusive, recompute PASS; no forecast in any arm on R0 → every assessment-based guard not
+estimable; wear-MAE known answers (partly missing candidate days, joint-day mean −0.01 and
+sensitivity −0.008; wholly missing candidate well; equal well weight vs pooling; a resample
+holding only an undefined well); recompute failures for altered particle counts, origins,
+monitoring days, t_mon, undefined counts and guard MC-SEs.

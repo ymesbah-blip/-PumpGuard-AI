@@ -141,6 +141,43 @@ def _joint_rows(
     return joint, base_only
 
 
+def wear_mae_pair(
+    rec: dict[str, Any], cand_arm: str, base_arm: str
+) -> dict[str, float | int | None]:
+    """Per-well wear-MAE contrast (candidate - baseline) of PHDE vs w_ref on days >= 30.
+
+    *Primary:* over the days on which **both** arms have a wear estimate (joint
+    availability), mean |cand - w_ref| - mean |base - w_ref|; None without such a day.
+    *Sensitivity (10.6):* the joint days plus the candidate-missing / baseline-available
+    days, on which the candidate takes the baseline's error; None without such a day.
+    Wells are then weighted equally in the contrast.
+    """
+    a, b = rec["arms"][cand_arm]["days"], rec["arms"][base_arm]["days"]
+    if a["day"] != b["day"]:
+        raise ValueError("arms have different daily records")
+    wr = rec["truth_days"]["w_ref"]
+    joint: list[float] = []
+    sens: list[float] = []
+    n_miss = 0
+    for d, wc, wb in zip(a["day"], a[f"{ENGINE}_wear"], b[f"{ENGINE}_wear"], strict=True):
+        if d < 30 or wr[d] is None or wb is None:
+            continue
+        eb = abs(wb - wr[d])
+        if wc is None:
+            n_miss += 1
+            sens.append(0.0)  # the candidate takes the baseline's error
+            continue
+        diff = abs(wc - wr[d]) - eb
+        joint.append(diff)
+        sens.append(diff)
+    return {
+        "primary": float(np.mean(joint)) if joint else None,
+        "sensitivity": float(np.mean(sens)) if sens else None,
+        "joint_days": len(joint),
+        "cand_missing_days": n_miss,
+    }
+
+
 def well_pair(rec: dict[str, Any], cand_arm: str, base_arm: str) -> dict[str, Any]:
     """Every per-well quantity a PC-G4 contrast needs (index 0 = candidate, 1 = baseline)."""
     mc = well_metrics(rec, cand_arm)[ENGINE]
@@ -148,6 +185,7 @@ def well_pair(rec: dict[str, Any], cand_arm: str, base_arm: str) -> dict[str, An
     joint, base_only = _joint_rows(mc["assessments"], mb["assessments"])
     u: dict[str, Any] = {
         "mae": (mc["mae_wref"], mb["mae_wref"]),
+        "mae_diff": wear_mae_pair(rec, cand_arm, base_arm),
         "false_alert": (bool(mc["false_alert"]), bool(mb["false_alert"])),
         "false_flag": (bool(mc["sensor_flag"]), bool(mb["sensor_flag"])),
         "eligible": (len(mc["assessments"]), len(mb["assessments"])),
@@ -226,16 +264,9 @@ def _statistic(
     """Candidate - baseline (or the candidate's own value for ``*_candidate``) for the whole
     sample (idx None) or each resample row. NaN = undefined."""
     if name == "wear_mae_wref":
-        d = []
-        for u in units:
-            c, b = u["mae"]
-            if c is not None and b is not None:
-                d.append(c - b)
-            elif sensitivity and c is None and b is not None:
-                d.append(0.0)  # the candidate takes the baseline's error
-            else:
-                d.append(math.nan)
-        v = np.array(d, dtype=float)
+        key = "sensitivity" if sensitivity else "primary"
+        d = [u["mae_diff"][key] for u in units]
+        v = np.array([math.nan if x is None else x for x in d], dtype=float)
         if idx is None:
             f = v[np.isfinite(v)]
             return float(f.mean()) if f.size else math.nan
@@ -269,18 +300,19 @@ def _statistic(
         eb = _ratio(_cols(units, 1, "lq_below"), _cols(units, 1, "lq_n"), idx)
         return np.abs(ea - 0.10) - np.abs(eb - 0.10)
     if name == "availability":
-        av = np.array([u["available"] for u in units], dtype=float)
-        el = np.array([u["eligible"] for u in units], dtype=float)
+        av = np.array([u["available"] for u in units], dtype=float).reshape(-1, 2)
+        el = np.array([u["eligible"] for u in units], dtype=float).reshape(-1, 2)
         return _ratio(av[:, 0], el[:, 0], idx) - _ratio(av[:, 1], el[:, 1], idx)
     if name == "open_share":
         n = _cols(units, 0, "n")
         return _ratio(_cols(units, 0, "open"), n, idx) - _ratio(_cols(units, 1, "open"), n, idx)
     if name in ("finite_width_rel", "interval_score_rel"):
         s, k = ("width_sum", "width_n") if name == "finite_width_rel" else ("is_sum", "is_n")
-        a = _ratio(_cols(units, 0, s), _cols(units, 0, k), idx)
-        b = _ratio(_cols(units, 1, s), _cols(units, 1, k), idx)
+        a = np.asarray(_ratio(_cols(units, 0, s), _cols(units, 0, k), idx), dtype=float)
+        b = np.asarray(_ratio(_cols(units, 1, s), _cols(units, 1, k), idx), dtype=float)
         with np.errstate(invalid="ignore", divide="ignore"):
-            return a / b - 1.0
+            r = np.where(b != 0, a / np.where(b != 0, b, 1.0), np.nan) - 1.0
+        return float(r) if idx is None else r
     raise KeyError(name)
 
 
@@ -351,9 +383,11 @@ def _guards(
         if name == "false_flag_wells":
             out[name] = _binary_guard(units, "false_flag", margin)
             continue
-        if name == "finite_width_rel" and not (
-            math.isfinite(base_cov) and base_cov >= WIDTH_GUARD_MIN_BASE_COVERAGE
-        ):
+        if (
+            name == "finite_width_rel"
+            and math.isfinite(base_cov)
+            and base_cov < WIDTH_GUARD_MIN_BASE_COVERAGE
+        ):  # an undefined baseline coverage leaves the guard to its own (undefined) bound
             out[name] = {
                 "status": "pass",
                 "note": f"not applicable: baseline finite coverage {base_cov:.4f} < 0.75",
@@ -490,9 +524,10 @@ def decide_pc_g4(
             ),
             "r0_cand_missing_base_available": sum(u["cand_missing_base_available"] for u in r0),
             "target_transitions": tot,
-            "target_mae_defined_both": sum(
-                u["mae"][0] is not None and u["mae"][1] is not None for u in tgt
-            ),
+            "target_mae_defined_both": sum(u["mae_diff"]["primary"] is not None for u in tgt),
+            "target_wear_joint_days": sum(u["mae_diff"]["joint_days"] for u in tgt),
+            "target_wear_cand_missing_days": sum(u["mae_diff"]["cand_missing_days"] for u in tgt),
+            "r0_wear_cand_missing_days": sum(u["mae_diff"]["cand_missing_days"] for u in r0),
         }
         out["candidates"][e.candidate] = res
     return out

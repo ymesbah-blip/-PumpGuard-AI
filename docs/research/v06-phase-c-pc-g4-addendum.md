@@ -17,11 +17,11 @@ over-coverage guard read as an absolute limit (≤ 0.90), and the lower-quantile
 | Field | CAND-2 | CAND-5 |
 |---|---|---|
 | Code | `pumpguard.phasec.candidates.CANDIDATES["CAND-2"]` | `CANDIDATES["CAND-5"]` |
-| Configuration | commissioning offset = least-squares intercept at day 0 of the apparent head deficit on days 2–29, applied from day 30 when \|offset\| > 3 SE; applied to the PHDE wear estimate and the wear alert rule only; the advisor keeps the uncorrected level; the reported wear SD is the engine's original SD (offset uncertainty not propagated) | after detection with a trend-based growth, a quadratic fit of log damage on day over all observations since onset (≥ 7 points); when the quadratic term is > 3 SE and the fitted slope today exceeds the engine's, the advisor uses the fitted level and slope (growth SD = max(fit SD, half the slope difference), growth clipped to [1e-4, 0.2]) |
+| Configuration | commissioning offset = least-squares intercept at day 0 of the apparent head deficit on days 2–29, applied from day 30 when \|offset\| > 3 SE; applied to the PHDE wear estimate and the wear alert rule only; the advisor keeps the uncorrected level; the reported wear SD **and the SD used by the wear alert rule** are the engine's original SD (offset uncertainty not propagated, so it can affect the false-alert guard) | after detection with a trend-based growth, a quadratic fit of log damage on day over all observations since onset (≥ 7 points); when the quadratic term is > 3 SE and the fitted slope today exceeds the engine's, the advisor uses the fitted level and slope (growth SD = max(fit SD, half the slope difference), growth clipped to [1e-4, 0.2]) |
 | Base arm | A-def | A-def |
 | Arm | `A-def+CAND-2` | `A-def+CAND-5` |
 | Target cell | P2 | B2 |
-| Target metric | PHDE wear MAE vs w_ref (well mean over days ≥ 30, equal well weight) | PHDE finite 80 % interval coverage |
+| Target metric | PHDE wear MAE vs w_ref (days ≥ 30 with a wear estimate in both arms, per-well contrast, equal well weight) | PHDE finite 80 % interval coverage |
 | Direction | decrease | increase |
 | Margin | 1.0 pp (0.01) | +0.03 |
 | Improvement test | upper one-sided 97.5 % bound of (candidate − base) < −0.01 | lower one-sided 97.5 % bound > +0.03 |
@@ -48,7 +48,9 @@ k_c = 2, so the improvement level is 1 − 0.05/2 = 0.975 (section 10.4).
 - *scored* means the A4 6.2 score is not "unscorable".
 
 **Improvement contrasts:**
-- CAND-2: the mean over wells of (candidate MAE − base MAE), over wells where both are defined.
+- CAND-2: per well, mean over the days ≥ 30 on which **both** arms have a wear estimate (joint
+  daily availability) of |ŵ_cand − w_ref| − |ŵ_base − w_ref|; then the unweighted mean over
+  wells with at least one such day (equal well weight).
 - CAND-5: the candidate's finite coverage minus the base's, each pooled over its own scored
   finite intervals on the jointly available assessments.
 - Open/finite transitions between the arms are counted and reported.
@@ -58,7 +60,7 @@ one-sided 95 %; the margins are those of section 10.5:
 
 | Guard | Statistic | Pass | Fail |
 |---|---|---|---|
-| Wear MAE | well-paired mean difference | upper ≤ +0.001 | lower > +0.001 |
+| Wear MAE | as the CAND-2 contrast (joint days, equal well weight) | upper ≤ +0.001 | lower > +0.001 |
 | False-alert wells | Newcombe method 10 paired difference; one-sided 95 % = ends of the two-sided 90 % interval | upper ≤ +0.03 | lower > +0.03 |
 | Brier (365 d) | pooled mean of (p̂₃₆₅ − y)² | upper ≤ +0.01 | lower > +0.01 |
 | Lower-quantile exceedance | \|exc_cand − 0.10\| − \|exc_base − 0.10\|, over assessments with observed follow-up | upper ≤ +0.03 | lower > +0.03 |
@@ -72,7 +74,14 @@ one-sided 95 %; the margins are those of section 10.5:
 | Interval score | ratio of mean finite interval scores (observed outcomes) − 1 | upper ≤ +0.05 | lower > +0.05 |
 
 The width guard is "not applicable" (it passes) when the base's finite coverage on the joint
-set is below 0.75 (point estimate).
+set is below 0.75 (point estimate). An undefined base coverage does not make it not applicable:
+the guard is then judged on its own bound, which is undefined (not estimable).
+
+**Undefined statistics.** A statistic with an empty well set or a zero denominator (in the
+whole sample or a resample) is undefined, never an error. Undefined resamples are counted; above
+1 % the bound is not estimable; a paired binary guard with no valid well is not estimable. Any
+not-estimable improvement or guard makes the decision inconclusive unless another rule rejects
+it.
 
 **Status of a bound:**
 - *fragile* if the decisive bound is within 2 Monte Carlo SE of its margin;
@@ -93,7 +102,9 @@ inconclusive.
 - every candidate-missing / baseline-available assessment counts as a candidate miss, added to
   both its finite and its open coverage denominators;
 - the base keeps its own forecasts at those origins;
-- a well whose candidate MAE is undefined while the base's is defined takes the base's MAE.
+- for wear MAE, every day on which the base has a wear estimate and the candidate has none
+  takes the base's error for the candidate (contribution 0), whether the candidate misses some
+  days or all of them; a well with no such day and no joint day stays undefined.
 
 If the decision changes, it is inconclusive.
 

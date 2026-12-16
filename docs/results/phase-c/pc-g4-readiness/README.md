@@ -24,3 +24,11 @@ project store (`v06-phase-c/pc-g4-readiness/`, one tar per run; SHA-256 in the r
 record §6).
 
 Recompute: `python -I scripts/phasec/pc_g4_recompute.py OUT --out OUT/recompute.json`.
+
+## Corrections after the independent review (readiness record §9)
+
+`final/` and `trial/` are unchanged. `corrections/` holds the decision files recomputed by the
+corrected decision code from the same archived wells (`*-decisions.json`; identical values, plus
+the new wear-day counts), the corrected recompute on those copies (`*-recompute.json`, PASS, 457
+checks each), and the corrected recompute on the unmodified final archive
+(`final-original-archive-recompute.json`: only the six new count fields are absent).

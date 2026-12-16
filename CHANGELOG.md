@@ -17,6 +17,11 @@ All notable changes are documented here. The format follows
   `docs/research/v06-phase-c-pc-g4-readiness.md`; dry-run summaries in
   `docs/results/phase-c/pc-g4-readiness/`. Candidate truth-randomisation, causal-prefix,
   late-perturbation and key-hygiene tests. KEY-G4 sealed; no evaluation well generated.
+- Corrections after the independent readiness review: undefined statistics (empty well sets,
+  zero denominators) are not estimable instead of raising; the wear-MAE contrast uses jointly
+  available daily estimates with per-day baseline-error imputation; the recompute also checks
+  origins, particle counts, T_mon, T_truth, undefined counts and guard MC-SEs. Dev archives
+  unchanged; their decisions reproduce exactly.
 
 ### v0.6 Phase C: PC-G4 candidate development (development seeds only)
 
