@@ -1,7 +1,7 @@
 # v0.6 Phase C: PC-G4 execution-readiness package (CAND-2, CAND-5)
 
-> **Status: corrected after the owner's independent readiness review of 2026-12-16 13:08Z
-> (§9); resubmitted for D-53 acceptance. PC-G4 execution is not authorised.** KEY-G4 is sealed: it has not been requested, read or used, and no PC-G4
+> **Status: readiness accepted (D-53 Decided, 2026-12-16 13:45Z, readiness only; §10) after the
+> owner's independent review and the §9 corrections. PC-G4 execution is not authorised.** KEY-G4 is sealed: it has not been requested, read or used, and no PC-G4
 > evaluation seed ID (35000–35699) has been generated. Every number below comes from
 > development seed IDs (0–999) and only shows that the pipeline runs and how its rules behave;
 > it is **not** a PC-G4 result. All Phase C evidence is synthetic (E1/E2) and says nothing about
@@ -261,3 +261,12 @@ estimable; wear-MAE known answers (partly missing candidate days, joint-day mean
 sensitivity −0.008; wholly missing candidate well; equal well weight vs pooling; a resample
 holding only an undefined well); recompute failures for altered particle counts, origins,
 monitoring days, t_mon, undefined counts and guard MC-SEs.
+
+## 10. Readiness accepted (D-53 Decided)
+
+The owner accepted readiness and approved merging PR 57 at `8bae0c2` (decision card,
+2026-12-16 13:45:13Z). PR 57 was merged as `13693f0`, which is the proposed frozen PC-G4 code
+commit. This record and the register row were then updated in a separate commit that changes
+only these two files, both of which the registered runner treats as approval-only paths, so the
+frozen code is unchanged. Execution still needs a separate owner approval (new register entry and
+`v06-phase-c-pc-g4-execution-approval.json`); KEY-G4 has not been requested.
