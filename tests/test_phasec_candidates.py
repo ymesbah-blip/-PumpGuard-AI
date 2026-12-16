@@ -18,6 +18,7 @@ import hashlib
 import inspect
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,7 @@ import pytest
 
 from pumpguard.phasec import candidates as cand_mod
 from pumpguard.phasec.candidates import CANDIDATES, CandidateConfig, CandidateLayer
+from pumpguard.phasec.controls import import_violations, truth_randomisation_identity
 from pumpguard.phasec.harness import (
     NOMINAL_SITE,
     arm_prior,
@@ -184,3 +186,73 @@ def test_candidate_module_cannot_reach_truth() -> None:
             imported.update(a.name for a in node.names)
     assert not any("truthgen" in m or "oracle" in m or "controls" in m for m in imported)
     assert set(inspect.signature(CandidateLayer.__init__).parameters) == {"self", "cfg", "prior"}
+
+
+# ------------------------------------------------------------------ PC-G4 readiness (PR 56 review)
+
+SELECTED = ("CAND-2", "CAND-5")
+
+
+def test_candidate_module_passes_the_truth_audit() -> None:
+    """The registration-11 static audit (truth modules, names and attributes)."""
+    assert import_violations(Path(cand_mod.__file__).read_text("utf-8")) == []
+
+
+@pytest.fixture(scope="module")
+def donors() -> dict[str, list[WellRealisation]]:
+    """Fixed measurements, re-randomised truth: donors of the same cell, other seeds."""
+    return {
+        cell: [generate_well(development_streams(s), cell, measure_until=400) for s in seeds]
+        for cell, seeds in (("P2", (111, 112)), ("B2", (113, 114)))
+    }
+
+
+@pytest.mark.parametrize("name", SELECTED)
+@pytest.mark.parametrize("key", [(101, "P2"), (105, "B2")], ids=lambda k: f"{k[1]}-{k[0]}")
+def test_candidate_truth_randomisation_gives_byte_identity(wells, donors, name, key) -> None:
+    """H6.1 for each selected candidate: outputs depend on measurements only."""
+    res = truth_randomisation_identity(
+        lambda r: run_engines(r.measurements, arm_prior("A-def"), candidate=CANDIDATES[name]),
+        wells[key],
+        donors[key[1]],
+    )
+    assert res["identical"] is True
+    assert len(set(res["sha256"])) == 1
+
+
+@pytest.mark.parametrize("name", [None, *SELECTED])
+@pytest.mark.parametrize("key", [(101, "P2"), (105, "B2")], ids=lambda k: f"{k[1]}-{k[0]}")
+def test_candidate_outputs_are_causal(wells, name, key) -> None:
+    """Causal prefix: the outputs for days 1..t (and every origin <= t) are identical when
+    only the measurements up to t exist, whatever follows. Prefixes span the commissioning
+    window (CAND-2 fixes its offset on day 29), the first origin and late detection."""
+    meas = wells[key].measurements
+    cand = None if name is None else CANDIDATES[name]
+    full = run_engines(meas, arm_prior("A-def"), candidate=cand)
+    for t in (20, 29, 30, 56, 200, 330):
+        part = run_engines(meas[:t], arm_prior("A-def"), candidate=cand)
+        assert canonical_bytes(part["days"]) == canonical_bytes(full["days"][:t])
+        early = [a for a in full["assessments"] if a["day"] <= t]
+        assert canonical_bytes(part["assessments"]) == canonical_bytes(early)
+
+
+@pytest.mark.parametrize("name", SELECTED)
+def test_later_measurements_cannot_change_earlier_candidate_outputs(wells, name) -> None:
+    """Perturbing every measurement after mid-record leaves the earlier days unchanged."""
+    w = wells[(105, "B2")] if name == "CAND-5" else wells[(101, "P2")]
+    meas = list(w.measurements)
+    cut = len(meas) // 2
+    late = [
+        replace(
+            m,
+            discharge_bar=m.discharge_bar * 0.95,
+            vibration=None if m.vibration is None else m.vibration * 3.0,
+        )
+        if m.day > cut
+        else m
+        for m in meas
+    ]
+    a = run_engines(meas, arm_prior("A-def"), candidate=CANDIDATES[name])
+    b = run_engines(late, arm_prior("A-def"), candidate=CANDIDATES[name])
+    assert canonical_bytes(a["days"][:cut]) == canonical_bytes(b["days"][:cut])
+    assert canonical_bytes(a["days"][cut:]) != canonical_bytes(b["days"][cut:])
