@@ -10,8 +10,10 @@ are also checked on constructed inputs.
 from __future__ import annotations
 
 import gzip
+import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -160,6 +162,14 @@ def test_combine_rules() -> None:
         ([0, 0, 0, 100], "pass"),  # no false alerts in either arm
         ([0, 12, 0, 88], "fail"),  # candidate adds 12 false-alert wells
         ([0, 3, 0, 97], "undetermined"),
+        # registered construction at n = 100 is not monotone in concordant alerts
+        # (readiness record section 5.1): 1 or 2 wells alerting in both arms leave
+        # the guard undetermined, 0 or 3 pass
+        ([1, 0, 0, 99], "undetermined"),
+        ([2, 0, 0, 98], "undetermined"),
+        ([3, 0, 0, 97], "pass"),
+        ([1, 0, 1, 98], "pass"),
+        ([1, 1, 1, 97], "undetermined"),
     ],
 )
 def test_binary_guard_newcombe(table, expected) -> None:
@@ -304,3 +314,46 @@ def test_corrupted_archives_fail(base: Path, tmp_path: Path, corruption: str) ->
     except (OSError, EOFError, ValueError, zlib.error):
         return  # a corrupt gzip stream also stops the recomputation
     assert out["result"] == "FAIL"
+
+
+def test_candidate_archive_key_hygiene(tmp_path: Path, capsys) -> None:  # noqa: ANN001
+    """A throwaway key on a development seed ID never reaches a candidate-arm archive."""
+    from pumpguard.phasec.evaluation import run_batch
+    from pumpguard.phasec.streams import WellStreams
+
+    key = bytes(range(40, 72))
+    entropy = int.from_bytes(key, "big")
+    secrets = [key.hex(), str(entropy), hashlib.sha256(key).hexdigest()]
+    run_batch(
+        {"P2": [7]},
+        lambda s: WellStreams(s, entropy, "test"),
+        tmp_path,
+        arms=("A-def", "A-def+CAND-2", "A-def+CAND-5"),
+        workers=1,
+        log=lambda _m: None,
+    )
+    out = capsys.readouterr()
+    for f in tmp_path.iterdir():
+        blob = f.read_bytes()
+        if f.suffix == ".gz":
+            blob = gzip.decompress(blob)
+        for s in secrets:
+            assert s.encode() not in blob, f.name
+    for s in secrets:
+        assert s not in out.out
+        assert s not in out.err
+
+
+def test_registered_mode_refuses_without_approval_and_key(tmp_path: Path) -> None:
+    env = {k: v for k, v in os.environ.items() if k != "PUMPGUARD_EVAL_KEY_FILE"}
+    for name, extra in (("a", []), ("b", ["--approval", "D-XX"])):
+        out = tmp_path / name
+        p = subprocess.run(
+            [sys.executable, str(RUNNER), "--registered", *extra, "--out", str(out)],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+        )
+        assert p.returncode != 0
+        assert not out.exists() or not any(out.iterdir())
