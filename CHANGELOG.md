@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Phase C closed: final synthesis (PC-G5 and PC-G6, D-57 Decided)
+
+- `docs/research/v06-phase-c-report.md`: final Phase C scientific synthesis from the PC-G2,
+  PC-G3 and PC-G4 records, with a descriptive RUL and uncertainty calibration assessment
+  (PC-G5) taken from the archived outputs. No new run and no default change; synthetic E1/E2
+  evidence only. PC-G5 and PC-G6 closed (D-57); Phase C closed.
+
 ### Tooling
 
 - Cap `mypy` below 2.5 in the `dev` extra. mypy 2.5.0 reports seven new numpy-typing errors in
