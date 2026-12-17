@@ -8,7 +8,7 @@ validation. Defaults are unchanged whatever the outcome (registration §10.8).**
 | Item | Value |
 |---|---|
 | Approval | D-54, owner decision card 2026-12-16 21:36:55Z (separate from D-53 readiness); owner review of `bc9a6ca` 21:52Z |
-| Outcome | D-55 **Proposed** (owner review pending). Never rerun |
+| Outcome | D-55 **Decided** 2026-12-17 17:43Z: both candidates accepted as inconclusive; owner verified the private archive on Windows (tar OK, 14 files OK, 0 mismatches). **PC-G4 closed.** Never rerun |
 | Frozen code commit | `13693f07eb0b9baac0bd9cebf297a921ba8bff95` (PR 57 merge) |
 | Execution checkout | `bc9a6ca` = `13693f0` + the D-53 record (PR 58, `27f3fc0`) + one approval-only commit; together they change only the approval record, the register and the readiness record (runner preflight PASS) |
 | Command | `python scripts/phasec/pc_g4_run.py --registered --approval D-54 --out /home/user/pcg4-run/out --ledger /mnt/project-files/v06-phase-c/pc-g4-ledger --workers 4` (the ledger path resolves to the approval record's `/mnt/attach/project-files/…`) |
@@ -61,7 +61,7 @@ verification script. No raw evaluation file is published here.
 
 ## Deviations and notes
 
-Recorded in the decision register before merge (registration §13): D-56.
+Recorded in the decision register before merge (registration §13): D-56 (Decided).
 
 1. The ledger file was created with O_EXCL and mode 0444. The network mount reports it as 0644,
    as for PC-G3 (D-51).

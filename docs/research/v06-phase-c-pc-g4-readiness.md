@@ -271,7 +271,7 @@ only these two files, both of which the registered runner treats as approval-onl
 frozen code is unchanged. Execution still needs a separate owner approval (new register entry and
 `v06-phase-c-pc-g4-execution-approval.json`); KEY-G4 has not been requested.
 
-## 11. Execution (D-54) and outcome (D-55 Proposed)
+## 11. Execution (D-54) and outcome (D-55 Decided)
 
 The owner approved one registered run (D-54, decision card 2026-12-16 21:36:55Z) and reviewed the
 approval-only commit `bc9a6ca` (21:52Z). KEY-G4 was uploaded and matched its registered SHA-256.
@@ -280,3 +280,5 @@ independent recompute passed with 458 checks. Both candidates are **inconclusive
 accepted or rejected, and the defaults are unchanged. Results:
 [`../results/phase-c/pc-g4/README.md`](../results/phase-c/pc-g4/README.md). Never rerun.
 
+Owner final outcome acceptance (2026-12-17 17:43Z): both candidates inconclusive, archive
+verified on Windows, D-55 and D-56 Decided. **PC-G4 closed.**

@@ -12,7 +12,7 @@ All notable changes are documented here. The format follows
   `pumpguard.phasec.model` and `identifiability` (reproduced on `main` `27f3fc0`); no source code
   changes. Revisit the typing deliberately later.
 
-### v0.6 Phase C: PC-G4 executed once (D-54 approval, D-55 outcome Proposed)
+### v0.6 Phase C: PC-G4 executed once and closed (D-54 approval, D-55 outcome Decided)
 
 - Registered PC-G4 run on 700 synthetic evaluation wells from frozen code `13693f0` (checkout
   `bc9a6ca`). CAND-2 and CAND-5 both **inconclusive**: each improvement was beyond its margin,
