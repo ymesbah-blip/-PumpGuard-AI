@@ -44,27 +44,39 @@ NOT VERIFIED for this version. This supersedes the "3-OS CI" wording of fixed ru
 |---|---|---|
 | P3.1: under S0, impeller head factor a_H and D-H1 wear are locally confounded (rank 1) | **Confirmed** at all 23 points, numerically and structurally | With head and flow alone, a constant head shortfall cannot be split between "built that way" and "worn" |
 | P3.2: S3 identifies wear against a_H but not against a static density offset | **Refuted** | The commissioning epoch fixes a constant density offset as well as a_H; wear was identifiable against both at all 23 points |
-| P3.3: S1 separates a_H from a_Q; S2 separates D-H2 from D-H1 | **Confirmed** | Speed variation and added sensors resolve those pairs |
+| P3.3: S1 separates a_H from a_Q; S2 separates D-H2 from D-H1 | **Confirmed** | Pairwise only: the {a_H, a_Q} block has rank 2 under S1 (speed steps at 0.95/1.05 N_ref) and the {w, κ} block (D-H1 wear vs D-H2 leakage) has rank 2 under S2 (added synthetic shaft power), at all 23 points and structurally |
 
 P3.1 is the structural reason why the commissioning-offset candidate (CAND-2) was worth testing:
 under the default sensor set, a commissioning head deficit and early wear look the same.
 
+**Scope of these results.** They concern the named parameter pairs only. With the full parameter
+vector no sensor set gave a full-rank Fisher matrix (ranks S0 3, S1 7, S2 4, S3 6 of 11 or 12),
+so no set makes the model jointly identifiable. S1 does **not** separate a_H from wear: the
+{a_H, w} block stays rank 1 under S1. The pair (a_H, w) is separated only with the S3
+commissioning baseline, which also separates wear from a static density offset (P3.2).
+
 ## 4. E2 results: frozen engines (PC-G3) and candidates (PC-G4)
 
-### 4.1 Confirmatory (PC-G3, two-sided 99 %, Bonferroni over five)
+### 4.1 Confirmatory (PC-G3, Bonferroni over five)
+
+H1.1 and H4.1 use two-sided 99 % well-cluster bootstrap intervals for a continuous statistic.
+H1.3 uses one-sided 99.5 % Clopper–Pearson bounds on a proportion (the registered rule): support
+needs the lower bound above 0.05, non-support the upper bound below 0.05.
 
 | Hypothesis | Result | Decision |
 |---|---|---|
-| H1.1-PHDE: wear-estimate bias vs d_tot, P2, days ≥ 120 | −0.006 pp [−0.025, +0.014] | supported (inside ±0.5 pp) |
-| H1.3-PHDE: false-alert wells > 5 % in N2 | 0/200, upper 2.6 % | not supported (upper bound below 5 %) |
-| H1.3-Kalman: same | 0/200, upper 2.6 % | not supported |
-| H4.1-PHDE: pump mismatch raises wear MAE vs w_ref by > 0.5 pp | +4.17 pp [3.40, 5.02] | supported |
+| H1.1-PHDE: wear-estimate bias vs d_tot, P2 eligible wells (d_tot ≥ 0.005 on every analysed day), days ≥ 120 | −0.006 pp, two-sided 99 % [−0.025, +0.014] | supported (interval inside the ±0.5 pp equivalence margin) |
+| H1.3-PHDE: false-alert wells > 5 % in N2 | 0/200, one-sided 99.5 % upper bound 2.6 % | not supported (upper bound below 5 %) |
+| H1.3-Kalman: same | 0/200, one-sided 99.5 % upper bound 2.6 % | not supported |
+| H4.1-PHDE: pump mismatch raises wear MAE vs w_ref by > 0.5 pp | +4.17 pp, two-sided 99 % [3.40, 5.02] | supported |
 | H5.2-PHDE: 365-day probability calibration | made descriptive in PC-G2 (§5) | — |
 
-**Reading.** In this synthetic setting, PHDE's wear-estimate bias against the observable deficit
-d_tot lay inside the registered ±0.5 pp equivalence margin. No false wear alert was observed in
-the 200 non-degrading mismatched N2 wells for either engine (upper bound 2.6 %, below the 5 % the
-hypothesis needed). A pump-curve mismatch (P2) added about 4 pp of wear MAE against the physical
+**Reading.** In this synthetic setting, for the registered eligible P2 wells (d_tot ≥ 0.005 on
+every analysed day, days ≥ 120), PHDE's mean wear-estimate bias against the observable deficit
+d_tot lay inside the registered ±0.5 pp equivalence margin. This says nothing about wells or days
+outside that population, such as the clipping region near zero wear. No false wear alert was
+observed in the 200 non-degrading mismatched N2 wells for either engine (one-sided 99.5 % upper
+bound 2.6 %, below 5 %). A pump-curve mismatch (P2) added about 4 pp of wear MAE against the physical
 wear reference w_ref. That is consistent with the engine attributing the mismatch to wear (P3.1),
 but this mechanism was not tested separately.
 
@@ -144,8 +156,10 @@ share of assessments where the event came before q10 (nominal 0.10).
    degradation mechanism. It is a property of the prior relative to the N-cell population, not a
    measurement-driven error. It still means the advisor's absolute probabilities for healthy wells
    should not be read as calibrated.
-5. **Growth-rate uncertainty (H5.1)** is not understated for the exponential family; the
-   calibration problems above come from model form (D-M2), not from a too-small SE.
+5. **Growth-rate uncertainty (H5.1)** was tested only in the exponential-family (D-M1) cells,
+   where it was not understated. H5.1 does not test growth uncertainty under D-M2, so this
+   report does not attribute the B2 calibration failure to model form rather than to growth
+   uncertainty. Both may contribute; separating them is a Phase D question.
 
 H5.2 itself could not be decided at the registered precision (PC-G2). The table is descriptive
 and makes no confirmatory claim.
@@ -156,9 +170,12 @@ and makes no confirmatory claim.
 noise and sample sizes):**
 - The truth generator agreed with an independent verifier (0 failures in 6.8 M checks), and the
   isolation controls detected no truth leakage through any tested pathway.
-- The default sensor set cannot separate a commissioning head deficit from early wear (P3.1).
-  Speed variation or added sensors can (P3.3).
-- PHDE's wear bias against the observable deficit lies within ±0.5 pp (P2, days ≥ 120). No false
+- The default sensor set cannot separate a commissioning head deficit from early wear (P3.1),
+  nor can the speed-step set S1. A commissioning baseline (S3) separates them. S1 separates
+  a_H from a_Q, and an added shaft-power signal (S2) separates D-H1 wear from D-H2 leakage
+  (P3.3). These are pairwise results; no sensor set made the full model jointly identifiable.
+- For the registered eligible P2 wells and days ≥ 120, PHDE's mean wear bias against the
+  observable deficit lies within the ±0.5 pp equivalence margin. No false
   wear alert was observed in 200 non-degrading mismatched wells for either engine.
 - A pump-curve mismatch adds about 4 pp of wear MAE against the physical reference. A
   commissioning-offset correction reduced P2 wear MAE by 3.41 pp, but its effect on R0 alert
