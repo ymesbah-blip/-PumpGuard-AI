@@ -13,7 +13,9 @@ All notable changes are documented here. The format follows
   3,500 rpm, SG 1.0), stored in SI with its source. `compare_curve_to_spec` reports a model
   curve's head and efficiency at the published BEP. Reference values only: no curve is fitted,
   this is not the Phase B manufacturer calibration, and no result is a validation on this pump.
-  Details: `docs/references/centrilift-538flexpump15.md`.
+  Details: `docs/references/centrilift-538flexpump15.md`. The values are cited, not licensed
+  (NOTICE section 6), and kept under a narrow exception to D-41 (decision D-59) that the
+  Phase B isolation tests enforce.
 
 ## [0.6.0] - unreleased (published only after a manually started CI run on the tag succeeds on Linux and Windows; macOS NOT VERIFIED, D-47)
 

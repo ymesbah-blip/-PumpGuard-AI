@@ -100,3 +100,16 @@ its results.
 The Paderborn data come from one electromechanical bearing test rig. Results on
 it describe bearing-damage signatures under controlled conditions. They are not
 a validation on centrifugal pumps, electrical submersible pumps or field data.
+
+
+6. Cited manufacturer reference values: not licensed
+----------------------------------------------------
+
+src/pumpguard/references.py and docs/references/centrilift-538flexpump15.md
+quote a few printed values (best-efficiency point and flow ranges) from the
+public Baker Hughes Centrilift 538FLEXPump15 data sheet, with attribution and a
+link to the source. These values are cited facts. They are not part of the
+MIT-licensed material, and the project grants no licence for them. The data
+sheet and its performance curves are not copied, digitised or redistributed.
+Product names and trademarks belong to their owners, who do not endorse
+PumpGuard AI. The values are not a validation on this pump. See decision D-59.

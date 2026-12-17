@@ -4,7 +4,8 @@
 * the verifier agrees with the package on a fresh synthetic suite, and fails on a tampered one;
 * a runtime audit hook records every file opened by the suite and the verifier: all paths
   must lie in the repository, the Python installation or the temp directory;
-* no restricted identifier appears in any tracked file or commit message (hashes only).
+* no restricted identifier appears in any tracked file or commit message (hashes only),
+  except the published reference specifications cited under decision D-59 (see below).
 """
 
 from __future__ import annotations
@@ -40,6 +41,28 @@ RESTRICTED_SHA256 = {
     "530c4fc0e55038578184991c3f991043d4ec5bdceae63ed8f80743d313fb382d",
     "2b82ba8aab66f192f5977551a98666d1d285cf3e4b081da0ec4714c29486ac9e",
 }
+
+#: D-59: narrow exception to D-41 for one cited, published reference pump. Only these five
+#: restricted identifiers (manufacturer, product line and model as printed on the public data
+#: sheet, and the domain of its source URL) are allowed, and only in these files. All other
+#: restricted identifiers stay forbidden everywhere. Commit messages: see below.
+REFERENCE_EXCEPTION_SHA256 = {
+    "530c4fc0e55038578184991c3f991043d4ec5bdceae63ed8f80743d313fb382d",
+    "2b82ba8aab66f192f5977551a98666d1d285cf3e4b081da0ec4714c29486ac9e",
+    "ec98e253651ceb5697b0eb678375eaa8c005bfa4a7b1e91dd2b236c1ee9f9aaf",
+    "faf2f4b6884b10c9709a1c67f61cdd294f9b27dc91a2e4ca676463935f6511f7",
+    "dce2a6065e747453d79f8775532f280f72f0629a29c1aa4028c9ce2378762e87",
+}
+REFERENCE_MODULE = "src/pumpguard/references.py"
+REFERENCE_DOC_DIR = "docs/references/"
+#: The single reference document (named by its directory, so this file stays clean).
+REFERENCE_DOC = next(
+    p.relative_to(ROOT).as_posix() for p in sorted((ROOT / REFERENCE_DOC_DIR).glob("*.md"))
+)
+#: Files that may carry the excepted identifiers anywhere in their text.
+REFERENCE_EXCEPTION_FILES = {REFERENCE_MODULE, REFERENCE_DOC, "tests/test_references.py"}
+#: Files that may carry them only in a paragraph that also links the reference document.
+REFERENCE_EXCEPTION_PARAGRAPH_FILES = {"README.md", "CHANGELOG.md", "NOTICE"}
 
 
 def _load(path: Path, name: str) -> Any:
@@ -213,23 +236,129 @@ def _hits(text: str) -> set[str]:
     return {w for w in words if hashlib.sha256(w.encode()).hexdigest() in RESTRICTED_SHA256}
 
 
+def _sha(word: str) -> str:
+    return hashlib.sha256(word.encode()).hexdigest()
+
+
+def _paragraphs(text: str) -> list[str]:
+    """Blank-line separated blocks; a heading line belongs to the block that follows it."""
+    blocks: list[str] = []
+    pending = ""
+    for block in re.split(r"\n\s*\n", text):
+        if re.fullmatch(r"\s*#+ .*", block.strip()):
+            pending += block + "\n"
+            continue
+        blocks.append(pending + block)
+        pending = ""
+    if pending:
+        blocks.append(pending)
+    return blocks
+
+
+def _disallowed_hits(rel: str, text: str) -> set[str]:
+    found = _hits(text)
+    excepted = {w for w in found if _sha(w) in REFERENCE_EXCEPTION_SHA256}
+    if rel in REFERENCE_EXCEPTION_FILES:
+        return found - excepted
+    if rel in REFERENCE_EXCEPTION_PARAGRAPH_FILES:
+        bad = found - excepted
+        for block in _paragraphs(text):
+            if _hits(block) & excepted and REFERENCE_DOC not in block:
+                bad |= _hits(block) & excepted
+        return bad
+    return found
+
+
 def test_no_restricted_identifier_in_tracked_files() -> None:
     hits: dict[str, set[str]] = {}
     for path in _tracked_files():
         if not path.is_file() or path.suffix in {".gz", ".png", ".jpg", ".pdf", ".npz", ".zip"}:
             continue
+        rel = path.relative_to(ROOT).as_posix()
         text = path.read_bytes().decode("utf-8", errors="ignore")
-        found = _hits(text)
+        found = _disallowed_hits(rel, text)
         if found:
-            hits[str(path.relative_to(ROOT))] = {h[:2] + "…" for h in found}
+            hits[rel] = {h[:2] + "…" for h in found}
     assert not hits, hits
+
+
+def test_no_restricted_identifier_in_tracked_paths() -> None:
+    allowed = REFERENCE_EXCEPTION_FILES | REFERENCE_EXCEPTION_PARAGRAPH_FILES
+    bad = [
+        p.relative_to(ROOT).as_posix()
+        for p in _tracked_files()
+        if p.relative_to(ROOT).as_posix() not in allowed and _hits(p.relative_to(ROOT).as_posix())
+    ]
+    assert not bad, len(bad)
+
+
+def test_reference_exception_is_narrow() -> None:
+    """D-59: the exception covers the cited specification values and nothing else."""
+    assert REFERENCE_EXCEPTION_SHA256 < RESTRICTED_SHA256
+    assert len(REFERENCE_EXCEPTION_SHA256) == 5
+    assert len(list((ROOT / REFERENCE_DOC_DIR).iterdir())) == 1
+    # the exception does not reach Phase B code, fixtures or evidence
+    phase_b = [*SCRIPTS.rglob("*"), FIXTURE, *(ROOT / "docs" / "results" / "phase-b").rglob("*")]
+    for name in ("synthetic_curves.py", "stage_domains.py", "operating_roots.py", "hydraulics.py"):
+        phase_b.append(ROOT / "src" / "pumpguard" / name)
+    for path in phase_b:
+        if path.is_file() and path.suffix not in {".gz", ".png", ".npz", ".zip"}:
+            text = path.read_bytes().decode("utf-8", errors="ignore")
+            assert not _hits(text), path.relative_to(ROOT)
+            # distinctive printed BEP values of the reference
+            assert not re.search(r"(?<![\d.])(1,?650|55\.8|56\.4)(?![\d])", text), path
+    # no package or script module uses the reference values
+    users = [
+        p.relative_to(ROOT).as_posix()
+        for p in [*(ROOT / "src").rglob("*.py"), *(ROOT / "scripts").rglob("*.py")]
+        if p.relative_to(ROOT).as_posix() != REFERENCE_MODULE
+        and re.search(r"\breferences\b\s+import|pumpguard\.references", p.read_text("utf-8"))
+    ]
+    assert users == [], users
+    # published scalars and ranges only: no curve, table or digitised point list
+    import dataclasses
+
+    from pumpguard import references
+
+    specs = [
+        v for v in vars(references).values() if isinstance(v, references.ManufacturerStageSpec)
+    ]
+    assert len(specs) == 1  # one cited reference pump; a second needs its own decision
+    for field in dataclasses.fields(references.ManufacturerStageSpec):
+        value = getattr(specs[0], field.name)
+        if isinstance(value, tuple):
+            assert len(value) == 2, field.name
+            assert all(isinstance(v, float) for v in value), field.name
+        else:
+            assert isinstance(value, (str, int, float)), field.name
+    module_text = (ROOT / REFERENCE_MODULE).read_text("utf-8")
+    assert "digitis" not in module_text.lower()
+    assert "digitiz" not in module_text.lower()
+    assert len(re.findall(r"\d+\.\d+|\d{3,}", module_text)) < 60
+
+
+#: D-59: the first commit of the reference-pump pull request names the cited pump in its
+#: message; it was written before D-59 and is kept (no history rewrite). That one message may
+#: carry the excepted identifiers only. Every other commit message stays fully guarded.
+REFERENCE_EXCEPTION_COMMITS = {"93fbbe7a6e7e29b4c56730f5eb37e6bd54618c92"}
 
 
 def test_no_restricted_identifier_in_commit_messages() -> None:
     try:
         log = subprocess.run(
-            ["git", "log", "--all", "--format=%B"], capture_output=True, check=True, cwd=ROOT
+            ["git", "log", "--all", "--format=%H%n%B%x00"],
+            capture_output=True,
+            check=True,
+            cwd=ROOT,
         ).stdout.decode("utf-8", errors="ignore")
     except (OSError, subprocess.CalledProcessError):
         pytest.skip("git history not available")
-    assert not _hits(log)
+    bad: dict[str, set[str]] = {}
+    for entry in log.split("\0"):
+        sha, _, message = entry.strip().partition("\n")
+        found = _hits(message)
+        if sha in REFERENCE_EXCEPTION_COMMITS:
+            found = {w for w in found if _sha(w) not in REFERENCE_EXCEPTION_SHA256}
+        if found:
+            bad[sha[:7]] = {h[:2] + "…" for h in found}
+    assert not bad, bad

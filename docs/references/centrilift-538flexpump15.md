@@ -8,6 +8,25 @@ Source: [Centrilift 538FLEXPump15 pump specification sheet](https://dam.bakerhug
 (Baker Hughes, © 2020). Only the printed values below are used. No points were read off the
 plotted curve, and the sheet itself is not included in this repository.
 
+## Status and rights (decision D-59)
+
+- **Cited, not licensed.** The values below are quoted, with attribution, from the
+  manufacturer's public data sheet. They are not covered by the project's MIT licence and
+  the project grants no licence for them. The data sheet is © 2020 Baker Hughes Company,
+  all rights reserved; product names and trademarks belong to their owners. Nothing here
+  implies endorsement by the manufacturer.
+- **No curves.** Only the printed BEP values and flow ranges are recorded. The performance
+  curves on the sheet are not reproduced, digitised or fitted, and no file in this
+  repository contains points read from them.
+- **No validation.** These are bench values for one stage in water. PumpGuard has not been
+  tested on this pump, and no result in this repository is an experimental or field
+  validation on it.
+- **Narrow exception.** D-59 allows the manufacturer and model names and these published
+  specifications only in this document, `pumpguard.references`, its tests, and the README,
+  CHANGELOG and NOTICE paragraphs that link here. Everything else in D-41 is unchanged: the
+  Phase B manufacturer calibration (PB-G0b, B2, PB-G2, PB-G3, B6) stays blocked, and no
+  Phase B, Phase C or twin code uses these values.
+
 ## Recorded values (one stage, 60 Hz, 3,500 rpm, specific gravity 1.0)
 
 | Quantity | Data sheet | SI, as stored |
