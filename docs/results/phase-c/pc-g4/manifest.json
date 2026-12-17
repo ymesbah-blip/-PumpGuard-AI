@@ -1,0 +1,124 @@
+{
+ "approval": "D-54",
+ "command": "python scripts/phasec/pc_g4_run.py --registered --approval D-54 --out /home/user/pcg4-run/out --ledger /mnt/project-files/v06-phase-c/pc-g4-ledger --workers 4",
+ "commit": "bc9a6cae44ce4a879230b9240e2d52d52efd3e4a",
+ "config": {
+  "addendum": [
+   [
+    "CAND-2",
+    "A-def",
+    "P2",
+    "wear_mae_wref",
+    "decrease",
+    0.01
+   ],
+   [
+    "CAND-5",
+    "A-def",
+    "B2",
+    "finite_coverage",
+    "increase",
+    0.03
+   ]
+  ],
+  "arms": [
+   "A-def",
+   "A-match",
+   "A-def+CAND-2",
+   "A-def+CAND-5",
+   "A-orc"
+  ],
+  "boot_seed": 20261219,
+  "cell_order": [
+   "R0",
+   "P2",
+   "W2",
+   "F2",
+   "N2",
+   "H3",
+   "B2"
+  ],
+  "cells": [
+   [
+    "R0",
+    35000,
+    35099,
+    100
+   ],
+   [
+    "P2",
+    35100,
+    35199,
+    100
+   ],
+   [
+    "W2",
+    35200,
+    35299,
+    100
+   ],
+   [
+    "F2",
+    35300,
+    35399,
+    100
+   ],
+   [
+    "N2",
+    35400,
+    35499,
+    100
+   ],
+   [
+    "H3",
+    35500,
+    35599,
+    100
+   ],
+   [
+    "B2",
+    35600,
+    35699,
+    100
+   ]
+  ],
+  "dcal_seed": 20261220,
+  "n_boot": 20000,
+  "t_mon": 548,
+  "t_truth": 2000
+ },
+ "files": {
+  "analysis.json": "5ce4fb29c02743ea8c02bc19bbd6d71577d9b8e3c9cbaace6b2b102c0bb6e19b",
+  "decisions.json": "862a8617391ba774dccfe914be4e60631356074be09eab5c44136cff9b43528f",
+  "environment.json": "8205964e0b206ae114390e372792c500e17305e7a7b139ca6e55ddf959506cb7",
+  "f3_verification.json": "546187e3d0f3237f32365a69480baa2a6da26f260780e41af02fd6c3f11b0d6b",
+  "first_pass.json": "ea92c0eeeda52e5a1dd3883e1c842f917dc5742c61dafaad22700f90167f6b70",
+  "run_status.json": "bcd3fbf1fe029d50da1327143d901b8a5c12ef5dfc585f067a61dcbe5bdac778",
+  "wells_B2.jsonl.gz": "049ed74680e59096f66502016fd198ec4fcf90181637e54dc557fb0f2f97c4ea",
+  "wells_F2.jsonl.gz": "7371f1ac36d43b163e06cd5803f372e60c8cf83cdbed41d902741bb97b33de63",
+  "wells_H3.jsonl.gz": "9f90b97257b13bae2924d02b9cf5d3ed7d35fd4f42dfde1a38390f8a87a4cadf",
+  "wells_N2.jsonl.gz": "2a2b11d7692a99e83e1c4b95af2743d0c307007745408bcac383cbed15cb90d7",
+  "wells_P2.jsonl.gz": "56ef4871cf69062061e5e195d9de9fdf2bb2265d0a8334ac07b3ca88e2b3df08",
+  "wells_R0.jsonl.gz": "9e838fd72efbae03041a446318c1b0e297f6ed916337a92779e045ea67236512",
+  "wells_W2.jsonl.gz": "06d5f5e3e7ceb2ae717d1508d1f70464533a0b48db62fd55c1bfbc0f6a72b34d"
+ },
+ "frozen_code_commit": "13693f07eb0b9baac0bd9cebf297a921ba8bff95",
+ "key_check": "KEY-G4 hash check: PASS",
+ "mode": "registered",
+ "numpy": "2.5.5",
+ "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+ "pumpguard_module": "/home/user/pcg4-exec/src/pumpguard/__init__.py",
+ "python": "3.13.18",
+ "scipy": "1.18.1",
+ "seconds": {
+  "f3_confirmed": 0,
+  "f3_wells": 0,
+  "seconds_analysis": 85.17336630821228,
+  "seconds_engines": 605.7439761161804,
+  "seconds_generation": 64.40149903297424,
+  "total": 756.3598711490631
+ },
+ "title": "PC-G4 evaluation",
+ "workers": 4,
+ "working_tree_clean": true
+}

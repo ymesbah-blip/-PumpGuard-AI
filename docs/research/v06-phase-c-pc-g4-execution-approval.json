@@ -1,0 +1,42 @@
+{
+ "decision": "D-54",
+ "gate": "PC-G4",
+ "frozen_code_commit": "13693f07eb0b9baac0bd9cebf297a921ba8bff95",
+ "approved_by": "owner",
+ "approved_at": "2026-12-16T21:36:55Z",
+ "output": "/home/user/pcg4-run/out",
+ "ledger": "/mnt/attach/project-files/v06-phase-c/pc-g4-ledger",
+ "workers": 4,
+ "settings": {
+  "t_mon": 548,
+  "t_truth": 2000,
+  "arms": [
+   "A-def",
+   "A-match",
+   "A-def+CAND-2",
+   "A-def+CAND-5",
+   "A-orc"
+  ],
+  "n_boot": 20000,
+  "boot_seed": 20261219,
+  "dcal_seed": 20261220,
+  "addendum": [
+   [
+    "CAND-2",
+    "A-def",
+    "P2",
+    "wear_mae_wref",
+    "decrease",
+    0.01
+   ],
+   [
+    "CAND-5",
+    "A-def",
+    "B2",
+    "finite_coverage",
+    "increase",
+    0.03
+   ]
+  ]
+ }
+}

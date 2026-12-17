@@ -1,0 +1,8 @@
+{
+ "decision": "D-54",
+ "gate": "PC-G4",
+ "head": "bc9a6cae44ce4a879230b9240e2d52d52efd3e4a",
+ "host": "vm",
+ "output": "/home/user/pcg4-run/out",
+ "started_utc": "2026-12-16T21:54:02Z"
+}

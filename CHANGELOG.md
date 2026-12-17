@@ -12,6 +12,15 @@ All notable changes are documented here. The format follows
   `pumpguard.phasec.model` and `identifiability` (reproduced on `main` `27f3fc0`); no source code
   changes. Revisit the typing deliberately later.
 
+### v0.6 Phase C: PC-G4 executed once and closed (D-54 approval, D-55 outcome Decided)
+
+- Registered PC-G4 run on 700 synthetic evaluation wells from frozen code `13693f0` (checkout
+  `bc9a6ca`). CAND-2 and CAND-5 both **inconclusive**: each improvement was beyond its margin,
+  but an R0 guard was undetermined (CAND-2: false-alert wells and over-coverage; CAND-5: interval
+  score). Defaults unchanged. Independent recompute PASS (458 checks). Summaries in
+  `docs/results/phase-c/pc-g4/`; the full archive stays in private storage. Synthetic evidence
+  only.
+
 ### v0.6 Phase C: PC-G4 execution readiness (D-53 Proposed; development seeds only)
 
 - `pumpguard.phasec.pcg4`: registration §10.4–10.6 decision for the two frozen candidates

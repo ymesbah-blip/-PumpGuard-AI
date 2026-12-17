@@ -1,0 +1,14 @@
+{
+ "archive_commit": "bc9a6cae44ce4a879230b9240e2d52d52efd3e4a",
+ "checks": 458,
+ "decisions": {
+  "CAND-2": "inconclusive",
+  "CAND-5": "inconclusive"
+ },
+ "failures": 0,
+ "first_failures": [],
+ "mode": "registered",
+ "recompute": "scripts/phasec/pc_g4_recompute.py (no pumpguard import)",
+ "result": "PASS",
+ "scope": "integrity, inventory, counts and failure rules, the frozen addendum, every PC-G4 improvement and guard statistic and status, primary and 10.6 sensitivity decisions, transitions and missing-prediction counts; descriptive tables are not recomputed"
+}
