@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - unreleased (published only after a manually started CI run on the tag succeeds on Linux and Windows; macOS NOT VERIFIED, D-47)
+
+v0.6.0 is a research release of the synthetic ESP digital twin: Phases A–C with all evidence
+synthetic E1/E2, no default changed by Phase C, Phase B manufacturer calibration blocked, and no
+new real-bearing validation results (the v0.5 conclusions remain unchanged). Release notes:
+`docs/releases/v0.6.0.md`.
+
 ### Phase C closed: final synthesis (PC-G5 and PC-G6, D-57 Decided)
 
 - `docs/research/v06-phase-c-report.md`: final Phase C scientific synthesis from the PC-G2,
@@ -266,19 +273,7 @@ All notable changes are documented here. The format follows
 - `docs/security-findings.md` records the disposition of each static-analysis security finding.
   `bandselect/` and `scripts/protocol/` are frozen and were not touched.
 
-### Post-G6 outputs and records (documentation only)
-- Outputs of `diagnostic_94.py` (§9.4, registered exploratory, D-32) and `c0_threshold_check.py`
-  (post hoc, review M2), run once by the owner on 2026-12-10 from `29673c5`, archived in
-  `docs/results/paderborn-real3-v0.5/post-g6/` with hashes and receipt checks, and reported in
-  section 8.7 of the results page with figure 9. Both cross-checks against the G6 records pass.
-  No G6 number, frozen file or conclusion changes.
-- First-run G2 report (`gate_G2.json`, amendment 2 criteria, FAIL) archived byte for byte in
-  `docs/results/paderborn-real3-v0.5/G2/` (review m6).
-- `post_g6_report.py`: figure legend no longer cut off; title states the full-record lengths.
-- The two review reports are no longer in the repository; their findings and responses stay in
-  section 12 of the results page.
-
-## [0.5.0] - unreleased (to be published only after a manually started CI run on the tag succeeds, macOS included)
+## [0.5.0] - 2026-12-11
 
 v0.5.0 is a research release whose main content is a **negative pre-registered result**: on the
 Paderborn bearing rig at 900 rpm, training-only demodulation band selection did not improve the
@@ -292,6 +287,18 @@ bearing test rig; nothing here validates pump or ESP diagnosis. Release notes:
 still `pumpguard 0.4.0`; every G6 output records that label. Between `5fc3f8d` and v0.5.0,
 `src/pumpguard/` changes only in `_version.py`; the other changes are documentation and
 read-only scripts under `scripts/protocol/`.
+
+### Post-G6 outputs and records (documentation only)
+- Outputs of `diagnostic_94.py` (§9.4, registered exploratory, D-32) and `c0_threshold_check.py`
+  (post hoc, review M2), run once by the owner on 2026-12-10 from `29673c5`, archived in
+  `docs/results/paderborn-real3-v0.5/post-g6/` with hashes and receipt checks, and reported in
+  section 8.7 of the results page with figure 9. Both cross-checks against the G6 records pass.
+  No G6 number, frozen file or conclusion changes.
+- First-run G2 report (`gate_G2.json`, amendment 2 criteria, FAIL) archived byte for byte in
+  `docs/results/paderborn-real3-v0.5/G2/` (review m6).
+- `post_g6_report.py`: figure legend no longer cut off; title states the full-record lengths.
+- The two review reports are no longer in the repository; their findings and responses stay in
+  section 12 of the results page.
 
 ### Follow-up independent review (Accept with minor revisions)
 - Follow-up review of the corrections (full report kept outside the repository; findings
