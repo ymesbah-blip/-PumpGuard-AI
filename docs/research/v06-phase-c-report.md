@@ -1,8 +1,8 @@
 # v0.6 Phase C: final scientific synthesis (PC-G5 assessment and PC-G6 report)
 
-> **Status: draft for owner review.** It proposes closing PC-G5 (RUL and uncertainty
-> calibration assessment) and PC-G6 (final report). Both are owner decisions. PC-G0 to PC-G4 are
-> closed (D-43, D-44, D-45, D-49, D-55).
+> **Status: PC-G5 (RUL and uncertainty calibration assessment) and PC-G6 (final report) closed
+> on this report (D-57, Decided 2026-12-17). Phase C is closed.** PC-G0 to PC-G4 were closed
+> earlier (D-43, D-44, D-45, D-49, D-55).
 >
 > **Evidence class.** Every result here is synthetic: E1 (mathematical and numerical
 > verification) or E2 (synthetic experiments). None of it is evidence about real ESP diagnostic
@@ -32,8 +32,8 @@ degradation families, and a truth generator kept separate from the engines.
 | PC-G2 | Identifiability with two independent derivative implementations; T_mon = 548 d; H5.2-PHDE made descriptive (99 % CITL half-width 0.089 > 0.05) | D-45 Decided | `v06-phase-c-pc-g2-freeze.md`, `docs/results/phase-c/pc-g2/` |
 | PC-G3 | Frozen engines on 1,300 evaluation wells (17 cells, 5 arms), run once; recompute 772/772 | D-48 approval, D-49 Decided | `docs/results/phase-c/pc-g3/` |
 | PC-G4 | Two frozen candidates on 700 new wells, run once; recompute 458/458 | D-53 readiness, D-54 approval, D-55 Decided | `docs/results/phase-c/pc-g4/` |
-| PC-G5 | RUL and uncertainty calibration assessment from PC-G3 and PC-G4 outputs | **proposed here (§5)** | this report |
-| PC-G6 | Final report with evidence labels, deviations, limitations | **proposed here** | this report |
+| PC-G5 | RUL and uncertainty calibration assessment from PC-G3 and PC-G4 outputs | D-57 Decided | this report, §5 |
+| PC-G6 | Final report with evidence labels, deviations, limitations | D-57 Decided | this report |
 
 CI policy: Linux and Windows are mandatory; macOS verification is suspended (D-47), so macOS is
 NOT VERIFIED for this version. This supersedes the "3-OS CI" wording of fixed rule 6.
@@ -56,15 +56,17 @@ under the default sensor set, a commissioning head deficit and early wear look t
 | Hypothesis | Result | Decision |
 |---|---|---|
 | H1.1-PHDE: wear-estimate bias vs d_tot, P2, days ≥ 120 | −0.006 pp [−0.025, +0.014] | supported (inside ±0.5 pp) |
-| H1.3-PHDE: false-alert wells > 5 % in N2 | 0/200, upper 2.6 % | not supported (rate below 5 %) |
+| H1.3-PHDE: false-alert wells > 5 % in N2 | 0/200, upper 2.6 % | not supported (upper bound below 5 %) |
 | H1.3-Kalman: same | 0/200, upper 2.6 % | not supported |
 | H4.1-PHDE: pump mismatch raises wear MAE vs w_ref by > 0.5 pp | +4.17 pp [3.40, 5.02] | supported |
 | H5.2-PHDE: 365-day probability calibration | made descriptive in PC-G2 (§5) | — |
 
-**Reading.** In this synthetic setting, PHDE tracks the head deficit it can observe without bias,
-and neither engine raises false wear alerts in non-degrading mismatched wells. But a pump-curve
-mismatch (P2) adds about 4 pp of error against the physical wear reference, because the engine
-reads the mismatch as wear (consistent with P3.1).
+**Reading.** In this synthetic setting, PHDE's wear-estimate bias against the observable deficit
+d_tot lay inside the registered ±0.5 pp equivalence margin. No false wear alert was observed in
+the 200 non-degrading mismatched N2 wells for either engine (upper bound 2.6 %, below the 5 % the
+hypothesis needed). A pump-curve mismatch (P2) added about 4 pp of wear MAE against the physical
+wear reference w_ref. That is consistent with the engine attributing the mismatch to wear (P3.1),
+but this mechanism was not tested separately.
 
 ### 4.2 Secondary, descriptive (PC-G3, 95 %)
 
@@ -74,10 +76,13 @@ reads the mismatch as wear (consistent with P3.1).
   reverses under D-H3 (change −0.070 pp, 95 % [−0.127, −0.036] pp).
 - **H2.2 (D-M2, accelerating bearing damage):** the advisor's lower-quantile (q10) exceedance is
   0.05 before onset but **0.82 after PHDE detects the damage** (Kalman 0.51). Once accelerating
-  bearing damage is detected, the RUL lower bound is far too late.
+  bearing damage is detected, the event comes before q10 in most assessments, so the lower bound
+  is too late. (The §5 table's 0.18 for B2 covers all assessments, most of them before
+  detection.)
 - **H5.1 (growth-rate uncertainty, D-M1 cells):** SD of the post-detection z-scores is 0.83–0.94,
-  well below the 1.25 the hypothesis needed. So it is **not supported**: the advisor's growth SE
-  is not too small for the exponential family.
+  well below the 1.25 the hypothesis needed. So it is **not supported**: these data give no
+  indication that the advisor understates growth uncertainty for the exponential family (an SD
+  below 1 is consistent with adequate or conservative SEs).
 
 ### 4.3 Candidates (PC-G4)
 
@@ -86,7 +91,8 @@ reads the mismatch as wear (consistent with P3.1).
 | CAND-2, commissioning-offset correction of the wear estimate | P2 wear MAE vs w_ref, ≥ 1.0 pp lower | −3.41 pp (upper 97.5 % bound −2.93 pp) | false-alert wells undetermined (two R0 wells alert under CAND-2 only); over-coverage fragile (upper 0.8996 vs 0.90) | **inconclusive** |
 | CAND-5, since-onset curvature for bearing growth | B2 finite 80 % coverage, ≥ +0.03 | +0.100 (lower bound +0.074) | interval score undetermined (upper +6.3 % vs 5 %) | **inconclusive** |
 
-Both improvements were clearly beyond their margins. Neither candidate cleared every R0 guard at
+For both candidates the point estimate and its one-sided 97.5 % bound were beyond the registered
+margin. Neither candidate cleared every R0 guard at
 one-sided 95 % on 100 wells, so neither is accepted. No guard failed, so neither is rejected.
 The defaults stay as they are. Three things were known before the key was released
 (readiness record §4–§5):
@@ -119,17 +125,19 @@ share of assessments where the event came before q10 (nominal 0.10).
 | G4 B2 | A-def | 2,655 | 0.14 | 0.08 | 0.92 | +0.06 [−0.00, +0.14] | 0.09 | 0.19 |
 | G4 B2 | A-def+CAND-5 | 2,655 | 0.14 | **0.18** | 0.92 | +0.06 [−0.00, +0.14] | 0.08 | 0.18 |
 
-**Assessment (proposed PC-G5 findings, E2):**
+**Assessment (PC-G5 findings, E2, descriptive):**
 1. **Reference and mismatch cells.** Finite 80 % intervals cover 0.80–0.90 and open intervals
-   about 0.95, so they are conservative. The q10 is exceeded 4–7 % of the time against a nominal
+   about 0.95, so coverage is at or above the nominal 0.80 ("conservative" in this report). The q10 is exceeded 4–7 % of the time against a nominal
    10 %. D-calibration deviations are at most 0.07 per bin. Calibration-in-the-large is mostly
    within ±0.10. Matching the prior (A-match) turns a slight under-prediction (A-def, positive
    CITL) into a slight over-prediction.
 2. **Fluid mismatch (F2) and D-H3** shift calibration-in-the-large to clear under-prediction
-   (+0.12 and +0.07, both 95 % intervals excluding 0) without hurting coverage.
+   (+0.12 and +0.07; F2's 95 % interval excludes 0, H3's lower bound is at 0.00) without a
+   visible loss of coverage.
 3. **Accelerating bearing damage (D-M2, B2) is the main calibration failure.** Finite intervals
-   cover only 8–10 % and q10 is exceeded 18–19 % of the time, because the advisor extrapolates a
-   constant growth rate. CAND-5 doubles finite coverage (0.08 → 0.18) but stays far from 0.80.
+   cover only 8–10 % and q10 is exceeded 18–19 % of the time. This is consistent with the advisor
+   extrapolating a constant log-growth rate while the truth accelerates. CAND-5 raises finite
+   coverage from 0.08 to 0.18 on the same assessments (descriptive), still far below 0.80.
 4. **Non-degrading wells (N0, N2).** Every interval is open, as it should be. But the 365-day
    failure probability averages about 0.34 (A-def) and 0.45 (A-match) while no failure occurs.
    That is the prior's bearing-onset hazard applied to wells that, in this population, have no
@@ -144,17 +152,20 @@ and makes no confirmatory claim.
 
 ## 6. What Phase C supports and what it does not
 
-**Supported (synthetic, within the registered families):**
-- The truth generator, verifier and isolation controls work; no truth leaks into the engines.
+**Supported (synthetic E1/E2, and only within the registered truth families, priors, sensor
+noise and sample sizes):**
+- The truth generator agreed with an independent verifier (0 failures in 6.8 M checks), and the
+  isolation controls detected no truth leakage through any tested pathway.
 - The default sensor set cannot separate a commissioning head deficit from early wear (P3.1).
   Speed variation or added sensors can (P3.3).
-- PHDE is unbiased for the deficit it observes. Neither engine raises false wear alerts in
-  non-degrading mismatched wells.
-- A pump-curve mismatch costs about 4 pp of physical wear accuracy. A commissioning-offset
-  correction recovers most of it on P2, but its effect on R0 alert behaviour could not be
-  cleared at 100 wells.
-- RUL intervals are conservative for the reference and mismatch families. They fail for
-  accelerating bearing damage, which a since-onset curvature fit only partly repairs.
+- PHDE's wear bias against the observable deficit lies within ±0.5 pp (P2, days ≥ 120). No false
+  wear alert was observed in 200 non-degrading mismatched wells for either engine.
+- A pump-curve mismatch adds about 4 pp of wear MAE against the physical reference. A
+  commissioning-offset correction reduced P2 wear MAE by 3.41 pp, but its effect on R0 alert
+  behaviour could not be decided at 100 wells.
+- RUL interval coverage was at or above nominal in the reference and mismatch cells tested. It
+  was far below nominal for power-law (accelerating) bearing damage, and a since-onset curvature
+  fit improved it only partly.
 
 **Not supported or not shown:**
 - No candidate is accepted. No default changes.
@@ -188,11 +199,13 @@ and makes no confirmatory claim.
 - Single platform for the registered runs (Linux x86_64, Python 3.13). Linux and Windows CI cover
   the code, but not a second registered run.
 
-## 9. Proposed closure
+## 9. Closure (D-57)
 
-- **PC-G5:** close on the descriptive assessment in §5. No new run is needed or proposed.
-- **PC-G6:** close on this report, after Linux and Windows CI on `main` and with history and tags
-  unchanged.
+- **PC-G5:** closed on the descriptive assessment in §5. No new run was made.
+- **PC-G6:** closed on this report. Linux and Windows CI must be green on `main`, and history and
+  tags are unchanged.
 
-Both are owner decisions. Phase B manufacturer calibration stays blocked. The next development
-phase is proposed separately.
+Owner decisions: the roadmap approval of 2026-12-17 (19:18Z) closes PC-G5 and PC-G6, and the
+scientific wording clarifications of 19:31Z are applied above. Phase B manufacturer calibration
+stays blocked. The next phase (Phase D) is defined separately; all of its evidence will also be
+synthetic E1/E2.

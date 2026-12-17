@@ -6,12 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-### Phase C final synthesis (draft, PC-G5 and PC-G6 proposed)
+### Phase C closed: final synthesis (PC-G5 and PC-G6, D-57 Decided)
 
 - `docs/research/v06-phase-c-report.md`: final Phase C scientific synthesis from the PC-G2,
   PC-G3 and PC-G4 records, with a descriptive RUL and uncertainty calibration assessment
-  (PC-G5) taken from the archived outputs. No new run, no default change; synthetic E1/E2
-  evidence only. PC-G5 and PC-G6 stay Proposed until the owner decides.
+  (PC-G5) taken from the archived outputs. No new run and no default change; synthetic E1/E2
+  evidence only. PC-G5 and PC-G6 closed (D-57); Phase C closed.
 
 ### Tooling
 
