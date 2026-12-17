@@ -6,6 +6,17 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Reference pump: Baker Hughes Centrilift 538FLEXPump15
+
+- `pumpguard.references`: published single-stage data of the Centrilift 538FLEXPump15 (BEP
+  1,650 bbl/d, 55.8 ft per stage, 1.2 bhp, 56.4 %; ranges 800-2,250 and 200-2,250 bbl/d; 60 Hz,
+  3,500 rpm, SG 1.0), stored in SI with its source. `compare_curve_to_spec` reports a model
+  curve's head and efficiency at the published BEP. Reference values only: no curve is fitted,
+  this is not the Phase B manufacturer calibration, and no result is a validation on this pump.
+  Details: `docs/references/centrilift-538flexpump15.md`. The values are cited, not licensed
+  (NOTICE section 6), and kept under a narrow exception to D-41 (decision D-59) that the
+  Phase B isolation tests enforce.
+
 ## [0.6.0] - unreleased (published only after a manually started CI run on the tag succeeds on Linux and Windows; macOS NOT VERIFIED, D-47)
 
 v0.6.0 is a research release of the synthetic ESP digital twin: Phases A–C with all evidence
