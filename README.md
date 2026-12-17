@@ -236,6 +236,11 @@ limits and what one-minute SCADA vibration can and cannot show:
 [docs/esp-operating-point.md](docs/esp-operating-point.md). Plan for collecting real data
 safely: [docs/lab-rig-plan.md](docs/lab-rig-plan.md). Invented pump and well; not field data.
 
+**Reference pump.** One real stage is kept as a reference, not as a model: the published
+data of the Baker Hughes Centrilift 538FLEXPump15 (BEP 1,650 bbl/d, 55.8 ft per stage at
+3,500 rpm). `pumpguard.references.compare_curve_to_spec` checks a model curve against it. See
+[docs/references/centrilift-538flexpump15.md](docs/references/centrilift-538flexpump15.md).
+
 ## Which feature reveals which condition?
 
 ![Strip charts of six features across the six synthetic conditions](docs/images/feature_separation.png)
