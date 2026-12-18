@@ -104,3 +104,34 @@ Freeze 1 commit. The pytest tests run in CI. The D2 Monte Carlo tests run once w
 
 Per §10.1 the planning study runs only if every E1 test passes and the projected cost is at
 most 24 CPU-hours. Otherwise the owner decides.
+
+## 5. E1 outcome (run 2026-12-18 from cce1a92)
+
+All D1 E1 tests and all deterministic D2 E1 tests pass (pytest, CI). The D2 Monte Carlo
+tests **do not all pass**: 8 of 21 pass, 13 fail
+([`e1_d2_montecarlo.txt`](../results/phase-d/freeze1/e1_d2_montecarlo.txt)).
+
+| Test | Result (MC-SE ≈ 0.007 for ratios, ≤ 0.005 for coverage) | Band |
+|---|---|---|
+| Contrast variance, iid, d = 60 / 120 / 300 | 0.949 / 0.938 / 0.935 | [0.95, 1.05] FAIL |
+| Contrast variance, AR(1) ρ = 0.3 | 1.055 / 1.087 / 1.084 | [0.90, 1.10] PASS |
+| Contrast variance, AR(1) ρ = 0.6 | 1.211 / 1.204 / 1.228 | [0.90, 1.10] FAIL |
+| Contrast variance, AR(1) ρ = 0.9 | 1.824 / 1.909 / 1.892 | [0.90, 1.10] FAIL |
+| Theil–Sen vs surrogate, iid | 0.940 / 0.949 / 0.949 | [0.90, 1.10] PASS |
+| Pre-test coverage, z_true = 0 / 1 / 2 / 3 / 4 / 6 | 0.961 / 0.714 / 0.522 / 0.634 / 0.834 / 0.967 | [0.93, 0.97] FAIL at 1–4 |
+
+Diagnosis (development fixture only; nothing tuned):
+
+- The quadratic-form variance is exact when the true ρ and σ are plugged in (ratio ≈ 1.00 in
+  a development check). The failures come from the **plug-in estimates** from 28
+  calibration residuals: the lag-1 residual autocorrelation is biased low and the OLS
+  residual scale s_C underestimates σ under positive autocorrelation, so V1 is too small
+  when ρ ≥ 0.6. Under iid noise the predicted SD is slightly too large (ratio 0.94).
+- The pre-test failures at z_true 1–4 are a **bias**, not a variance, problem. When the
+  3-SE rule does not fire, the point estimate keeps the whole true offset, which the
+  mixture variance (weight π̂ on Ô²) does not cover. This is a property of the CAND-2 point
+  estimate, which the registration keeps unchanged.
+
+Per §10.1 the planning study does **not** run. The timing benchmark on planning wells is
+also held, so that any revised Freeze 1 can still be recorded before any planning well is
+generated. The owner decides how to proceed.
