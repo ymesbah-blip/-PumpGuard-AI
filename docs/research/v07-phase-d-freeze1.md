@@ -54,7 +54,9 @@ evaluation has run.
 These were fixed at Freeze 1, before any planning well existed. None was chosen on a
 planning outcome.
 
-1. **Interval quantiles.** q10/q90 are the Phase C order statistics of the 300 particle fail
+1. **Interval quantiles** (recorded as implementation deviation D-61 from registration v3.1
+   §4.5, which names the advisor's `np.percentile` convention; the advisor outputs keep it,
+   only the scored q10/q90 differ). q10/q90 are the Phase C order statistics of the 300 particle fail
    days (`interval_from_particles`: the ⌈0.1n⌉-th and ⌈0.9n⌉-th smallest; 366 = no
    failure within the horizon). Finite means q90 ≤ 365.
 2. **Invalid F-pow draws.** A draw outside the bounds or with a log argument ≤ 0 at the
@@ -162,3 +164,15 @@ The D2 code stays in the package as committed at Freeze 1, unused by the plannin
 The Freeze 1b commit and file hashes are recorded in
 [`../results/phase-d/freeze1/freeze1b-hashes.json`](../results/phase-d/freeze1/freeze1b-hashes.json)
 before any planning well is generated.
+
+## 7. PD-G0b outcome (owner, 2026-12-19 20:08Z)
+
+The owner's independent review accepted the negative development-planning results.
+**PD-G0b does not pass** for the current D1 and D2 candidates (D-60). Both are archived
+without retuning, rerunning or loosening any margin. Next steps:
+
+- a prospective D1 redesign, designed on development wells 0–999 only, followed by a new
+  freeze and a fresh planning block;
+- a separate D2 definition revision.
+
+No KEY-D, reserved evaluation wells, default changes or registered execution.

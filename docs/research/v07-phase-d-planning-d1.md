@@ -1,6 +1,6 @@
 # v0.7 Phase D: D1 development-only planning study (for PD-G0b review)
 
-Status: **planning outputs for owner review.** Synthetic, development wells only (E1/E2). No
+Status: **PD-G0b not passed** (owner independent review 2026-12-19 20:08Z accepted these negative development-planning results; both D1 and D2 archived without retuning, rerunning or loosening any margin). Synthetic, development wells only (E1/E2). No
 KEY-D, reserved evaluation well, registered evaluation or default change. Not evidence about
 real pumps.
 
@@ -34,13 +34,25 @@ not because a solver failed.
 
 | Scenario | Every n_D1 (100 to 800) |
 |---|---|
-| A0 (as observed) | P(rejected) = 1.000. This holds for B2-conditional, for B2 and BH in the Holm proxy, and for P(any accepted) = 0.000 |
-| U6 | P(rejected) = 1.000 |
+| A0 (as observed) | estimated P(rejected) = 1.000 (1,000 of 1,000 replicates; one-sided 95 % Clopper–Pearson lower bound 0.997). This holds for B2-conditional, for B2 and BH in the Holm proxy, and for P(any accepted) = 0.000 |
+| U6 | estimated P(rejected) = 1.000 (1,000 of 1,000) |
 | A1-D1, T1-D1, T2, U4, U5 | infeasible, not simulated |
 
-- **Type-I check:** not computable (T1-D1 is infeasible).
-- **Allocation (§10.6):** **no n_D1 qualifies**, because A1-D1 is infeasible. Per the
-  registration, the owner decides.
+These probabilities are **empirical estimates from the planning simulations**: replicates
+resample the 650 development planning wells. They are not a statement about the reserved
+evaluation data, which do not exist, and not a certainty about any future evaluation. The
+BH figures use the unverified B2 proxy (§10.7).
+
+**Checks that could not be computed (recorded explicitly):**
+
+- **Power** for the D1 primary (P(accepted | A1-D1)) is **unavailable**: A1-D1 is infeasible
+  because the observed B2 contrast (+0.553) already exceeds the +0.15 target.
+- The **type-I check** (§10.5, T1-D1 and T2) is **unavailable**: T1-D1 is infeasible for the
+  same reason, so the planned P(accepted) ≤ α_adj + 2 MC-SE comparison was not made.
+- **Rejection power** under U4 and U5 is **unavailable**: the observed width ratios and
+  interval-score ratios already exceed those scenarios' targets.
+- BH power is unavailable empirically in any case (§10.7).
+- **Allocation (§10.6):** **no n_D1 qualifies**, because A1-D1 is infeasible.
 
 ## 4. Why D1 is rejected (observed point values on the planning blocks)
 
@@ -60,13 +72,13 @@ not because a solver failed.
   merely wider, intervals.
 - The width guard fails in **all three** cells, B2 included.
 
-So D1 as frozen fails several guards decisively at every sample size. More wells cannot
-change this verdict, and no tuning was done.
+So, in the planning simulations, D1 as frozen fails several guards decisively at every sample
+size, and no tuning was done.
 
 ## 5. Implications for PD-G0b (owner decisions)
 
 1. **D1 as frozen is not a viable evaluation candidate.** A registered run would almost surely
-   return "rejected". It would cost a key and reserved wells to confirm what development
+   return "rejected" (a planning estimate, not a certainty). It would cost a key and reserved wells to confirm what development
    wells already show.
 2. **Any D1 redesign is a new freeze.** For example: weighting forms by out-of-family fit,
    shrinking toward BASE when the forms disagree, or capping widths. It would be designed on
@@ -76,3 +88,31 @@ change this verdict, and no tuning was done.
    observed effect exceeds the beneficial target. If a future D1 passed its guards, the
    A1 definition would need restating, for example as a scaled observed effect.
 4. KEY-D and the reserved evaluation wells stay ungenerated.
+
+## 6. Implementation deviation: interval quantiles
+
+Registration v3.1 §4.5 item 4 says the D1 outputs use the advisor's `np.percentile`
+convention (linear interpolation, RUL_INTERVAL = 0.80) for q10/q90. The D1-C advisor outputs
+do use it, because they run through the advisor's own code path. The **scored** q10/q90 in the
+planning records (`records.arm_primitives`) instead use Phase C's order statistics of the 300
+particle fail days (`interval_from_particles`: the ⌈0.1n⌉-th and ⌈0.9n⌉-th smallest), which
+is the PC-G3/PC-G4 scoring convention. This is Freeze 1 choice 1 in
+[`v07-phase-d-freeze1.md`](v07-phase-d-freeze1.md) §3. It was fixed before any planning well
+and is applied identically to both arms.
+
+Its effect on these results was **not quantified**. The two conventions differ by at most
+the gap between adjacent particle fail days at each quantile. It is recorded as an
+implementation deviation from the registration (decision register D-61) and applies to any
+reuse of this code.
+
+## 7. Archive
+
+- The raw planning archive (the 650 planning records, the 30 benchmark records also
+  kept as their own files, manifests and outputs) is kept outside the repository. It has a 12-entry SHA-256 manifest, whose own
+  SHA-256 is `38db7913…c6a8`; the full list is in
+  [`../results/phase-d/planning-d1/archive_SHA256SUMS.txt`](../results/phase-d/planning-d1/archive_SHA256SUMS.txt).
+- It was verified on 2026-12-19 (all 12 OK). The record files also match the SHA-256 values
+  in their own manifests (commit `4b917ca`), and the repository copies of the outputs match
+  the archive.
+- The storage mount does not keep read-only file modes (as noted in D-51), so preservation
+  relies on the manifest.
