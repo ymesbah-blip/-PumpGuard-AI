@@ -1,0 +1,32 @@
+{
+ "R0": {
+  "fin_cov": -0.1798,
+  "opn_cov": -0.0015,
+  "q10_absdev": -0.0034,
+  "is_ratio": 0.8512,
+  "fin_share": 0.0044,
+  "avail": 0.0,
+  "width_median": 1.82,
+  "fin_cov_c": 0.6723
+ },
+ "B2": {
+  "fin_cov": 0.553,
+  "opn_cov": 0.0077,
+  "q10_absdev": -0.0877,
+  "is_ratio": -0.3221,
+  "fin_share": 0.0108,
+  "avail": 0.0,
+  "width_median": 1.8239,
+  "fin_cov_c": 0.6448
+ },
+ "B3": {
+  "fin_cov": -0.1434,
+  "opn_cov": -0.0019,
+  "q10_absdev": -0.0019,
+  "is_ratio": 0.8365,
+  "fin_share": 0.0029,
+  "avail": 0.0,
+  "width_median": 1.9676,
+  "fin_cov_c": 0.7109
+ }
+}
