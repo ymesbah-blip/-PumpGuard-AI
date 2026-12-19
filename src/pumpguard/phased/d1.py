@@ -343,6 +343,7 @@ class D1Variant:
     name: str
     weights: str = "aicc"
     base_for_exp: bool = False
+    burn_in_days: int = 0
 
 
 FROZEN_VARIANT = D1Variant("frozen")
@@ -399,7 +400,7 @@ def fit_mixture(
 
     Returns (None, reason) when D1 is ineligible on the data (fewer than 7 observations
     since onset, or no surviving form)."""
-    pts = [o for o in obs if onset_day <= o[0] <= day]
+    pts = [o for o in obs if onset_day + variant.burn_in_days <= o[0] <= day]
     if len(pts) < MIN_OBS:
         return None, "few_observations"
     t = np.array([o[0] for o in pts], dtype=np.float64)
