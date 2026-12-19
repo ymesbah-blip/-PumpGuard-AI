@@ -1,0 +1,90 @@
+{
+ "constants": [
+  {
+   "scenario": "A1-D1",
+   "cell": "B2",
+   "feasible": false,
+   "constant": null,
+   "achieved": 0.5529934862340983,
+   "target": 0.15,
+   "note": "pi outside [0, 1] (stat 0.5530..0.9082)"
+  },
+  {
+   "scenario": "T1-D1",
+   "cell": "B2",
+   "feasible": false,
+   "constant": null,
+   "achieved": 0.5529934862340983,
+   "target": 0.1,
+   "note": "pi outside [0, 1] (stat 0.5530..0.9082)"
+  },
+  {
+   "scenario": "U4",
+   "cell": "R0",
+   "feasible": false,
+   "constant": null,
+   "achieved": 1.8199999999999998,
+   "target": 1.4,
+   "note": "r outside [1, 10] (stat 1.8200..19.0000)"
+  },
+  {
+   "scenario": "U4",
+   "cell": "B3",
+   "feasible": false,
+   "constant": null,
+   "achieved": 1.9675925925925926,
+   "target": 1.4,
+   "note": "r outside [1, 10] (stat 1.9676..19.9444)"
+  },
+  {
+   "scenario": "U5",
+   "cell": "R0",
+   "feasible": false,
+   "constant": null,
+   "achieved": 0.8511735173310522,
+   "target": 0.1,
+   "note": "r outside [1, 10] (stat 0.8512..1.6321)"
+  },
+  {
+   "scenario": "U5",
+   "cell": "B3",
+   "feasible": false,
+   "constant": null,
+   "achieved": 0.8365164433865133,
+   "target": 0.1,
+   "note": "r outside [1, 10] (stat 0.8365..1.6663)"
+  },
+  {
+   "scenario": "U6",
+   "cell": "R0",
+   "feasible": true,
+   "constant": 0.030085884988797607,
+   "achieved": -0.030000620578378996,
+   "target": -0.03,
+   "note": ""
+  },
+  {
+   "scenario": "U6",
+   "cell": "B2",
+   "feasible": true,
+   "constant": 0.030000000000000027,
+   "achieved": -0.030176088971269693,
+   "target": -0.03,
+   "note": ""
+  },
+  {
+   "scenario": "U6",
+   "cell": "B3",
+   "feasible": true,
+   "constant": 0.029999999999999916,
+   "achieved": -0.029796985168976414,
+   "target": -0.03,
+   "note": ""
+  }
+ ],
+ "excluded_wells": {
+  "R0": {},
+  "B2": {},
+  "B3": {}
+ }
+}
