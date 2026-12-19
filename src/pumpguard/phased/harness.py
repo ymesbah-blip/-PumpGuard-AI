@@ -27,7 +27,7 @@ from ..twin.economics import Economics
 from ..twin.phde import PhdeConfig, PhdeEngine
 from ..twin.plant import EspSite, FleetPrior, Measurement, production_table, vibration_calibration
 from ..twin.validation import WearAlertRule
-from .d1 import D1Advisor, D1Recorder
+from .d1 import FROZEN_VARIANT, D1Advisor, D1Recorder, D1Variant
 from .d2 import D2Layer
 
 __all__ = ["NUMERICAL_ERRORS", "OPTIONS", "Option", "run_phase_d"]
@@ -58,6 +58,7 @@ def run_phase_d(
     n_particles: int = 300,
     export_draws: bool = False,
     particles: bool = False,
+    d1_variant: D1Variant = FROZEN_VARIANT,
 ) -> dict[str, Any]:
     """PHDE and the advisor on one well's measurements, with an optional Phase D option.
 
@@ -66,7 +67,8 @@ def run_phase_d(
     ``export_draws`` the D1 stream-29 draws of every eligible assessment are included.
     With ``particles`` a separate ``particles`` block holds each assessment's particle
     fail days and modes (read-only capture, as Phase C's instrumentation); the rest is
-    byte-identical.
+    byte-identical. ``d1_variant`` selects a D1 redesign candidate (development only);
+    the default is the frozen D1.
     """
     if option is not None and option not in OPTIONS:
         raise ValueError(f"unknown Phase D option {option!r}")
@@ -75,6 +77,8 @@ def run_phase_d(
     ph = PhdeEngine(site, prior, cal, trip_wear=table.trip_wear, config=PhdeConfig())
     adv_cls = D1Advisor if option == "D1" else WorkoverAdvisor
     advisor = adv_cls(table, Economics(), prior, AdvisorConfig(n_particles=n_particles))
+    if isinstance(advisor, D1Advisor):
+        advisor.variant = d1_variant
     captured: list[tuple[list[int], list[int]]] = []
     if particles:
         original = advisor.sample_futures_with_modes
@@ -89,7 +93,7 @@ def run_phase_d(
     credible_days: list[bool] = []
     rule = WearAlertRule()
     d2 = D2Layer() if option == "D2" else None
-    rec = D1Recorder() if option == "D1" else None
+    rec = D1Recorder(d1_variant) if option == "D1" else None
     last = measurements[-1].day if measurements and last_day is None else (last_day or 0)
     origins = set(_origins(first_origin, assess_every, last))
     days: list[dict[str, Any]] = []
@@ -176,6 +180,7 @@ def run_phase_d(
                     entry.update(
                         n_obs=mix.n_obs,
                         weights=mix.weights,
+                        weight_source=mix.weight_source,
                         counts=mix.counts,
                         dropped={f.form: f.reason for f in mix.fits if not f.ok},
                         redraws=int(sum(dr.redraws)),
