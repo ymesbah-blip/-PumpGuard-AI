@@ -176,7 +176,7 @@ def test_random_edit_deltas_equal_full_recomputation(blocks) -> None:
 
 
 def test_every_scenario_attains_its_target_or_is_infeasible(blocks) -> None:
-    edits = pl.solve_scenarios(blocks)
+    edits = pl.solve_scenarios(blocks, ("D1", "D2"))
     expected = {("A1-D1", "B2"), ("T1-D1", "B2"), ("U4", "R0"), ("U4", "B3"), ("U5", "R0"),
                 ("U5", "B3"), ("U6", "R0"), ("U6", "B2"), ("U6", "B3"), ("A1-D2", "P2"),
                 ("T1-D2", "P2"), ("U1", "R0"), ("U2", "R0"), ("U2", "P2"), ("U3", "R0"),
@@ -201,7 +201,7 @@ def test_every_scenario_attains_its_target_or_is_infeasible(blocks) -> None:
 
 
 def test_replicates_are_reproducible(blocks) -> None:
-    edits = pl.solve_scenarios(blocks)
+    edits = pl.solve_scenarios(blocks, ("D1", "D2"))
     a = pl.simulate(blocks, edits, 100, 100, "A0", "D2", 2, 200)
     b = pl.simulate(blocks, edits, 100, 100, "A0", "D2", 2, 200)
     assert a == b
@@ -247,3 +247,33 @@ def test_d2_bootstrap_rows_equal_recomputation_on_the_resample(blocks, name) -> 
         assert (math.isnan(ref) and math.isnan(vals[r])) or math.isclose(
             vals[r], ref, rel_tol=1e-12, abs_tol=1e-12
         )
+
+
+def test_freeze1b_plans_d1_only(blocks) -> None:
+    """Freeze 1b (owner decision 2026-12-19): D1 only; no D2 scenario is solved."""
+    assert pl.WORK_PACKAGES == ("D1",)
+    edits = pl.solve_scenarios(blocks)
+    assert {s for s, _ in edits} <= set(pl.D1_SCEN)
+    assert {c for _, c in edits} <= set(pl.D1_CELLS)
+    a = pl.simulate(blocks, edits, 100, 0, "A0", "D1", 2, 200)
+    assert a == pl.simulate(blocks, edits, 100, 0, "A0", "D1", 2, 200)
+    assert not a["infeasible"]
+
+
+def test_allocate_d1_rule() -> None:
+    def res(acc: int, rej: int, a1_feasible: bool = True) -> dict:
+        r = {"reps": 100, "infeasible": False}
+        out = {s: {**r, "counts": {"B2_conditional": {"rejected": rej}}} for s in ("U4", "U5")}
+        out["U6"] = {"infeasible": True}
+        out["A1-D1"] = (
+            {**r, "counts": {"B2_conditional": {"accepted": acc}}}
+            if a1_feasible
+            else {"infeasible": True}
+        )
+        return out
+
+    a = pl.allocate_d1({100: res(70, 90), 200: res(85, 79), 300: res(85, 85), 400: res(90, 99)})
+    assert a["chosen"]["n_D1"] == 300
+    assert a["chosen"]["total"] == 1200
+    assert any("U6 infeasible" in n for n in a["chosen"]["notes"])
+    assert pl.allocate_d1({100: res(0, 99, a1_feasible=False)})["chosen"] is None

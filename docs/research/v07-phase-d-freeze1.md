@@ -135,3 +135,30 @@ Diagnosis (development fixture only; nothing tuned):
 Per §10.1 the planning study does **not** run. The timing benchmark on planning wells is
 also held, so that any revised Freeze 1 can still be recorded before any planning well is
 generated. The owner decides how to proceed.
+
+## 6. Freeze 1b: D1 only (owner decision 2026-12-19)
+
+After the D2 revision analysis (D2 variance fixable with a joint AR(1) REML estimate, but no
+pre-test variant meets every registered requirement, and D2 wear-SD coverage on development
+P2 wells is about 0.72 against the 0.85 guard), the owner decided on 2026-12-19 (13:11Z):
+**D1 proceeds now; D2 returns to definition.**
+
+Freeze 1b changes only the planning scope. The D1, D2, decision and scoring code is
+unchanged:
+
+- `planning.WORK_PACKAGES = ("D1",)`. Only D1 scenarios are solved and simulated.
+- Planning wells are generated for R0 (2000–2299), B2 (2300–2499) and B3 (2500–2649) only,
+  with arms BASE and D1-C. The P2 and N2 blocks (2650–2999) are not generated; they stay
+  reserved for a future D2 plan.
+- Grid n_D1 ∈ {100, 200, 300, 400, 600, 800}, with n_D2 = 0 in the RNG key and
+  n(R0) = n_D1 (§10.6 item 2 with no D2).
+- Allocation (`planning.allocate_d1`): the smallest n_D1 with P(accepted | A1-D1) ≥ 0.80
+  (B2, conditional on the BH-specific guards) and P(rejected | U_k) ≥ 0.80 for every feasible
+  U4, U5 and U6. If A1-D1 is infeasible, no size qualifies; this is reported and the owner
+  decides.
+- The type-I check covers T1-D1 only.
+
+The D2 code stays in the package as committed at Freeze 1, unused by the planning study.
+The Freeze 1b commit and file hashes are recorded in
+[`../results/phase-d/freeze1/freeze1b-hashes.json`](../results/phase-d/freeze1/freeze1b-hashes.json)
+before any planning well is generated.

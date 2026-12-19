@@ -12,11 +12,14 @@ Input: the benchmark records (first 10 IDs of each cell's block, from
 4. CPU of solving the scenario constants, scaled from the benchmark blocks to the full
    blocks (linear in wells).
 
-Projected planning CPU = generation + arms on 1,000 wells + solving
-+ sum over the 36 grid pairs of sum over scenarios of R x (decision CPU at the pair's sizes).
+Projected planning CPU = generation + arms on the planned wells + solving
++ sum over the grid points of sum over scenarios of R x (decision CPU at the pair's sizes).
 
 CPU is measured single-threaded (BLAS/OpenMP threads pinned to 1 before NumPy loads), as
 the planning study runs: one process per core.
+
+Freeze 1b (owner decision 2026-12-19): only D1 is planned, so only R0, B2 and B3 are
+benchmarked and the projection covers the 6 D1 grid sizes (n_R0 = n_D1).
 
 Usage: python scripts/phased/benchmark.py BENCH_DIR OUT.json [--reps 3]
 """
@@ -50,6 +53,8 @@ CEILING_CPU_H = 24.0
 def _load(d: Path) -> dict[str, pl.Block]:
     recs = []
     for cell in PLANNING_CELL_IDS:
+        if not (d / f"records_{cell}.json.gz").exists():
+            continue
         with gzip.open(d / f"records_{cell}.json.gz", "rt", encoding="utf-8") as f:
             recs += json.load(f)
     return pl.build_blocks(recs)
@@ -94,41 +99,42 @@ def main(argv: list[str] | None = None) -> int:
     for cell, m in man["cells"].items():
         arms = sorted({k for c in m["cpu_s"] for k in c})
         sim[cell] = {k: float(np.mean([c.get(k, 0.0) for c in m["cpu_s"]])) for k in arms}
-    n_full = {c: hi - lo + 1 for c, (lo, hi) in PLANNING_CELL_IDS.items()}
+    n_full = {c: hi - lo + 1 for c, (lo, hi) in PLANNING_CELL_IDS.items() if c in sim}
     sim_cpu = sum(sum(v.values()) * n_full[c] for c, v in sim.items())
 
     t0 = time.process_time()
-    pl.solve_scenarios(blocks)
+    pl.solve_scenarios(blocks, pl.WORK_PACKAGES)
     solve_bench = time.process_time() - t0
     solve_cpu = solve_bench * max(n_full[c] / 10 for c in n_full)
 
     grid = pl.GRID
+    d1_only = pl.WORK_PACKAGES == ("D1",)
     dec: dict[str, dict[str, float]] = {"D1": {}, "D1+BH": {}, "D2": {}}
     for n in grid:
-        for n_r0 in [g for g in grid if g >= n]:
+        for n_r0 in [n] if d1_only else [g for g in grid if g >= n]:
             key = f"{n},{n_r0}"
             dec["D1"][key] = time_decision(blocks, "D1", n, n_r0, B_PLAN, False, args.reps)
             dec["D1+BH"][key] = time_decision(blocks, "D1", n, n_r0, B_PLAN, True, args.reps)
-            dec["D2"][key] = time_decision(blocks, "D2", n, n_r0, B_PLAN, False, args.reps)
-    reg = {
-        "D1+BH": time_decision(blocks, "D1", 400, 400, B_REG, True, 1),
-        "D2": time_decision(blocks, "D2", 400, 400, B_REG, False, 1),
-    }
+            if not d1_only:
+                dec["D2"][key] = time_decision(blocks, "D2", n, n_r0, B_PLAN, False, args.reps)
+    reg = {"D1+BH": time_decision(blocks, "D1", 400, 400, B_REG, True, 1)}
+    if not d1_only:
+        reg["D2"] = time_decision(blocks, "D2", 400, 400, B_REG, False, 1)
     with_bh = {"A0", "A1-D1", "T1-D1", "T2"}
     plan_cpu = 0.0
     for n1 in grid:
-        for n2 in grid:
+        for n2 in (0,) if d1_only else grid:
             r0 = max(n1, n2)
             for scen in pl.D1_SCEN:
                 plan_cpu += R * dec["D1+BH" if scen in with_bh else "D1"][f"{n1},{r0}"]
-            for _scen in pl.D2_SCEN:
+            for _scen in () if d1_only else pl.D2_SCEN:
                 plan_cpu += R * dec["D2"][f"{n2},{r0}"]
     total = sim_cpu + solve_cpu + plan_cpu
     doc = {
         "schema": "pumpguard.phased.benchmark/1",
         "records_commit": man["commit"],
         "simulation_cpu_s_per_well": sim,
-        "simulation_cpu_s_1000_wells": sim_cpu,
+        "simulation_cpu_s_planned_wells": sim_cpu,
         "solve_cpu_s_benchmark_blocks": solve_bench,
         "solve_cpu_s_projected": solve_cpu,
         "decision_cpu_s_B2000": dec,
@@ -137,14 +143,15 @@ def main(argv: list[str] | None = None) -> int:
         "projected_planning_cpu_h": total / 3600,
         "ceiling_cpu_h": CEILING_CPU_H,
         "within_ceiling": total / 3600 <= CEILING_CPU_H,
-        "grid_pairs": len(grid) ** 2,
-        "scenarios": {"D1": list(pl.D1_SCEN), "D2": list(pl.D2_SCEN)},
+        "work_packages": list(pl.WORK_PACKAGES),
+        "grid_points": len(grid) if d1_only else len(grid) ** 2,
+        "scenarios": {"D1": list(pl.D1_SCEN)} | ({} if d1_only else {"D2": list(pl.D2_SCEN)}),
         "replicates": R,
         "bootstrap": B_PLAN,
     }
     args.out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     keys = (
-        "simulation_cpu_s_1000_wells",
+        "simulation_cpu_s_planned_wells",
         "solve_cpu_s_projected",
         "planning_decisions_cpu_s",
         "projected_planning_cpu_h",

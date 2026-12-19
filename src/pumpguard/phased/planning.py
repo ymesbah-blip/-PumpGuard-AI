@@ -58,6 +58,7 @@ __all__ = [
     "SCENARIOS",
     "Block",
     "allocate",
+    "allocate_d1",
     "build_blocks",
     "simulate",
     "solve_scenarios",
@@ -76,6 +77,11 @@ TARGETS = {
     "A1-D1": 0.15, "T1-D1": 0.10, "A1-D2": -0.015, "T1-D2": -0.010,
     "U1": 0.05, "U2": -0.05, "U3": 30.0, "U4": 1.4, "U5": 0.10, "U6": -0.03,
 }  # fmt: skip
+#: Work packages planned (owner decision 2026-12-19, Freeze 1b): D1 only; D2 returns to
+#: definition. With D1 only, n_D2 = 0 everywhere (RNG key, R0 size = n_D1) and the D1
+#: allocation (:func:`allocate_d1`) applies.
+WORK_PACKAGES: tuple[str, ...] = ("D1",)
+D1_CELLS = ("R0", "B2", "B3")
 BISECT_TOL = 1e-4
 MC_CHECK_DRAWS = 200
 MC_CHECK_TOL = 0.005
@@ -288,8 +294,11 @@ def _mc_check(e: Edit, base: np.ndarray, stat: Callable[[np.ndarray], float], se
         )
 
 
-def solve_scenarios(blocks: Mapping[str, Block]) -> dict[tuple[str, str], Edit]:
-    """Every solved constant, computed once on the full planning blocks, with target checks."""
+def solve_scenarios(
+    blocks: Mapping[str, Block], work_packages: tuple[str, ...] = WORK_PACKAGES
+) -> dict[tuple[str, str], Edit]:
+    """Every solved constant, computed once on the full planning blocks, with target checks.
+    D2 scenarios are solved only when ``"D2"`` is among ``work_packages``."""
     out: dict[tuple[str, str], Edit] = {}
 
     # A1-D1 / T1-D1 on B2 (and the BH proxy uses the same constant).
@@ -357,6 +366,9 @@ def solve_scenarios(blocks: Mapping[str, Block]) -> dict[tuple[str, str], Edit]:
         else:
             _mc_check(e, u, lambda x: float(d1_value("avail", x)), 6)
         out[("U6", cell)] = e
+
+    if "D2" not in work_packages:
+        return out
 
     # A1-D2 / T1-D2 on P2 (deterministic wear shrink).
     p2 = blocks["P2"]
@@ -526,3 +538,36 @@ def allocate(results: Mapping[tuple[int, int], Mapping[str, Mapping[str, Any]]])
                      "qualifies": ok, "notes": why})  # fmt: skip
     q = sorted((r for r in rows if r["qualifies"]), key=lambda r: (r["total"], r["max"]))
     return {"pairs": rows, "chosen": q[0] if q else None}
+
+
+def allocate_d1(results: Mapping[int, Mapping[str, Mapping[str, Any]]]) -> dict[str, Any]:
+    """§10.6 restricted to D1 (Freeze 1b): n_D1 qualifies if P(accepted | A1-D1) >= 0.80
+    (B2, conditional on the BH-specific guards) and P(rejected | U_k) >= 0.80 for every
+    feasible U4, U5, U6; the smallest qualifying n_D1 is chosen (R0, B2, B3 and BH all n_D1).
+    An infeasible A1-D1 means no size qualifies: reported, the owner decides."""
+    rows = []
+    for n1, res in sorted(results.items()):
+        ok, why = True, []
+
+        def p_of(scen: str, outcome: str, res: Any = res) -> float | None:
+            r = res.get(scen)
+            if r is None or r.get("infeasible"):
+                return None
+            c = r["counts"].get("B2_conditional", {})
+            return float(c.get(outcome, 0) / r["reps"])
+
+        p = p_of("A1-D1", "accepted")
+        if p is None or p < 0.80:
+            ok = False
+            why.append(f"P(accepted|A1-D1) = {p}")
+        for scen in ("U4", "U5", "U6"):
+            p = p_of(scen, "rejected")
+            if p is None:
+                why.append(f"{scen} infeasible (not required)")
+                continue
+            if p < 0.80:
+                ok = False
+                why.append(f"P(rejected|{scen}) = {p}")
+        rows.append({"n_D1": n1, "total": 4 * n1, "qualifies": ok, "notes": why})
+    q = [r for r in rows if r["qualifies"]]
+    return {"sizes": rows, "chosen": q[0] if q else None}

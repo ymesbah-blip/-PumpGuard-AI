@@ -1,12 +1,16 @@
 """Generate Phase D planning-well records (PD-G0a v3.1 §10.2-§10.3, §10.8).
 
 Development entropy, seed IDs 2000-2999 only (no key). ``--benchmark`` generates only the
-first 10 IDs of each cell's block and prints CPU times, never a metric (§10.8); those
+first 10 IDs of each planned cell's block and prints CPU times, never a metric (§10.8); those
 records are reused as ordinary planning wells of their own cell.
 
 Writes ``OUT/records_<cell>.json.gz`` (one list per cell, sorted by seed ID) and
 ``OUT/manifest.json`` (commit, IDs, per-well CPU seconds, sha256 of each file). Refuses to
 overwrite an existing record file.
+
+Freeze 1b (owner decision 2026-12-19): only the D1 work package is planned, so only the
+cells R0, B2 and B3 are generated, with the arms BASE and D1-C. The P2 and N2 blocks
+(2650-2999) are not generated.
 
 Usage: python scripts/phased/planning_records.py OUT [--benchmark] [--workers 4]
 """
@@ -24,15 +28,21 @@ import time
 from multiprocessing import Pool
 from pathlib import Path
 
-from pumpguard.phased.records import planning_record
+from pumpguard.phased.planning import WORK_PACKAGES
+from pumpguard.phased.records import CELL_ARMS, planning_record
 from pumpguard.phased.streams import BENCHMARK_IDS, PLANNING_CELL_IDS
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _arms(cell: str) -> tuple[str, ...]:
+    """BASE plus the planned work packages' arms (Freeze 1b: D1 only)."""
+    return tuple(a for a in CELL_ARMS[cell] if a == "BASE" or a in WORK_PACKAGES)
+
+
 def _one(job: tuple[str, int]) -> dict:
     cell, seed = job
-    return planning_record(seed, cell)
+    return planning_record(seed, cell, arms=_arms(cell))
 
 
 def _commit() -> str:
@@ -51,7 +61,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--skip-existing", action="store_true", help="reuse benchmark records")
     args = ap.parse_args(argv)
-    ranges = BENCHMARK_IDS if args.benchmark else PLANNING_CELL_IDS
+    ranges = {
+        c: r
+        for c, r in (BENCHMARK_IDS if args.benchmark else PLANNING_CELL_IDS).items()
+        if len(_arms(c)) > 1
+    }
     args.out.mkdir(parents=True, exist_ok=True)
     existing: dict[str, list[dict]] = {}
     if args.skip_existing and not args.benchmark:

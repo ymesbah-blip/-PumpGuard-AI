@@ -9,6 +9,10 @@ allocation. Solved constants and their target checks are written first.
 BH numbers come from the B2 proxy and are labelled *unverified proxy*; B2's acceptance is
 *conditional* on the BH-specific guards passing (§10.7).
 
+Freeze 1b (owner decision 2026-12-19): only D1 is planned (``planning.WORK_PACKAGES``):
+grid n_D1 in {100, ..., 800} with n_D2 = 0 (RNG key; R0 size = n_D1), the D1 scenarios and
+the D1 allocation (``planning.allocate_d1``).
+
 Usage: python scripts/phased/planning_study.py RECORDS_DIR OUT_DIR [--reps 1000] [--workers N]
 """
 
@@ -40,6 +44,8 @@ _STATE: dict[str, Any] = {}
 def _load(d: Path) -> dict[str, pl.Block]:
     recs = []
     for cell in PLANNING_CELL_IDS:
+        if not (d / f"records_{cell}.json.gz").exists():
+            continue
         with gzip.open(d / f"records_{cell}.json.gz", "rt", encoding="utf-8") as f:
             recs += json.load(f)
     return pl.build_blocks(recs)
@@ -48,7 +54,7 @@ def _load(d: Path) -> dict[str, pl.Block]:
 def _init(rec_dir: str) -> None:
     blocks = _load(Path(rec_dir))
     _STATE["blocks"] = blocks
-    _STATE["edits"] = pl.solve_scenarios(blocks)
+    _STATE["edits"] = pl.solve_scenarios(blocks, pl.WORK_PACKAGES)
 
 
 def _task(job: tuple[int, int, str, str, int]) -> tuple[tuple[int, int, str, str], dict, float]:
@@ -83,11 +89,13 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps({"constants": constants, "excluded_wells": excluded}, indent=1) + "\n",
         encoding="utf-8",
     )
+    d1_only = pl.WORK_PACKAGES == ("D1",)
     jobs = [
         (n1, n2, scen, wp, args.reps)
         for n1 in pl.GRID
-        for n2 in pl.GRID
+        for n2 in ((0,) if d1_only else pl.GRID)
         for wp, scens in (("D1", pl.D1_SCEN), ("D2", pl.D2_SCEN))
+        if wp in pl.WORK_PACKAGES
         for scen in scens
     ]
     with Pool(args.workers, initializer=_init, initargs=(str(args.records),)) as pool:
@@ -125,10 +133,14 @@ def main(argv: list[str] | None = None) -> int:
                 p, se = row[k]["accepted"]
                 type1.append({"pair": key, "scenario": scen, "p_accepted": p, "mc_se": se,
                               "alpha": alpha, "ok": p <= alpha + 2 * se})  # fmt: skip
-    alloc = pl.allocate(nested)
+    if d1_only:
+        alloc = pl.allocate_d1({n1: v for (n1, _n2), v in nested.items()})
+    else:
+        alloc = pl.allocate(nested)
     doc = {
         "schema": "pumpguard.phased.planning_study/1",
         "reps": args.reps,
+        "work_packages": list(pl.WORK_PACKAGES),
         "bootstrap": B_PLAN,
         "labels": {
             "B2_conditional": (
