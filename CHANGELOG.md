@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.7 Phase D: D1 redesign stopped at the design stage (D-62; development wells only)
+
+- `pumpguard.phased.d1.D1Variant` (opt-in): forecast-skill (out-of-sample) form weights and/or
+  BASE's own particles as the F-exp component; `FROZEN_VARIANT` reproduces Freeze 1b exactly.
+  Scripts `scripts/phased/d1_candidate_records.py` and `scripts/phased/d1_select.py`; tests
+  `tests/test_phased_d1_redesign.py`. No default changed.
+- No candidate passes the unchanged D1 guards on design wells 0–499; the owner stopped D1 there.
+  The development selection set (wells 500–999) was not opened. Report:
+  `docs/research/v07-phase-d-d1-redesign.md`. Synthetic E1/E2 only.
+
 ### Reference pump: Baker Hughes Centrilift 538FLEXPump15
 
 - `pumpguard.references`: published single-stage data of the Centrilift 538FLEXPump15 (BEP
