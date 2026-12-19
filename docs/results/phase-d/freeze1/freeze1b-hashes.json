@@ -1,0 +1,32 @@
+{
+ "files": {
+  "docs/research/v07-phase-d-freeze1.md": "0199aa7902bfad5b73a71801ce6f3a3a54d9466a01e5bacc289df1b541a9a5e3",
+  "scripts/phased/benchmark.py": "97fd350e71a2364c36fb39bc2a30ec6bca4b35a42a21079db5cd01d9be1cacc1",
+  "scripts/phased/e1_d2_montecarlo.py": "37af88d247236dad7d20b6765df34ce2c06825acfdf61f30c61587768c5c7d39",
+  "scripts/phased/planning_records.py": "d4b9d78be95c32bbd13f642b19aae36922ecd751cd4f0b5e1d99e37ee77d8d55",
+  "scripts/phased/planning_study.py": "8bb4232d7f48ce74265b6173ba7aed3a3ad5e9ac0c710847541c2f5f77f164da",
+  "scripts/phased/verify_d1_forecast.py": "416d70cd745729832ce326c2bb6dbac283cf46fb6106b879692d350394f85f2d",
+  "src/pumpguard/phased/__init__.py": "158074e04bca1dc78953bfdab0d3adf53f0b4f51e4792992e79acee2413369c9",
+  "src/pumpguard/phased/d1.py": "e840fa7dfaf24e64751af8e0e47df601c298bff730bc1d6573dfae3dfab5377c",
+  "src/pumpguard/phased/d2.py": "72ace7495a7010a1e684fcf86657efc7d248a5136e2a4840f712ca775b6d45cb",
+  "src/pumpguard/phased/decision.py": "6f2fd967c81c1ba84030a6b617c7794c209cabde39406de3adb5c1dffe97e971",
+  "src/pumpguard/phased/harness.py": "a5c451ca335ea52ac004e4c8009804fb037319a917f049852f9d09f207aeaf75",
+  "src/pumpguard/phased/planning.py": "c5a385d2db9c465c521fd0f0555f2ac47cea694e90be911e9eace47ce6b09b51",
+  "src/pumpguard/phased/records.py": "86a3dfeef1ac7163b3045c2afcc0f6b336a978759a7046c776cc41de9bd0f92b",
+  "src/pumpguard/phased/scoring.py": "a633e0e5bc3819b9aa6e9dae6e15a6954e8142c00a63331819980dded017be0d",
+  "src/pumpguard/phased/streams.py": "a3d196d57b06151ec0a23116904309e8a8ad5d649416d8db94cfd7862035f060",
+  "tests/test_phased_d1.py": "9052e1abfb2336ccc709daf5bf8f6f8427c0b78c766dd064258d06d6ee64653d",
+  "tests/test_phased_d2.py": "bc110efbdc40343f6a7c1525736efc4a5ac1ada510a9a0f59e9e2fc94a8ee13e",
+  "tests/test_phased_identity.py": "4173bae822ab8db8613c028e8011869265c0552e7d18e220ff3af9431fdb1a18",
+  "tests/test_phased_planning.py": "d14b10bf89e74cce65d844a4cb0e8305a320234ce1eb5a6e6ea5a7817a3ff220"
+ },
+ "freeze1_commit": "cce1a92",
+ "freeze1b_commit": "cf14bd1ac766325e1d25a69d4d033ee6a35abdab",
+ "note": "SHA-256 of each file's bytes at the Freeze 1b commit (git show).",
+ "planning_wells_generated_before_record": false,
+ "recorded_utc": "2026-12-19T13:15:24Z",
+ "schema": "pumpguard.phased.freeze1/1",
+ "work_packages": [
+  "D1"
+ ]
+}

@@ -1,0 +1,593 @@
+{
+ "schema": "pumpguard.phased.planning_study/1",
+ "reps": 1000,
+ "work_packages": [
+  "D1"
+ ],
+ "bootstrap": 2000,
+ "labels": {
+  "B2_conditional": "B2 at Holm level 0.00625, conditional on the BH-specific guards passing",
+  "B2_proxy": "B2 in the Holm decision with the BH proxy (unverified proxy)",
+  "BH_proxy": "BH proxy = B2 planning records (unverified proxy, not evidence of power)"
+ },
+ "operating_characteristics": {
+  "100,0": {
+   "D1": {
+    "A0": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "B2_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "BH_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "any_accepted_proxy": [
+      0.0,
+      0.0
+     ]
+    },
+    "A1-D1": {
+     "infeasible": true
+    },
+    "T1-D1": {
+     "infeasible": true
+    },
+    "T2": {
+     "infeasible": true
+    },
+    "U4": {
+     "infeasible": true
+    },
+    "U5": {
+     "infeasible": true
+    },
+    "U6": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "200,0": {
+   "D1": {
+    "A0": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "B2_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "BH_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "any_accepted_proxy": [
+      0.0,
+      0.0
+     ]
+    },
+    "A1-D1": {
+     "infeasible": true
+    },
+    "T1-D1": {
+     "infeasible": true
+    },
+    "T2": {
+     "infeasible": true
+    },
+    "U4": {
+     "infeasible": true
+    },
+    "U5": {
+     "infeasible": true
+    },
+    "U6": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "300,0": {
+   "D1": {
+    "A0": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "B2_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "BH_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "any_accepted_proxy": [
+      0.0,
+      0.0
+     ]
+    },
+    "A1-D1": {
+     "infeasible": true
+    },
+    "T1-D1": {
+     "infeasible": true
+    },
+    "T2": {
+     "infeasible": true
+    },
+    "U4": {
+     "infeasible": true
+    },
+    "U5": {
+     "infeasible": true
+    },
+    "U6": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "400,0": {
+   "D1": {
+    "A0": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "B2_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "BH_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "any_accepted_proxy": [
+      0.0,
+      0.0
+     ]
+    },
+    "A1-D1": {
+     "infeasible": true
+    },
+    "T1-D1": {
+     "infeasible": true
+    },
+    "T2": {
+     "infeasible": true
+    },
+    "U4": {
+     "infeasible": true
+    },
+    "U5": {
+     "infeasible": true
+    },
+    "U6": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "600,0": {
+   "D1": {
+    "A0": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "B2_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "BH_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "any_accepted_proxy": [
+      0.0,
+      0.0
+     ]
+    },
+    "A1-D1": {
+     "infeasible": true
+    },
+    "T1-D1": {
+     "infeasible": true
+    },
+    "T2": {
+     "infeasible": true
+    },
+    "U4": {
+     "infeasible": true
+    },
+    "U5": {
+     "infeasible": true
+    },
+    "U6": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "800,0": {
+   "D1": {
+    "A0": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "B2_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "BH_proxy": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     },
+     "any_accepted_proxy": [
+      0.0,
+      0.0
+     ]
+    },
+    "A1-D1": {
+     "infeasible": true
+    },
+    "T1-D1": {
+     "infeasible": true
+    },
+    "T2": {
+     "infeasible": true
+    },
+    "U4": {
+     "infeasible": true
+    },
+    "U5": {
+     "infeasible": true
+    },
+    "U6": {
+     "infeasible": false,
+     "B2_conditional": {
+      "accepted": [
+       0.0,
+       0.0
+      ],
+      "rejected": [
+       1.0,
+       0.0
+      ],
+      "inconclusive": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ },
+ "type1_check": [],
+ "allocation": {
+  "sizes": [
+   {
+    "n_D1": 100,
+    "total": 400,
+    "qualifies": false,
+    "notes": [
+     "P(accepted|A1-D1) = None",
+     "U4 infeasible (not required)",
+     "U5 infeasible (not required)"
+    ]
+   },
+   {
+    "n_D1": 200,
+    "total": 800,
+    "qualifies": false,
+    "notes": [
+     "P(accepted|A1-D1) = None",
+     "U4 infeasible (not required)",
+     "U5 infeasible (not required)"
+    ]
+   },
+   {
+    "n_D1": 300,
+    "total": 1200,
+    "qualifies": false,
+    "notes": [
+     "P(accepted|A1-D1) = None",
+     "U4 infeasible (not required)",
+     "U5 infeasible (not required)"
+    ]
+   },
+   {
+    "n_D1": 400,
+    "total": 1600,
+    "qualifies": false,
+    "notes": [
+     "P(accepted|A1-D1) = None",
+     "U4 infeasible (not required)",
+     "U5 infeasible (not required)"
+    ]
+   },
+   {
+    "n_D1": 600,
+    "total": 2400,
+    "qualifies": false,
+    "notes": [
+     "P(accepted|A1-D1) = None",
+     "U4 infeasible (not required)",
+     "U5 infeasible (not required)"
+    ]
+   },
+   {
+    "n_D1": 800,
+    "total": 3200,
+    "qualifies": false,
+    "notes": [
+     "P(accepted|A1-D1) = None",
+     "U4 infeasible (not required)",
+     "U5 infeasible (not required)"
+    ]
+   }
+  ],
+  "chosen": null
+ },
+ "cpu_s": 989.8406606400001,
+ "wall_s": 305.1081464290619
+}

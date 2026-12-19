@@ -1,0 +1,252 @@
+{
+ "schema": "pumpguard.phased.e1_d2_montecarlo/1",
+ "settings": {
+  "sigma": 0.005,
+  "rate": 0.0002,
+  "calibration_days": [
+   2,
+   29
+  ],
+  "days": [
+   60,
+   120,
+   300
+  ],
+  "n_series": 10000,
+  "entropy": "bytes(range(132, 164)) + [test index]"
+ },
+ "results": [
+  {
+   "test": "contrast variance, iid",
+   "d": 60,
+   "ratio": 0.9484668260900542,
+   "mc_se": 0.006707008603401942,
+   "band": [
+    0.95,
+    1.05
+   ],
+   "pass": false
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.3",
+   "d": 60,
+   "ratio": 1.0552047160682065,
+   "mc_se": 0.007461797201906351,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": true
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.6",
+   "d": 60,
+   "ratio": 1.2108359182224098,
+   "mc_se": 0.008562331014047209,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": false
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.9",
+   "d": 60,
+   "ratio": 1.8235077602989826,
+   "mc_se": 0.012894791784245548,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": false
+  },
+  {
+   "test": "Theil-Sen vs surrogate, iid",
+   "d": 60,
+   "ratio": 0.9394758263013309,
+   "mc_se": 0.006643429455162521,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": true
+  },
+  {
+   "test": "contrast variance, iid",
+   "d": 120,
+   "ratio": 0.9374630497530033,
+   "mc_se": 0.006629196264021814,
+   "band": [
+    0.95,
+    1.05
+   ],
+   "pass": false
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.3",
+   "d": 120,
+   "ratio": 1.0865971324303958,
+   "mc_se": 0.007683786206509437,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": true
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.6",
+   "d": 120,
+   "ratio": 1.2038708473123787,
+   "mc_se": 0.008513078062618787,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": false
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.9",
+   "d": 120,
+   "ratio": 1.9089327348957157,
+   "mc_se": 0.013498867777000703,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": false
+  },
+  {
+   "test": "Theil-Sen vs surrogate, iid",
+   "d": 120,
+   "ratio": 0.9487225711288334,
+   "mc_se": 0.006708817084340005,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": true
+  },
+  {
+   "test": "contrast variance, iid",
+   "d": 300,
+   "ratio": 0.935360217398584,
+   "mc_se": 0.006614326250327458,
+   "band": [
+    0.95,
+    1.05
+   ],
+   "pass": false
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.3",
+   "d": 300,
+   "ratio": 1.0842380878146791,
+   "mc_se": 0.007667104407949707,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": true
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.6",
+   "d": 300,
+   "ratio": 1.2277270555717255,
+   "mc_se": 0.008681775364030567,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": false
+  },
+  {
+   "test": "contrast variance, AR(1) rho=0.9",
+   "d": 300,
+   "ratio": 1.891460329484926,
+   "mc_se": 0.013375313035613083,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": false
+  },
+  {
+   "test": "Theil-Sen vs surrogate, iid",
+   "d": 300,
+   "ratio": 0.9487710264397197,
+   "mc_se": 0.006709159732261951,
+   "band": [
+    0.9,
+    1.1
+   ],
+   "pass": true
+  },
+  {
+   "test": "pre-test coverage z_true=0",
+   "d": 120,
+   "coverage": 0.9607,
+   "mc_se": 0.0019430777133197736,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "pass": true
+  },
+  {
+   "test": "pre-test coverage z_true=1",
+   "d": 120,
+   "coverage": 0.7142,
+   "mc_se": 0.004517945993479781,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "pass": false
+  },
+  {
+   "test": "pre-test coverage z_true=2",
+   "d": 120,
+   "coverage": 0.5224,
+   "mc_se": 0.004994979879839358,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "pass": false
+  },
+  {
+   "test": "pre-test coverage z_true=3",
+   "d": 120,
+   "coverage": 0.6344,
+   "mc_se": 0.004815980066403929,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "pass": false
+  },
+  {
+   "test": "pre-test coverage z_true=4",
+   "d": 120,
+   "coverage": 0.8337,
+   "mc_se": 0.0037234971465008536,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "pass": false
+  },
+  {
+   "test": "pre-test coverage z_true=6",
+   "d": 120,
+   "coverage": 0.9665,
+   "mc_se": 0.001799381838298919,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "pass": true
+  }
+ ],
+ "all_pass": false
+}
