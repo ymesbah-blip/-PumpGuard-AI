@@ -12,9 +12,10 @@ registered run was used. Defaults, registrations, frozen results and tags are un
 - Three candidates were built and tested (C1 out-of-sample forecast-skill weights, C2 BASE's
   own particles as the F-exp component, C3 both). **None passes the unchanged §7.1 D1 guards
   on the design set** (section B2).
-- The main cause found is onset selection bias in the observed damage series (section B3).
-  A post-onset burn-in recovers most of the coverage loss, but the interval score stays about
-  20 % worse than BASE, against a +5 % guard.
+- A supported interpretation, not an established causal finding, is onset selection bias in
+  the observed damage series (section B3). In an exploratory check (wells 0–124, point
+  estimates only, no bootstrap bounds), a post-onset burn-in removed most of the coverage loss,
+  but the interval score stayed about 20 % worse than BASE, against a +5 % guard.
 - The owner chose to stop D1 here and keep the selection set unopened, so a future,
   differently motivated proposal can still use it. No candidate was frozen and no selection
   pass was run. The candidate code stays opt-in (`D1Variant`; `FROZEN_VARIANT` reproduces
@@ -122,34 +123,43 @@ BASE's forecast in the mixture.
 
 ## B2. Design-set result (wells 0–499, 1,500 valid wells)
 
-The registered §7.1 guards were applied with unchanged thresholds: one-sided 95 % bounds,
-B = 2,000, seed 20261225.
+The registered §7.1 guards were applied with unchanged thresholds: well-cluster bootstrap,
+B = 2,000, seed 20261225. Each cell shows the **point estimate** on the design set, then in
+brackets the **one-sided 95 % bootstrap bound** that the guard is decided on (lower bound for
+"≥" guards, upper bound for "≤" guards). The B2 benefit condition is decided on the point
+estimate only. All numbers are read from the archived `select_design.json`; nothing was rerun.
 
-| Guard (threshold) | D1 frozen | C1 | C2 | C3 |
+| Guard (bound used; threshold) | D1 frozen | C1 | C2 | C3 |
 |---|---|---|---|---|
-| B2 Δ finite coverage (point ≥ +0.10) | +0.569 | +0.127 | +0.576 | +0.118 |
-| R0 Δ finite coverage (lower ≥ −0.03) | −0.189 ✗ | −0.321 ✗ | −0.148 ✗ | −0.094 ✗ |
-| B3 Δ finite coverage (lower ≥ −0.03) | −0.192 ✗ | −0.342 ✗ | −0.145 ✗ | −0.098 ✗ |
-| R0 / B3 IS ratio − 1 (upper ≤ +0.05) | +1.00 / +1.00 ✗ | +1.00 / +1.01 ✗ | +0.60 / +0.55 ✗ | +0.31 / +0.30 ✗ |
-| B2 IS ratio − 1 | −0.35 ✓ | +0.24 ✗ | −0.51 ✓ | −0.17 ✓ |
-| Width ratio, all cells (upper ≤ 1.25) | 1.77–1.84 ✗ | 0.94–1.06 ✓ | 1.69–1.73 ✗ | 1.00–1.12 ✓ |
-| Other guards (open coverage, q10, finite share, availability, over-coverage) | pass | pass | pass | pass |
+| B2 Δ finite coverage, point only (≥ +0.10) | +0.569 | +0.127 | +0.576 | +0.118 |
+| R0 Δ finite coverage: point (lower; ≥ −0.03) | −0.189 (−0.212) ✗ | −0.321 (−0.346) ✗ | −0.148 (−0.168) ✗ | −0.094 (−0.107) ✗ |
+| B3 Δ finite coverage: point (lower; ≥ −0.03) | −0.192 (−0.214) ✗ | −0.342 (−0.369) ✗ | −0.145 (−0.164) ✗ | −0.098 (−0.111) ✗ |
+| R0 IS ratio − 1: point (upper; ≤ +0.05) | +1.005 (+1.149) ✗ | +0.996 (+1.142) ✗ | +0.598 (+0.690) ✗ | +0.308 (+0.372) ✗ |
+| B3 IS ratio − 1: point (upper; ≤ +0.05) | +0.997 (+1.141) ✗ | +1.012 (+1.157) ✗ | +0.553 (+0.636) ✗ | +0.300 (+0.359) ✗ |
+| B2 IS ratio − 1: point (upper; ≤ +0.05) | −0.354 (−0.326) ✓ | +0.237 (+0.275) ✗ | −0.508 (−0.489) ✓ | −0.170 (−0.157) ✓ |
+| R0 width ratio: point (upper; ≤ 1.25) | 1.830 (1.891) ✗ | 1.055 (1.083) ✓ | 1.691 (1.718) ✗ | 1.123 (1.143) ✓ |
+| B2 width ratio: point (upper; ≤ 1.25) | 1.772 (1.820) ✗ | 0.944 (0.960) ✓ | 1.729 (1.762) ✗ | 1.000 (1.000) ✓ |
+| B3 width ratio: point (upper; ≤ 1.25) | 1.840 (1.892) ✗ | 1.047 (1.090) ✓ | 1.702 (1.745) ✗ | 1.112 (1.154) ✓ |
+| Other guards (open coverage, q10, finite share, availability, over-coverage), on their registered bounds | pass | pass | pass | pass |
 
-**No candidate is eligible.** C3 is closest: widths pass, but R0/B3 coverage is −0.09 to −0.10
-and the interval score is about 30 % worse.
+**No candidate is eligible.** C3 is closest: its widths pass, but its R0/B3 Δ finite coverage
+(points −0.094/−0.098, lower bounds −0.107/−0.111) and its R0/B3 interval score (points
++0.31/+0.30, upper bounds +0.37/+0.36) fail.
 
-## B3. Why: onset selection bias in the observed damage series
+## B3. Interpretation: onset selection bias in the observed damage series (supported, not established)
 
 R0 is D-M1, so true log damage is exactly linear after onset. Yet the flexible forms gain
 weight there (diagnosis D-d). Comparing the engine's damage observations with the truth on
-development wells shows why:
+development wells points to one explanation:
 
 - The first observations after the detected onset are noisy, near the detection floor, and
   biased upward, because detection is triggered by high readings.
 - In log space this bends the early series and makes it look accelerating.
 
-Excluding the first 28 days after onset (an exploratory check, design wells 0–124 only,
-point values) supports this:
+Excluding the first days after onset is consistent with this explanation. This check is
+**exploratory**: design wells 0–124 only, point estimates only (no bootstrap bounds), variants
+chosen after seeing the design-set result, and no other explanation was formally excluded.
+It is therefore a supported interpretation, not an established causal finding:
 
 | Variant | R0 Δ fin. cov. | B3 Δ fin. cov. | R0 / B3 IS − 1 | Width | B2 Δ fin. cov. |
 |---|---|---|---|---|---|
@@ -158,16 +168,16 @@ point values) supports this:
 | C3 + 28-day burn-in | −0.023 | −0.030 | +0.21 / +0.20 | 1.02 | +0.226 |
 | C2 + 28-day burn-in | −0.027 | −0.017 | +0.42 / +0.36 | 1.62 | +0.575 |
 
-The burn-in recovers most of the coverage loss. The interval score, however, stays about
-20 % worse than BASE, well above the +0.05 guard. No variant passes every guard, even on
-these point values.
+On these point estimates the 28-day burn-in removes most of the coverage loss, but the
+interval score stays about 20 % worse than BASE, well above the +0.05 guard. No variant
+reaches every guard threshold even on point estimates, so no bound would pass either.
 
 ## B4. Options put to the owner
 
 1. **Stop D1 at the design stage (recommended).** Record "not viable on the design set". Keep
    the selection set unopened, so a future, differently motivated proposal could still use
-   it. The finding (onset selection bias in the observed damage series) carries over to any
-   later bearing-RUL work.
+   it. The interpretation (onset selection bias in the observed damage series) is a hypothesis
+   for any later bearing-RUL work to test prospectively.
 2. **One further bounded design iteration.** Look at the burn-in variants and the source of
    the interval-score gap, then freeze at most three candidates and run the single
    selection pass. On present evidence this likely ends "not viable".
@@ -175,4 +185,6 @@ these point values.
    get a formal outcome. This uses up the selection set to confirm what the design set
    already shows.
 
-**Owner decision (2026-12-19 22:17Z): option 1, stop D1 at the design stage** (D-62).
+**Owner decision (2026-12-19 22:17Z): option 1, stop D1 at the design stage** (D-62). Stop and
+merge confirmed 2026-12-20 12:39Z, with the point-estimate/bound distinction and the
+interpretation wording above as conditions.
