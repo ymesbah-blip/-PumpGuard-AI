@@ -1,0 +1,777 @@
+{
+ "schema": "pumpguard.phased.d1_select/1",
+ "set": "design",
+ "seed": 20261225,
+ "bootstrap": 2000,
+ "results": {
+  "D1": {
+   "guards": [
+    {
+     "guard": "fin_cov",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.1890383523476502,
+     "lower": -0.21181019621961136,
+     "upper": -0.16723979325777918
+    },
+    {
+     "guard": "fin_cov",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.1916769474936344,
+     "lower": -0.2144220109693537,
+     "upper": -0.16827999849188516
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.0019575907053220876,
+     "lower": -0.0031481842361428865,
+     "upper": -0.0008080480150751412
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.0020530248041832344,
+     "lower": -0.003260853090678345,
+     "upper": -0.0008960808459327954
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.005443292819327414,
+     "lower": -0.007653319793267553,
+     "upper": -0.0031261556933174055
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.003959360525922606,
+     "lower": -0.006353670127083923,
+     "upper": -0.0015350213504749977
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.004509931562632,
+     "lower": 0.8700406212853384,
+     "upper": 1.1487189270755072
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.9965196651358423,
+     "lower": 0.8632778352303782,
+     "upper": 1.1413684867603628
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.35439855671618425,
+     "lower": -0.384287390842075,
+     "upper": -0.3256049311709395
+    },
+    {
+     "guard": "fin_share",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.003728282752963996,
+     "lower": 0.002518068272089776,
+     "upper": 0.005078511072748841
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.009618969502647096,
+     "lower": 0.007716214121761416,
+     "upper": 0.011762427538090604
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.003585835948005378,
+     "lower": 0.0022880930968329216,
+     "upper": 0.004951748549477317
+    },
+    {
+     "guard": "avail",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "width_median",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.8296094657375144,
+     "lower": 1.7691876750700282,
+     "upper": 1.891203703703704
+    },
+    {
+     "guard": "width_median",
+     "cell": "B2",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.7717717717717718,
+     "lower": 1.7244623655913978,
+     "upper": 1.8201357466063348
+    },
+    {
+     "guard": "width_median",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.8400286903039198,
+     "lower": 1.7686690227940847,
+     "upper": 1.8917073170731709
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.671602787456446,
+     "lower": 0.6497631272360342,
+     "upper": 0.691395491202299
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.6678383128295254,
+     "lower": 0.6477361744147916,
+     "upper": 0.6893808548364896
+    }
+   ],
+   "b2_fin_cov_point": 0.5691188296023449,
+   "all_guards_pass": false,
+   "eligible": false,
+   "wells": {
+    "R0": 500,
+    "B2": 500,
+    "B3": 500
+   }
+  },
+  "C1": {
+   "guards": [
+    {
+     "guard": "fin_cov",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.32100699346263273,
+     "lower": -0.34647341182895036,
+     "upper": -0.29554868147326274
+    },
+    {
+     "guard": "fin_cov",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.34216787341055555,
+     "lower": -0.368995182522466,
+     "upper": -0.31609257747834424
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.003127181348596908,
+     "lower": -0.00438299003303066,
+     "upper": -0.0018499171511239477
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.003048665821161034,
+     "lower": -0.004313540820879663,
+     "upper": -0.001786744922990019
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.04205502945343376,
+     "lower": -0.04349164128250256,
+     "upper": -0.029017651273173448
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.03206334976841478,
+     "lower": -0.04105696007324577,
+     "upper": -0.01818495597695154
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.9957575123823359,
+     "lower": 0.8557759452155763,
+     "upper": 1.1422668142866896
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.0122356925450475,
+     "lower": 0.8684506121751815,
+     "upper": 1.156526262531044
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B2",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.2365165915075551,
+     "lower": 0.19763566027639637,
+     "upper": 0.27531094764135294
+    },
+    {
+     "guard": "fin_share",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.003728282752963996,
+     "lower": 0.00238304464744626,
+     "upper": 0.005071560281185849
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.009842666467824945,
+     "lower": 0.007913186349200517,
+     "upper": 0.011955008942663457
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0036605408635888292,
+     "lower": 0.0023797421650556057,
+     "upper": 0.004943960849357429
+    },
+    {
+     "guard": "avail",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "width_median",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 1.0550213675213675,
+     "lower": 1.0319349962207105,
+     "upper": 1.082520325203252
+    },
+    {
+     "guard": "width_median",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.9437878787878788,
+     "lower": 0.9198469631755142,
+     "upper": 0.9604331107063347
+    },
+    {
+     "guard": "width_median",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 1.0471901356802347,
+     "lower": 1.029720053666683,
+     "upper": 1.0895238095238096
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.5396341463414634,
+     "lower": 0.5158251402022667,
+     "upper": 0.5638020833333334
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.5173473869126043,
+     "lower": 0.4918768000952116,
+     "upper": 0.5442094321804549
+    }
+   ],
+   "b2_fin_cov_point": 0.12717053460422711,
+   "all_guards_pass": false,
+   "eligible": false,
+   "wells": {
+    "R0": 500,
+    "B2": 500,
+    "B3": 500
+   }
+  },
+  "C2": {
+   "guards": [
+    {
+     "guard": "fin_cov",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.1480025588728323,
+     "lower": -0.16807693757193398,
+     "upper": -0.12756541219768694
+    },
+    {
+     "guard": "fin_cov",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.14503744768308813,
+     "lower": -0.16419883666080504,
+     "upper": -0.12490071642121041
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0015689716991629243,
+     "lower": 0.0009393031333500891,
+     "upper": 0.0022147829094776245
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.001597887126991937,
+     "lower": 0.0009442233947607238,
+     "upper": 0.002300145330521075
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.01006636343300276,
+     "lower": 0.008429019839731142,
+     "upper": 0.011920621332046287
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.011803376662184367,
+     "lower": 0.00993228227103847,
+     "upper": 0.013758724625386404
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.598313433711736,
+     "lower": 0.5174494958949624,
+     "upper": 0.6895341426102205
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.552513801106586,
+     "lower": 0.4765496968667311,
+     "upper": 0.6361107855770431
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.5083095497492307,
+     "lower": -0.5268793767284031,
+     "upper": -0.48911745323667677
+    },
+    {
+     "guard": "fin_share",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0006710908955335215,
+     "lower": 0.0,
+     "upper": 0.0013670538891996829
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.00022369696517784976,
+     "lower": -0.0007359787180867397,
+     "upper": 0.0011437984064403925
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.00022411474675032572,
+     "lower": -0.0005152363257407143,
+     "upper": 0.0009560689138009599
+    },
+    {
+     "guard": "avail",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "width_median",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.690963969062441,
+     "lower": 1.6494949494949498,
+     "upper": 1.7175925925925926
+    },
+    {
+     "guard": "width_median",
+     "cell": "B2",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.7291666666666667,
+     "lower": 1.6654244854721552,
+     "upper": 1.761904761904762
+    },
+    {
+     "guard": "width_median",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": 1.7016512527876166,
+     "lower": 1.6639743589743587,
+     "upper": 1.7449084249084252
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.7126385809312639,
+     "lower": 0.6926429535774122,
+     "upper": 0.7333985820358353
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.7144778126400717,
+     "lower": 0.6952780546345829,
+     "upper": 0.7349626153356665
+    }
+   ],
+   "b2_fin_cov_point": 0.5757584976629698,
+   "all_guards_pass": false,
+   "eligible": false,
+   "wells": {
+    "R0": 500,
+    "B2": 500,
+    "B3": 500
+   }
+  },
+  "C3": {
+   "guards": [
+    {
+     "guard": "fin_cov",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.09384096178896484,
+     "lower": -0.10718891237757361,
+     "upper": -0.08108146300657199
+    },
+    {
+     "guard": "fin_cov",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": -0.09763185225141091,
+     "lower": -0.11064936861397559,
+     "upper": -0.0840918389153063
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0009803679314051017,
+     "lower": 0.0005285666209659756,
+     "upper": 0.0014671326492865732
+    },
+    {
+     "guard": "opn_cov",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0008858868711363321,
+     "lower": 0.0004574295788091876,
+     "upper": 0.0013433728371671058
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0035045857877861464,
+     "lower": 0.00269285733643118,
+     "upper": 0.004424795640510948
+    },
+    {
+     "guard": "q10_absdev",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0044075900194232714,
+     "lower": 0.0033846735552467027,
+     "upper": 0.005482142931980587
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "R0",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.307554576601766,
+     "lower": 0.25030035375363324,
+     "upper": 0.3721891390721802
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B3",
+     "status": "fail",
+     "fragile": false,
+     "point": 0.3003357541322045,
+     "lower": 0.24417302644133398,
+     "upper": 0.3594853623698535
+    },
+    {
+     "guard": "is_ratio",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": -0.17028613363421685,
+     "lower": -0.18455981751282693,
+     "upper": -0.15656971928211738
+    },
+    {
+     "guard": "fin_share",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 7.456565505928325e-05,
+     "lower": -0.0003780532576140194,
+     "upper": 0.0005797773863365774
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.001118484825889221,
+     "lower": 0.0005073469673790613,
+     "upper": 0.0017753453138638726
+    },
+    {
+     "guard": "fin_share",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.00014940983116690232,
+     "lower": -0.0003641488873418127,
+     "upper": 0.0006623052645366237
+    },
+    {
+     "guard": "avail",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "avail",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "guard": "width_median",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 1.1229166666666668,
+     "lower": 1.0829365079365079,
+     "upper": 1.1428571428571428
+    },
+    {
+     "guard": "width_median",
+     "cell": "B2",
+     "status": "pass",
+     "fragile": false,
+     "point": 1.0,
+     "lower": 1.0,
+     "upper": 1.0
+    },
+    {
+     "guard": "width_median",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 1.1116666666666666,
+     "lower": 1.0833333333333333,
+     "upper": 1.1537037037037037
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "R0",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.7668001780151313,
+     "lower": 0.7489043040235186,
+     "upper": 0.7836083460313757
+    },
+    {
+     "guard": "fin_cov_c",
+     "cell": "B3",
+     "status": "pass",
+     "fragile": false,
+     "point": 0.7618834080717489,
+     "lower": 0.744207890926641,
+     "upper": 0.7797726511567412
+    }
+   ],
+   "b2_fin_cov_point": 0.11767211763089185,
+   "all_guards_pass": false,
+   "eligible": false,
+   "wells": {
+    "R0": 500,
+    "B2": 500,
+    "B3": 500
+   }
+  }
+ },
+ "selected": null
+}

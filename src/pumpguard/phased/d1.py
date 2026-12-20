@@ -52,6 +52,9 @@ from ..twin.advisor import DegradationBelief, WorkoverAdvisor
 from ..twin.phde import PhdeEngine
 
 __all__ = [
+    "FROZEN_VARIANT",
+    "D1Variant",
+    "validation_scores",
     "D1_STREAM",
     "FORMS",
     "N_REDRAW",
@@ -313,9 +316,75 @@ class D1Mixture:
     weights: dict[str, float]
     counts: dict[str, int]
     log_fail: float
+    weight_source: str = "aicc"
 
     def surviving(self) -> list[FormFit]:
-        return [f for f in self.fits if f.ok]
+        return [f for f in self.fits if f.ok and f.form in self.counts]
+
+
+@dataclass(frozen=True)
+class D1Variant:
+    """A D1 redesign candidate (development; PD-G0b follow-up, owner 2026-12-19). The
+    frozen Freeze 1 D1 is ``D1Variant("frozen", "aicc", False)``.
+
+    * ``weights="validation"``: forms are weighted by their out-of-sample predictive score
+      instead of AICc. The first ``ceil(VAL_FIT_SHARE n)`` observations since onset are fitted
+      (the same three forms, the same rules), the remaining ones are scored by their Gaussian
+      log predictive density N(y; y_hat, s2 / w + J Sigma J'), and the weights are the
+      softmax of those scores over forms that survive both the validation fit and the full
+      fit. Particles are drawn from the full-data fits as in the frozen D1. Fallback to AICc
+      (recorded) when fewer than ``VAL_MIN_FIT`` fit or ``VAL_MIN_SCORE`` scored
+      observations exist, or no surviving form has a finite score.
+    * ``base_for_exp=True``: the particles allocated to F-exp keep the frozen advisor's own
+      (BASE) failure day and mode instead of a D1 F-exp bearing day, so the exponential
+      component is the engine's model.
+    """
+
+    name: str
+    weights: str = "aicc"
+    base_for_exp: bool = False
+    burn_in_days: int = 0
+
+
+FROZEN_VARIANT = D1Variant("frozen")
+VAL_FIT_SHARE = 2.0 / 3.0
+VAL_MIN_FIT = MIN_OBS
+VAL_MIN_SCORE = 3
+
+
+def _predict(fit: FormFit, tau: np.ndarray, tau1: float) -> tuple[np.ndarray, np.ndarray]:
+    """Predicted log damage and the variance of the fitted mean at tau."""
+    yhat = log_damage(fit.form, fit.theta, tau, tau1)
+    if fit.form == "F-pow":
+        if not np.all(np.isfinite(yhat)):
+            return yhat, np.full(tau.shape, np.inf)
+        j = pow_jacobian(fit.theta, tau, tau1)
+    else:
+        j = np.column_stack([np.ones_like(tau), tau] + ([tau**2] if fit.form == "F-quad" else []))
+    return yhat, np.einsum("ij,jk,ik->i", j, fit.cov, j)
+
+
+def validation_scores(
+    tau: np.ndarray, y: np.ndarray, w: np.ndarray, ell_bounds: tuple[float, float]
+) -> dict[str, float] | None:
+    """Out-of-sample log predictive density per form, or None (AICc fallback)."""
+    n = y.size
+    n_fit = math.ceil(VAL_FIT_SHARE * n)
+    if n_fit < VAL_MIN_FIT or n - n_fit < VAL_MIN_SCORE:
+        return None
+    fits = fit_forms(tau[:n_fit], y[:n_fit], w[:n_fit], ell_bounds)
+    tv, yv, wv = tau[n_fit:], y[n_fit:], w[n_fit:]
+    out: dict[str, float] = {}
+    for f in fits:
+        if not f.ok:
+            continue
+        s2 = max(f.rss, n_fit * RSS_FLOOR) / (n_fit - f.p)
+        yhat, vmean = _predict(f, tv, float(tau[0]))
+        var = s2 / wv + vmean
+        if not (np.all(np.isfinite(yhat)) and np.all(np.isfinite(var)) and np.all(var > 0)):
+            continue
+        out[f.form] = float(np.sum(-0.5 * np.log(2 * math.pi * var) - 0.5 * (yv - yhat) ** 2 / var))
+    return out or None
 
 
 def fit_mixture(
@@ -325,12 +394,13 @@ def fit_mixture(
     floor: float,
     failure_severity: float,
     n_particles: int,
+    variant: D1Variant = FROZEN_VARIANT,
 ) -> tuple[D1Mixture | None, str]:
     """The D1 mixture from observations (day, damage, sd) on assessment day ``day``.
 
     Returns (None, reason) when D1 is ineligible on the data (fewer than 7 observations
     since onset, or no surviving form)."""
-    pts = [o for o in obs if onset_day <= o[0] <= day]
+    pts = [o for o in obs if onset_day + variant.burn_in_days <= o[0] <= day]
     if len(pts) < MIN_OBS:
         return None, "few_observations"
     t = np.array([o[0] for o in pts], dtype=np.float64)
@@ -346,7 +416,20 @@ def fit_mixture(
     ok = [f for f in fits if f.ok]
     if not ok:
         return None, "no_form"
+    weight_source = "aicc"
     wts = akaike_weights([f.aicc for f in ok])
+    if variant.weights == "validation":
+        sc = validation_scores(tau, y, w, (math.log(floor), math.log(failure_severity)))
+        both = [f for f in ok if sc is not None and f.form in sc]
+        if both:
+            assert sc is not None
+            ok = both
+            v = np.array([sc[f.form] for f in ok])
+            e = np.exp(v - v.max())
+            wts = e / e.sum()
+            weight_source = "validation"
+        else:
+            weight_source = "aicc_fallback"
     counts = allocate_particles(wts, n_particles)
     return (
         D1Mixture(
@@ -359,6 +442,7 @@ def fit_mixture(
             weights={f.form: float(x) for f, x in zip(ok, wts, strict=True)},
             counts={f.form: int(c) for f, c in zip(ok, counts, strict=True)},
             log_fail=math.log(failure_severity),
+            weight_source=weight_source,
         ),
         "eligible",
     )
@@ -454,8 +538,9 @@ class D1Recorder:
     """Accumulates every vibration observation the engine records (the engine itself keeps
     only a 45-day window). Call :meth:`update` once per day after ``PhdeEngine.step``."""
 
-    def __init__(self) -> None:
+    def __init__(self, variant: D1Variant = FROZEN_VARIANT) -> None:
         self.obs: list[tuple[int, float, float]] = []
+        self.variant = variant
 
     def update(self, ph: PhdeEngine, day: int) -> None:
         v = ph._vib
@@ -478,6 +563,7 @@ class D1Recorder:
             ph.detection_limit / 2,
             ph.prior.failure_severity,
             n_particles,
+            self.variant,
         )
 
 
@@ -489,6 +575,7 @@ class D1Advisor(WorkoverAdvisor):
     with ``mixture=None`` the frozen method runs unchanged (BASE fallback)."""
 
     mixture: D1Mixture | None = None
+    variant: D1Variant = FROZEN_VARIANT
     last_draws: D1Draws | None = None
     last_trip: np.ndarray | None = None
     last_base_first: np.ndarray | None = None
@@ -503,7 +590,7 @@ class D1Advisor(WorkoverAdvisor):
         if not isinstance(est, DegradationBelief):
             est = DegradationBelief.from_estimate(est)
         state = rng.bit_generator.state
-        lost, base_first, _ = super().sample_futures_with_modes(est, rng)
+        lost, base_first, base_mode = super().sample_futures_with_modes(est, rng)
         # Replay the hydraulic draws (the first two normal vectors of stream 17).
         replay = np.random.Generator(type(rng.bit_generator)())
         replay.bit_generator.state = state
@@ -521,6 +608,10 @@ class D1Advisor(WorkoverAdvisor):
             raise RuntimeError("D1 particle allocation does not match n_particles")
         first = np.minimum(trip_day, bear_day)
         mode = np.where(first <= horizon, np.where(bear_day <= trip_day, 1, 0), -1)
+        if self.variant.base_for_exp:
+            k = mix.counts.get("F-exp", 0)  # F-exp particles come first (form order)
+            first[:k] = base_first[:k]
+            mode[:k] = base_mode[:k]
         self.last_draws = draws
         self.last_trip = trip_day
         self.last_base_first = base_first

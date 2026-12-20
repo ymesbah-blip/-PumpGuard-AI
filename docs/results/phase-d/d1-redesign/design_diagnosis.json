@@ -1,0 +1,290 @@
+{
+ "R0": {
+  "wells": 500,
+  "wells_with_event": 500,
+  "causes": {
+   "F1": 457,
+   "F2": 43
+  },
+  "assessments": 13411,
+  "eligible": 2389,
+  "reasons": {
+   "not_detected_trend": 11022,
+   "eligible": 2389
+  },
+  "eligible_with_outcome": 2389,
+  "pos_base": {
+   "in": 2056,
+   "below": 189,
+   "above": 144
+  },
+  "pos_d1": {
+   "in": 1596,
+   "below": 262,
+   "above": 531
+  },
+  "jointly_finite_with_outcome": 2074,
+  "median_width_ratio_eligible": 1.7142857142857142,
+  "median_q10_shift_d1_minus_base": -4.0,
+  "median_q90_shift_d1_minus_base": 0.0,
+  "share_eligible_with_day0_particles": 0.02971954792800335,
+  "mean_day0_fraction": 0.005667643365424864,
+  "mean_weights": {
+   "F-exp": 0.515,
+   "F-quad": 0.282,
+   "F-pow": 0.202
+  },
+  "dominant_form": {
+   "F-exp": 1433,
+   "F-pow": 221,
+   "F-quad": 735
+  },
+  "bearing_share_particles_d1_vs_base": [
+   0.956,
+   0.955
+  ],
+  "invalid_after_clip_total": 60,
+  "clipped_total": 162,
+  "by_dominant_form": {
+   "F-exp": {
+    "n": 1143,
+    "width_ratio_median": 1.23,
+    "d1_in": 0.777,
+    "base_in": 0.877,
+    "n_outcome": 1143
+   },
+   "F-quad": {
+    "n": 710,
+    "width_ratio_median": 2.0,
+    "d1_in": 0.473,
+    "base_in": 0.846,
+    "n_outcome": 710
+   },
+   "F-pow": {
+    "n": 221,
+    "width_ratio_median": 2.9,
+    "d1_in": 0.602,
+    "base_in": 0.774,
+    "n_outcome": 221
+   }
+  },
+  "by_series_length": {
+   "short": {
+    "n_obs_range": [
+     7,
+     39
+    ],
+    "w_pow": 0.063,
+    "w_quad": 0.116
+   },
+   "mid": {
+    "n_obs_range": [
+     40,
+     74
+    ],
+    "w_pow": 0.241,
+    "w_quad": 0.287
+   },
+   "long": {
+    "n_obs_range": [
+     75,
+     194
+    ],
+    "w_pow": 0.304,
+    "w_quad": 0.446
+   }
+  }
+ },
+ "B2": {
+  "wells": 500,
+  "wells_with_event": 500,
+  "causes": {
+   "F1": 457,
+   "F2": 43
+  },
+  "assessments": 13411,
+  "eligible": 2388,
+  "reasons": {
+   "not_detected_trend": 11023,
+   "eligible": 2388
+  },
+  "eligible_with_outcome": 2388,
+  "pos_base": {
+   "in": 356,
+   "below": 2031,
+   "above": 1
+  },
+  "pos_d1": {
+   "below": 701,
+   "in": 1525,
+   "above": 162
+  },
+  "jointly_finite_with_outcome": 1712,
+  "median_width_ratio_eligible": 1.8,
+  "median_q10_shift_d1_minus_base": -21.0,
+  "median_q90_shift_d1_minus_base": -9.0,
+  "share_eligible_with_day0_particles": 0.036013400335008376,
+  "mean_day0_fraction": 0.004412339475153545,
+  "mean_weights": {
+   "F-exp": 0.449,
+   "F-quad": 0.24,
+   "F-pow": 0.311
+  },
+  "dominant_form": {
+   "F-exp": 1201,
+   "F-pow": 780,
+   "F-quad": 407
+  },
+  "bearing_share_particles_d1_vs_base": [
+   0.9,
+   0.89
+  ],
+  "invalid_after_clip_total": 249,
+  "clipped_total": 511,
+  "by_dominant_form": {
+   "F-exp": {
+    "n": 574,
+    "width_ratio_median": 0.99,
+    "d1_in": 0.404,
+    "base_in": 0.12,
+    "n_outcome": 574
+   },
+   "F-quad": {
+    "n": 358,
+    "width_ratio_median": 2.0,
+    "d1_in": 0.749,
+    "base_in": 0.017,
+    "n_outcome": 358
+   },
+   "F-pow": {
+    "n": 780,
+    "width_ratio_median": 2.23,
+    "d1_in": 0.824,
+    "base_in": 0.001,
+    "n_outcome": 780
+   }
+  },
+  "by_series_length": {
+   "short": {
+    "n_obs_range": [
+     7,
+     39
+    ],
+    "w_pow": 0.038,
+    "w_quad": 0.133
+   },
+   "mid": {
+    "n_obs_range": [
+     40,
+     74
+    ],
+    "w_pow": 0.312,
+    "w_quad": 0.258
+   },
+   "long": {
+    "n_obs_range": [
+     75,
+     194
+    ],
+    "w_pow": 0.585,
+    "w_quad": 0.329
+   }
+  }
+ },
+ "B3": {
+  "wells": 500,
+  "wells_with_event": 500,
+  "causes": {
+   "F1": 461,
+   "F2": 39
+  },
+  "assessments": 13386,
+  "eligible": 2364,
+  "reasons": {
+   "not_detected_trend": 11022,
+   "eligible": 2364
+  },
+  "eligible_with_outcome": 2364,
+  "pos_base": {
+   "in": 2030,
+   "below": 219,
+   "above": 115
+  },
+  "pos_d1": {
+   "in": 1567,
+   "below": 272,
+   "above": 525
+  },
+  "jointly_finite_with_outcome": 2056,
+  "median_width_ratio_eligible": 1.75,
+  "median_q10_shift_d1_minus_base": -4.0,
+  "median_q90_shift_d1_minus_base": 0.0,
+  "share_eligible_with_day0_particles": 0.030879864636209814,
+  "mean_day0_fraction": 0.006617315284827976,
+  "mean_weights": {
+   "F-exp": 0.508,
+   "F-quad": 0.286,
+   "F-pow": 0.206
+  },
+  "dominant_form": {
+   "F-exp": 1389,
+   "F-pow": 223,
+   "F-quad": 752
+  },
+  "bearing_share_particles_d1_vs_base": [
+   0.957,
+   0.955
+  ],
+  "invalid_after_clip_total": 73,
+  "clipped_total": 164,
+  "by_dominant_form": {
+   "F-exp": {
+    "n": 1103,
+    "width_ratio_median": 1.25,
+    "d1_in": 0.765,
+    "base_in": 0.869,
+    "n_outcome": 1103
+   },
+   "F-quad": {
+    "n": 730,
+    "width_ratio_median": 2.0,
+    "d1_in": 0.49,
+    "base_in": 0.844,
+    "n_outcome": 730
+   },
+   "F-pow": {
+    "n": 223,
+    "width_ratio_median": 3.0,
+    "d1_in": 0.601,
+    "base_in": 0.812,
+    "n_outcome": 223
+   }
+  },
+  "by_series_length": {
+   "short": {
+    "n_obs_range": [
+     7,
+     39
+    ],
+    "w_pow": 0.064,
+    "w_quad": 0.117
+   },
+   "mid": {
+    "n_obs_range": [
+     40,
+     73
+    ],
+    "w_pow": 0.245,
+    "w_quad": 0.292
+   },
+   "long": {
+    "n_obs_range": [
+     74,
+     194
+    ],
+    "w_pow": 0.313,
+    "w_quad": 0.454
+   }
+  }
+ }
+}
