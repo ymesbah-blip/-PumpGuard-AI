@@ -2,12 +2,10 @@
 
 ## Supported versions
 
-PumpGuard AI is a pre-alpha research prototype. Only the latest release receives fixes.
-
-| Version | Supported |
-|---------|-----------|
-| 0.3.x   | ✅        |
-| < 0.3   | ❌        |
+PumpGuard AI is a pre-alpha research prototype. Only the latest published release receives
+security fixes; older releases do not. The published releases are listed on the
+[Releases page](https://github.com/ymesbah-blip/-PumpGuard-AI/releases). A version that is only
+tagged or named in the changelog is not a published release.
 
 ## Reporting a vulnerability
 

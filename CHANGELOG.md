@@ -19,6 +19,7 @@ All notable changes are documented here. The format follows
 - New tests for the Phase C identifiability ranks, Fisher information and profiles (against the
   committed PC-G2 record), the timeline validator's command line, the candidate settings and
   offset fit, and packaging consistency. The coverage floor rises from 85 % to 90 %.
+- `SECURITY.md`: the latest published release is the supported one (the table still named 0.3.x).
 - No scientific code, default, registered file or result is changed.
 
 ### v0.7 Phase D: D2-a developed and stopped by its single development run (D-63, Decided)
