@@ -10,10 +10,17 @@ The single development run stopped D2 under the pre-fixed rule **S-4**: the R0 w
 failed. Under the rules fixed before the run, D2 is not carried further, and there is no
 retuning, no replacement wells and no rerun.
 
-That run's alert, detection, delay and failure-flag guards were **uninformative**. Both arms
-behaved identically: no wear alert in any well, every detection-eligible well missed, every
-well flagged. §6 shows this came from a defect in the run's reference-speed preprocessing
-(P-2(a)), not from the frozen alert rule. It does not change the S-4 conclusion.
+**The run had a setup defect that limits its validity.** The run's reference-speed
+preprocessing (P-2(a)) latched a PHDE sensor flag in both arms. That altered BASE itself, so
+the run was **not a clean comparison of D2-a against BASE**. The effects:
+- The alert, detection, delay and failure-flag guards were uninformative. Both arms behaved
+  identically: no wear alert in any well, every detection-eligible well missed, every well
+  flagged.
+- The MAE and coverage comparisons were made against an altered BASE.
+
+The frozen alert rule is not at fault (§6). S-4 was triggered under the pre-fixed rules, and
+the stop stands. The indication that it would also hold against an unaltered BASE rests on
+two fixture wells only (§6).
 
 ## 2. What D2-a is
 
@@ -124,8 +131,9 @@ Summary: [`../results/phase-d/d2a-dev-run/e1w_summary.json`](../results/phase-d/
 - On every fallback day, D2A's level and SD equalled BASE's exactly.
 - Coverage on identified days only: P2 0.953, R0 0.949.
 
-**Descriptive only**
-- P2 wear MAE: D2A − BASE = −0.0346 (bounds −0.0377 to −0.0315).
+**Descriptive only, and unreliable**
+- P2 wear MAE: D2A − BASE = −0.0346 (bounds −0.0377 to −0.0315). This was measured against
+  the altered BASE (§6), so it is not a valid estimate of D2-a's benefit over BASE.
 - In R0, where BASE has no curve mismatch, D2-a's larger SD (about 0.004 against 0.0015)
   costs MAE.
 
@@ -165,15 +173,34 @@ Summary: [`../results/phase-d/d2a-dev-run/e1w_summary.json`](../results/phase-d/
 | P2-101 | D4, no normalisation | none | 335 | 0 | 0.01982 |
 
 **Assessment**
-- **The frozen alert rule behaved as specified. It is not the defect.** The defect is the
-  run's P-2(a) preprocessing. It normalised the gauge readings that PHDE also checks against
-  a speed-independent well model. Neither the plan nor the tests checked the sensor-check
-  path at stepped speeds. It affected both arms equally.
-- **Effect on the S-4 stop.** The latched flag degraded BASE's wear on the fixture (R0 MAE
-  0.00129 → 0.00179). D2-a's own estimate uses raw readings and is unaffected. Without the
-  defect BASE would most likely be better still, so the R0 MAE deficit would grow, not shrink;
-  the stop stands. For P2, the flag's effect on BASE (about +0.0005) is small next to the
-  −0.035 difference.
+- **The frozen alert rule behaved as specified. It is not the defect.** The defect is a
+  setup defect in the run: its P-2(a) preprocessing normalised the gauge readings that PHDE
+  also checks against a speed-independent well model.
+- **It altered BASE itself.** On the R0 fixture well, BASE's wear MAE went from 0.00129 to
+  0.00179, and every PHDE output on flagged days changed. So the run is not a clean
+  D2-a-versus-BASE comparison, and this limits the validity of the run as a whole, not only
+  of the alert guards.
+- **S-4.** It was triggered under the pre-fixed rules, and the stop stands as a procedural
+  outcome. Whether the R0 MAE guard would also fail against an unaltered BASE is
+  **indicative only, from n = 2 fixture wells** (one R0, one P2):
+  - The R0 fixture suggests BASE would be better without the defect (0.00129 against 0.00179).
+  - D2-a's own estimate uses raw readings and is unaffected by the flag.
+  - The R0 deficit would therefore likely grow rather than shrink. This was not established
+    on the run's wells.
+- **P2 benefit.** The descriptive P2 MAE difference (−0.035) was measured against the altered
+  BASE and is **unreliable**. The P2 fixture shows only a small BASE change (0.01965 →
+  0.02011), but one well cannot bound the effect across 200.
+- **Why the pre-run checks missed it.** Several gaps lined up:
+  - The identity tests covered constant-speed wells, where preprocessing is the identity.
+  - The D4 tests used a fixture whose commissioning readings were already consistent with
+    the well model (noise-free map readings at the nominal point).
+  - The fallback tests compared D2A with BASE under the *same* preprocessing, so a change
+    common to both arms could not show.
+  - No test or plan item checked PHDE's sensor flags, credible-day counts or alert counts
+    on stepped commissioning days. No smoke run of BASE on a D4 well compared it with the
+    same well at constant speed.
+  - The P-2(a) design note (plan v1, P-2) considered PHDE's hydraulic history, but not its
+    well-model sensor check.
 - **Earlier results are unaffected.** Preprocessing exists only when `speeds` is passed,
   which no earlier Phase C or Phase D run did. With constant speed it is the identity (tested
   byte for byte), and the plain fixtures show no flags. PC-G3, PC-G4, the Phase D planning

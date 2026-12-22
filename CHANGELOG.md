@@ -15,8 +15,9 @@ All notable changes are documented here. The format follows
   `records.generate_d4_well` / `d2a_dev_record`, development evaluator `pumpguard.phased.d2a_eval`.
   Scripts `scripts/phased/d2a_*.py`; tests `tests/test_phased_d2a*.py`. No default changed.
 - The single development run (P2/R0 wells 200–399) triggered stop rule S-4 (R0 wear MAE guard);
-  D2 stops. Its alert-based guards were uninformative because the run's preprocessing latched a
-  PHDE sensor flag in both arms (earlier results unaffected). Report:
+  D2 stops. A setup defect limits the run's validity: its reference-speed preprocessing latched a
+  PHDE sensor flag in both arms, altering BASE itself, so the alert-based guards were
+  uninformative and the P2 MAE difference is unreliable (earlier results unaffected). Report:
   `docs/research/v07-phase-d-d2a-development.md`. Synthetic E1/E2 only.
 
 ### v0.7 Phase D: D1 redesign stopped at the design stage (D-62; development wells only)
