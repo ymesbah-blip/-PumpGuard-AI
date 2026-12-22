@@ -10,10 +10,13 @@ is a statement of how the project treats third-party data, not legal advice.
 
 The source code, tests, scripts, examples and the project's own documentation
 are licensed under the MIT License (see LICENSE), except for the material listed
-in section 2.
+in sections 2, 6 and 7.
 
 The MIT License does not cover any third-party dataset, and it does not cover
 results derived from the Paderborn data described below.
+
+This file is also shipped in the Python package. The paths it names are paths in
+the repository; the package holds only src/pumpguard/.
 
 
 2. Results derived from the Paderborn KAt bearing data: CC BY-NC 4.0
@@ -46,10 +49,15 @@ At the time of writing, these files are:
                                         amendment 2 section 9.4 diagnostic and
                                         the C0 threshold check)
 
+The one folder in that tree that is not derived from Paderborn measurements is
+docs/results/paderborn-real3-v0.5/synthetic/ (gates G4 and G5): those runs use
+only generated signals, so it is the project's own MIT-licensed material.
+
 The real3 numbers quoted in README.md, CHANGELOG.md, ROADMAP.md,
-docs/leakage-experiment.md, docs/model-cards/, docs/protocol/ (for example the
-frozen R0 reference value), docs/research/ and docs/releases/v0.5.0.md come from the
-same results and carry the same attribution.
+docs/leakage-experiment.md, docs/v05-real-data-prechecks.md, docs/model-cards/,
+docs/protocol/ (for example the frozen R0 reference value), docs/research/,
+docs/releases/v0.5.0.md and the protocol checks in scripts/protocol/ and tests/
+come from the same results and carry the same attribution.
 
 The same rule applies to any later result, report or figure computed from
 Paderborn files (for example a v0.5 band-selection run): it is CC BY-NC 4.0
@@ -113,3 +121,17 @@ MIT-licensed material, and the project grants no licence for them. The data
 sheet and its performance curves are not copied, digitised or redistributed.
 Product names and trademarks belong to their owners, who do not endorse
 PumpGuard AI. The values are not a validation on this pump. See decision D-59.
+
+
+7. Bundled third-party software: three.js (MIT)
+-----------------------------------------------
+
+web/vendor/three.bundle.min.js is a minified bundle of three.js r187 and its
+OrbitControls add-on. Copyright 2010-2026 three.js authors, MIT License; the full
+licence text is in web/vendor/three.LICENSE and must stay next to the bundle. The
+copyright is the three.js authors', not this project's. The bundle is used by the
+3D viewer only and is not part of the Python package.
+
+No other third-party code is stored in this repository. NumPy, pandas, SciPy,
+Matplotlib and the optional scikit-learn are installed separately by the user's
+package manager, each under its own licence.
