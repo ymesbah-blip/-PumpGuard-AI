@@ -1,0 +1,313 @@
+{
+ "cpu_s": 409.2204293660001,
+ "d4": {
+  "P2": {
+   "kept_reference_days": 0,
+   "stepped": 3600
+  },
+  "R0": {
+   "kept_reference_days": 0,
+   "stepped": 3600
+  }
+ },
+ "env": {
+  "numpy": "2.5.5",
+  "platform": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "scipy": "1.18.1"
+ },
+ "evaluation": {
+  "cells": {
+   "P2": {
+    "alert_diff_fallback": 0,
+    "alert_diff_identified": 0,
+    "alert_diff_missing": 0,
+    "covered_identified": 65341,
+    "fallback": 3696,
+    "fallback_days_level_sd_differ": 0,
+    "fallback_days_level_sd_equal": 3696,
+    "fallback_reasons": {
+     "IC-1": 553,
+     "IC-5": 1955,
+     "window": 1188
+    },
+    "identified": 68596,
+    "missing_b": 553,
+    "missing_c": 553,
+    "missing_numerical": 0,
+    "not_valid_wells": {},
+    "op_days": 72292,
+    "rates": {
+     "coverage_identified_days": 0.9525482535424806,
+     "fallback": 0.05112598904443092,
+     "identified": 0.9488740109555691,
+     "missing_b": 0.007649532451723565,
+     "missing_c": 0.007649532451723565,
+     "missing_numerical": 0.0
+    },
+    "wells": 200,
+    "wells_alert_starts_differ": 0,
+    "wells_any_fallback": 200,
+    "wells_numerical_failure": 0
+   },
+   "R0": {
+    "alert_diff_fallback": 0,
+    "alert_diff_identified": 0,
+    "alert_diff_missing": 0,
+    "covered_identified": 63683,
+    "fallback": 5201,
+    "fallback_days_level_sd_differ": 0,
+    "fallback_days_level_sd_equal": 5201,
+    "fallback_reasons": {
+     "IC-1": 633,
+     "IC-2": 1520,
+     "IC-5": 1884,
+     "window": 1164
+    },
+    "identified": 67091,
+    "missing_b": 633,
+    "missing_c": 633,
+    "missing_numerical": 0,
+    "not_valid_wells": {},
+    "op_days": 72292,
+    "rates": {
+     "coverage_identified_days": 0.9492033208627089,
+     "fallback": 0.07194433685608366,
+     "identified": 0.9280556631439163,
+     "missing_b": 0.008756155591213413,
+     "missing_c": 0.008756155591213413,
+     "missing_numerical": 0.0
+    },
+    "wells": 200,
+    "wells_alert_starts_differ": 0,
+    "wells_any_fallback": 200,
+    "wells_numerical_failure": 0
+   }
+  },
+  "descriptive": {
+   "p2_mae_difference": {
+    "lower_95": -0.03766628512640867,
+    "note": "descriptive only; not a decision",
+    "point": -0.03461462657783902,
+    "upper_95": -0.031473204358693406
+   }
+  },
+  "guards": [
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "mae",
+    "kind": "le",
+    "lower": 0.001660839962859738,
+    "margin": 0.001,
+    "outcome": "fail",
+    "point": 0.0018503175661240673,
+    "status": "fail",
+    "undefined": 0.0,
+    "upper": 0.0020595142623682865
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "est_avail",
+    "kind": "ge",
+    "lower": 0.0,
+    "margin": -0.01,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.0
+   },
+   {
+    "cell": "P2",
+    "fragile": false,
+    "guard": "est_avail",
+    "kind": "ge",
+    "lower": 0.0,
+    "margin": -0.01,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.0
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "sd_cov",
+    "kind": "ge",
+    "lower": 0.9373333362956905,
+    "margin": 0.85,
+    "outcome": "pass",
+    "point": 0.9503481767817022,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.9628045916175133
+   },
+   {
+    "cell": "P2",
+    "fragile": false,
+    "guard": "sd_cov",
+    "kind": "ge",
+    "lower": 0.9135506835131265,
+    "margin": 0.85,
+    "outcome": "pass",
+    "point": 0.9282677483656031,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.9418868073518226
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "sd_cov",
+    "kind": "le",
+    "lower": 0.9360944324371723,
+    "margin": 0.995,
+    "outcome": "pass",
+    "point": 0.9503481767817022,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.963013413027895
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "delay",
+    "kind": "le",
+    "lower": 0.0,
+    "margin": 14.0,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.0
+   },
+   {
+    "cell": "P2",
+    "fragile": false,
+    "guard": "delay",
+    "kind": "le",
+    "lower": 0.0,
+    "margin": 14.0,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "undefined": 0.0,
+    "upper": 0.0
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "fa",
+    "hi": 0.013347160654775625,
+    "kind": "le",
+    "lo": -0.013347160654775625,
+    "margin": 0.03,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "table": [
+     0,
+     0,
+     0,
+     200
+    ]
+   },
+   {
+    "cell": "N2",
+    "guard": "fa",
+    "kind": "le",
+    "margin": 0.03,
+    "outcome": "not_evaluated"
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "ff",
+    "hi": 0.013347160654775703,
+    "kind": "le",
+    "lo": -0.013347160654775703,
+    "margin": 0.03,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "table": [
+     200,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": "R0",
+    "fragile": false,
+    "guard": "det",
+    "hi": 0.025595095258843688,
+    "kind": "ge",
+    "lo": -0.025595095258843688,
+    "margin": -0.03,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "table": [
+     0,
+     0,
+     0,
+     103
+    ]
+   },
+   {
+    "cell": "P2",
+    "fragile": false,
+    "guard": "det",
+    "hi": 0.025595095258843688,
+    "kind": "ge",
+    "lo": -0.025595095258843688,
+    "margin": -0.03,
+    "outcome": "pass",
+    "point": 0.0,
+    "status": "pass",
+    "table": [
+     0,
+     0,
+     0,
+     103
+    ]
+   }
+  ],
+  "stop": true,
+  "stop_rules": {
+   "S-2": {
+    "p2_sd_cov_lower_95": 0.9135506835131265,
+    "p2_sd_cov_point": 0.9282677483656031,
+    "triggered": false
+   },
+   "S-3": {
+    "by_cell": {
+     "P2": false,
+     "R0": false
+    },
+    "fallback_rate": {
+     "P2": 0.05112598904443092,
+     "R0": 0.07194433685608366
+    },
+    "triggered": false
+   },
+   "S-4": {
+    "failed_guards": [
+     "mae:R0"
+    ],
+    "triggered": true
+   }
+  }
+ },
+ "finished_utc": "2026-12-22T19:08:54Z",
+ "head": "982733216e76dde57e5f1a258eeef6339179626f",
+ "manifest_sha256": "2160d4f6d5ffdf53da5229f474e109dac1138a3127ba9f88a1d96294f1d65052",
+ "run_errors": [],
+ "schema": "pumpguard.phased.d2a_dev_run/1",
+ "started_utc": "2026-12-22T19:07:05Z",
+ "wall_s": 105.19693350791931
+}

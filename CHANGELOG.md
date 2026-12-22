@@ -6,6 +6,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.7 Phase D: D2-a developed and stopped by its single development run (D-63, Proposed)
+
+- `pumpguard.phased.d2a` (opt-in harness arm `option="D2A"`): curve-space commissioning-baseline
+  wear estimator with ±10 % D4 commissioning steps, corrections C-1 (flow errors-in-variables),
+  C-2 (day-zero intercept) and C-4 (local-linear current-day level), IC-1 to IC-5 with exact
+  fallback to BASE. `harness.reference_speed_measurement` (used only when `speeds` is passed),
+  `records.generate_d4_well` / `d2a_dev_record`, development evaluator `pumpguard.phased.d2a_eval`.
+  Scripts `scripts/phased/d2a_*.py`; tests `tests/test_phased_d2a*.py`. No default changed.
+- The single development run (P2/R0 wells 200–399) triggered stop rule S-4 (R0 wear MAE guard);
+  D2 stops. Its alert-based guards were uninformative because the run's preprocessing latched a
+  PHDE sensor flag in both arms (earlier results unaffected). Report:
+  `docs/research/v07-phase-d-d2a-development.md`. Synthetic E1/E2 only.
+
 ### v0.7 Phase D: D1 redesign stopped at the design stage (D-62; development wells only)
 
 - `pumpguard.phased.d1.D1Variant` (opt-in): forecast-skill (out-of-sample) form weights and/or
