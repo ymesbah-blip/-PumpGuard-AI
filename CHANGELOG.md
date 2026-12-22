@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.7 Phase D harness hardening (R-2)
+
+- `pumpguard.phased.readiness` (opt-in diagnostics): dry-run summaries, consumer-level run
+  comparison, BASE-invariance check, guard-informativeness labels (descriptive; registered
+  guard outcomes unchanged), path-consistent D-H1 fixture wear, numerical threshold-stability
+  check. Script `scripts/phased/readiness_dry_run.py` on existing fixture wells 101/102;
+  results `docs/results/phase-d/r2-readiness/`; note `docs/research/v07-phase-d-harness-hardening.md`.
+  No engine, evaluator, guard or default changed.
+
 ### v0.7 Phase D closure report (D-64, Proposed)
 
 - `docs/research/v07-phase-d-report.md`: Phase D synthesis and closure. PD-G0a v3.1 accepted,
