@@ -6,6 +6,21 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Open-source quality: licences, contributing rules, coverage, dependency pins
+
+- `NOTICE` is now shipped in the Python package (before, only `LICENSE` was). It gains the bundled
+  three.js viewer code (MIT, section 7), says that the synthetic G4/G5 runs are not derived from
+  Paderborn data, and completes the list of files that quote real3 numbers.
+- `CONTRIBUTING.md`: rules for registered runs and amendments, dependency versions, supported CI
+  platforms, and a working clone command.
+- `constraints.txt` pins the exact versions CI tests, for Python 3.10 to 3.13. A new CI job tests
+  the lowest versions `pyproject.toml` allows. The NumPy minimum rises from 1.24.0 to 1.24.1:
+  1.24.0 emits false cast warnings when pandas writes CSV files, and 5 tests failed on it.
+- New tests for the Phase C identifiability ranks, Fisher information and profiles (against the
+  committed PC-G2 record), the timeline validator's command line, the candidate settings and
+  offset fit, and packaging consistency. The coverage floor rises from 85 % to 90 %.
+- No scientific code, default, registered file or result is changed.
+
 ### v0.7 Phase D: D2-a developed and stopped by its single development run (D-63, Decided)
 
 - `pumpguard.phased.d2a` (opt-in harness arm `option="D2A"`): curve-space commissioning-baseline
