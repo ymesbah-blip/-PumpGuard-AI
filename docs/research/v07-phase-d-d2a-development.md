@@ -1,14 +1,17 @@
-# v0.7 Phase D: D2-a development and its single development run (D-63, Proposed)
+# v0.7 Phase D: D2-a development and its single development run (D-63, Decided)
 
-Status: **proposed closure record**, 2026-12-22. Synthetic E1/E2 evidence on development
+Status: **closure record, D-63 Decided** (owner 2026-12-22 20:11Z: D2 closed as stopped,
+no corrected run, retuning or replacement wells; S-4 is the procedural stop outcome and the
+scientific comparison remains inconclusive because P-2(a) altered BASE), 2026-12-22. Synthetic E1/E2 evidence on development
 fixtures and development wells only. No KEY-D, planning well, reserved evaluation well,
 registration or default change was used. D1 stays closed (D-62).
 
 ## 1. Outcome
 
 The single development run stopped D2 under the pre-fixed rule **S-4**: the R0 wear-MAE guard
-failed. Under the rules fixed before the run, D2 is not carried further, and there is no
-retuning, no replacement wells and no rerun.
+failed. S-4 is the **procedural** stop outcome. **The scientific comparison of D2-a against
+BASE remains inconclusive**, because the run's P-2(a) preprocessing altered BASE (§6). D2 is
+closed: no corrected run, no retuning, no replacement wells.
 
 **The run had a setup defect that limits its validity.** The run's reference-speed
 preprocessing (P-2(a)) latched a PHDE sensor flag in both arms. That altered BASE itself, so
@@ -86,8 +89,15 @@ wear. Entries are points passing the SD-ratio / bias / coverage bands.
 **C-2 + C-4 misses four point-rate cases.** All are at points whose current wear is below the
 wear accrued inside the window: M3 #19 (w = 0.0025) at 3e-4 and 5e-4; M3 #18 (w = 0.0058)
 and M3 #5 (w = 0.0116) at 5e-4.
-- In these cases the fixture clips earlier wear at 0, a state that no generated well can
-  reach.
+- In these cases the fixture clips the window's earlier wear at 0. In a generated well,
+  w(D) ≥ w(D) − w(D−29) always holds, so such a clipped window cannot occur there. But the
+  fixture's stated w is a current wear set independently of the path, and the generator's
+  wear law is stochastic: the accrued window wear is random (steps max(r + 0.0001·z, 0)).
+  **w ≥ 29·r is therefore not a strict reachability condition.** It is a post-hoc proxy
+  for the points where clipping is unlikely, not a boundary between possible and impossible
+  states.
+- All four failed cases stand as failures of E1-W and are kept in the archive and the
+  summary.
 - **This split was made after seeing the results.** Restricted to points with w ≥ 29·r,
   C-2 + C-4 passes all bands: 20/20, 19/19 and 18/18 points at r = 1e-4, 3e-4 and 5e-4.
 - Unrestricted, the worst bias is −0.48 SD.
@@ -134,15 +144,22 @@ Summary: [`../results/phase-d/d2a-dev-run/e1w_summary.json`](../results/phase-d/
 **Descriptive only, and unreliable**
 - P2 wear MAE: D2A − BASE = −0.0346 (bounds −0.0377 to −0.0315). This was measured against
   the altered BASE (§6), so it is not a valid estimate of D2-a's benefit over BASE.
-- In R0, where BASE has no curve mismatch, D2-a's larger SD (about 0.004 against 0.0015)
-  costs MAE.
+- In R0 (no curve mismatch), D2-a's MAE is higher than BASE's. A **possible
+  interpretation**, not established here, is D2-a's larger estimation variance: its
+  propagated SD is about 0.004 against BASE's 0.0015. The altered BASE (§6) is a further
+  reason this comparison is inconclusive.
 
 ## 6. Why no alert fired, why every eligible well was missed, and why every well was flagged
 
 **From the archived records**
 - In both arms and both cells, PHDE's sensor flag is set on day 5–17 of every well and never
   clears.
-- After that, only about 1 % of days are credible.
+- **While the flag is latched, credible days are zero.** In every well of both cells and
+  both arms, no day after the first flag day is credible, and no operational day (day ≥ 30)
+  is credible.
+- The "about 1 %" figure is credible days over **all measured days, 1 to E**: P2 808 of
+  78,092 (1.03 %), R0 795 of 78,092 (1.02 %), identical in both arms. All of these fall
+  before the flag latches (days 1–16).
 - The frozen alert rule fires only after 7 consecutive *credible* days with level − 2·SD ≥
   0.05. In BASE, a median of about 170 days per well met the level condition, but none of
   them was credible.
