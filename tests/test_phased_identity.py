@@ -26,7 +26,7 @@ PHASED = ROOT / "src" / "pumpguard" / "phased"
 FIXTURE = ROOT / "tests" / "data" / "phasec_pc_g4_frozen_baseline.json.gz"
 PHDE_DAY_KEYS = ("day", "phde_wear", "phde_wear_sd", "phde_bearing", "alert_phde", "flag_phde")
 #: Modules that see measurements only (never truth).
-ENGINE_SIDE = ("harness.py", "d1.py", "d2.py", "streams.py")
+ENGINE_SIDE = ("harness.py", "d1.py", "d2.py", "d2a.py", "streams.py")
 
 
 @pytest.fixture(scope="module")

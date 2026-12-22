@@ -10,6 +10,12 @@ Kalman benchmark is not evaluated in Phase D. With ``option=None`` every PHDE fi
   (identity test).
 * ``option="D2"`` (arm D2-C): the wear estimate and SD come from the D2 layer (:mod:`.d2`),
   and the frozen :class:`WearAlertRule` uses them. The advisor is unchanged (identity test).
+* ``option="D2A"`` (D2-a, development only): on days where the curve-space estimator
+  (:mod:`.d2a`) identifies wear, its estimate and SD replace the engine's level and SD for
+  the frozen alert rule; on every other day (commissioning, IC-1 to IC-5 failures) BASE's
+  level and SD are used unchanged (exact fallback, tested). ``speeds`` gives the commanded
+  drive speed per day (default: the site speed every day, so a constant-speed stream falls
+  back on every day by IC-1).
 
 Nothing here reads synthetic truth: the input is the measurement sequence only.
 """
@@ -29,6 +35,7 @@ from ..twin.plant import EspSite, FleetPrior, Measurement, production_table, vib
 from ..twin.validation import WearAlertRule
 from .d1 import FROZEN_VARIANT, D1Advisor, D1Recorder, D1Variant
 from .d2 import D2Layer
+from .d2a import D2aLayer
 
 __all__ = ["NUMERICAL_ERRORS", "OPTIONS", "Option", "run_phase_d"]
 
@@ -42,8 +49,8 @@ NUMERICAL_ERRORS = (
     np.linalg.LinAlgError,
 )
 
-Option = Literal["D1", "D2"]
-OPTIONS = ("D1", "D2")
+Option = Literal["D1", "D2", "D2A"]
+OPTIONS = ("D1", "D2", "D2A")
 
 
 def run_phase_d(
@@ -59,6 +66,7 @@ def run_phase_d(
     export_draws: bool = False,
     particles: bool = False,
     d1_variant: D1Variant = FROZEN_VARIANT,
+    speeds: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """PHDE and the advisor on one well's measurements, with an optional Phase D option.
 
@@ -93,6 +101,9 @@ def run_phase_d(
     credible_days: list[bool] = []
     rule = WearAlertRule()
     d2 = D2Layer() if option == "D2" else None
+    d2a = D2aLayer() if option == "D2A" else None
+    if speeds is not None and len(speeds) < len(measurements):
+        raise ValueError("speeds must give one commanded speed per measurement day")
     rec = D1Recorder(d1_variant) if option == "D1" else None
     last = measurements[-1].day if measurements and last_day is None else (last_day or 0)
     origins = set(_origins(first_origin, assess_every, last))
@@ -117,6 +128,21 @@ def run_phase_d(
                 diag_days.append([m.day, est.applied, _f(est.pi), _f(est.v0), _f(est.v1)])
         if d2 is not None and failure is not None:
             level = sd = None  # missing from the failure day on: no estimate, no alert
+        if d2a is not None and failure is None:
+            speed = float(speeds[m.day - 1]) if speeds is not None else float(site.speed_rpm)
+            try:
+                res = d2a.update(
+                    m.day, m.flow_bpd, m.intake_bar, m.discharge_bar,
+                    bool(m.running and h.valid_today), speed,
+                )  # fmt: skip
+            except NUMERICAL_ERRORS as exc:
+                failure, res = {"day": m.day, "error": repr(exc)}, None
+            if res is not None:
+                if res.identified:
+                    level, sd = res.w, res.sd
+                diag_days.append([m.day, res.identified, res.reason, _f(res.w), _f(res.sd)])
+        if d2a is not None and failure is not None:
+            level = sd = None  # missing from the failure day on, as D2
         if rec is not None and failure is None:
             rec.update(ph, m.day)
         credible = not a.flagged and a.check.in_band

@@ -394,3 +394,81 @@ def estimate_wear(
     return WearEstimate(
         w, sd_tot, sd_noise, float(np.sqrt(max(var_theta, 0.0))), xm, ic4, ic5, reasons, bias_w
     )
+
+
+# ---------------------------------------------------------------------------------------
+# Harness layer (opt-in arm "D2A"; development only)
+# ---------------------------------------------------------------------------------------
+
+#: Commissioning window (v2.1 §2, C-3): readings on days 2-29.
+COMMISSION_FIRST_DAY = 2
+COMMISSION_LAST_DAY = 29
+#: Provisional operational window for the daily estimate (trailing days, valid readings
+#: only). Not yet part of the reviewed specification; to be fixed before development wells.
+OP_WINDOW_DAYS = 30
+BPD_TO_M3S = 0.158987294928 / 86400.0
+
+
+@dataclass(frozen=True)
+class D2aDay:
+    """One day's D2-a outcome: ``w``/``sd`` when identified, else the fallback reason."""
+
+    day: int
+    identified: bool
+    reason: str | None
+    w: float | None = None
+    sd: float | None = None
+
+
+class D2aLayer:
+    """Per-well D2-a state. :meth:`update` is called once per day with that day's
+    measurement, the engine's hydraulic validity and the commanded speed. It returns a
+    :class:`D2aDay`; when ``identified`` is False the caller keeps BASE's level and SD
+    unchanged (exact fallback). Causal: day d uses commissioning readings and valid readings
+    of days <= d only."""
+
+    def __init__(self, model: CurveModel | None = None) -> None:
+        self.model = model or CurveModel.phase_c()
+        self._comm: list[tuple[float, float, float]] = []
+        self._ops: list[tuple[int, float, float, float]] = []
+        self.fit: CommissioningFit | None = None
+        self.fit_reason: str | None = None
+
+    def update(
+        self, day: int, flow_bpd: float, intake_bar: float, discharge_bar: float,
+        valid: bool, speed_rpm: float,
+    ) -> D2aDay:  # fmt: skip
+        h = float(measured_head(np.array([intake_bar]), np.array([discharge_bar]), self.model)[0])
+        q = float(flow_bpd) * BPD_TO_M3S
+        if day <= COMMISSION_LAST_DAY:
+            if day >= COMMISSION_FIRST_DAY and valid:
+                self._comm.append((float(speed_rpm), q, h))
+            if day == COMMISSION_LAST_DAY:
+                self._fit_commissioning()
+            return D2aDay(day, False, "commissioning")
+        if valid:
+            self._ops.append((day, float(speed_rpm), q, h))
+        if self.fit is None:
+            return D2aDay(day, False, self.fit_reason or "no commissioning fit")
+        if not self.fit.identified:
+            return D2aDay(day, False, ",".join(self.fit.reasons))
+        win = [o for o in self._ops if o[0] > day - OP_WINDOW_DAYS]
+        if not win:
+            return D2aDay(day, False, "no operational readings")
+        n, qq, hh = (np.array([o[i] for o in win]) for i in (1, 2, 3))
+        est = estimate_wear(self.fit, n, qq, hh, self.model, eiv_correction=True)
+        if not (np.isfinite(est.w) and np.isfinite(est.sd)):
+            return D2aDay(day, False, "non-finite estimate")
+        if not est.identified:
+            return D2aDay(day, False, ",".join(est.reasons))
+        return D2aDay(day, True, None, float(est.w), float(est.sd))
+
+    def _fit_commissioning(self) -> None:
+        if len(self._comm) < 3:
+            self.fit_reason = "IC-1"
+            return
+        n, q, h = (np.array([c[i] for c in self._comm]) for i in range(3))
+        if not ic1_excitation(n):  # IC-1 needs no fit
+            self.fit_reason = "IC-1"
+            return
+        self.fit = fit_commissioning(n, q, h, self.model, eiv_correction=True)
