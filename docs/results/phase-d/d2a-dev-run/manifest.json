@@ -1,0 +1,73 @@
+{
+ "schema": "pumpguard.phased.d2a_dev_run_manifest/1",
+ "approval": "owner 2026-12-22 18:37Z: P-1, P-2(a), P-3 and one development-only run on IDs 200-399 in P2 and R0, after items 1-7",
+ "code_commit": "982733216e76dde57e5f1a258eeef6339179626f",
+ "branch": "claude/project-thread-t1vn24",
+ "file_sha256": {
+  "src/pumpguard/phased/d2a.py": "a5278b0d174fe23906adcd2f46a1b9502824e6846b9b6a8b5aecaf52da9390f5",
+  "src/pumpguard/phased/d2a_eval.py": "5a3f3c9de00901ec404a3d12b178ac53a05a94677a265ed9c6dc5a92356c0a63",
+  "src/pumpguard/phased/harness.py": "73edd60881dac8112017b30ac93f4a6749243a0316aac4e4684028543619f74d",
+  "src/pumpguard/phased/records.py": "7f629ea4580bed9630b2aaca103ba6018e1fc2f5356e2c12e7dc915d159c8475",
+  "src/pumpguard/phased/scoring.py": "a633e0e5bc3819b9aa6e9dae6e15a6954e8142c00a63331819980dded017be0d",
+  "src/pumpguard/phased/decision.py": "6f2fd967c81c1ba84030a6b617c7794c209cabde39406de3adb5c1dffe97e971",
+  "scripts/phased/d2a_dev_run.py": "7c96a61369768aefe1b19c5ea2b91eb740b3b3418779606b50d83af1182f188e"
+ },
+ "cells": [
+  "P2",
+  "R0"
+ ],
+ "well_ids": [
+  200,
+  399
+ ],
+ "streams": "phasec.streams.development_streams (DEV_ENTROPY)",
+ "t_mon": 548,
+ "d4": {
+  "cycle_from_day_2": [
+   1.0,
+   0.9,
+   1.1
+  ],
+  "counts": {
+   "1.00": 10,
+   "0.90": 9,
+   "1.10": 9
+  },
+  "days": [
+   2,
+   29
+  ]
+ },
+ "d2a": {
+  "prior": "2x",
+  "corrections": [
+   "C-1",
+   "C-2",
+   "C-4"
+  ],
+  "ic_thresholds": "unchanged (IC-1..IC-5)",
+  "ic3": "correlation scaling, marginal theta information",
+  "window_days": 30,
+  "min_op_readings": 7
+ },
+ "preprocessing": "P-2(a) affinity normalisation for PHDE in both arms; D2-a raw readings + commanded speeds",
+ "evaluation": {
+  "module": "pumpguard.phased.d2a_eval",
+  "bootstrap_B": 2000,
+  "bootstrap_seed": "default_rng([20261227, cell_index (P2 0, R0 1), stat_index])",
+  "guards": "D2_GUARDS/D2_BINARY unchanged margins; N2 not evaluated; undetermined/not_estimable = inconclusive"
+ },
+ "stop_rules": {
+  "S-2": "P2 sd_cov point < 0.85",
+  "S-3": "fallback rate > 0.20 in P2, or in R0 (separately)",
+  "S-4": "any guard fail"
+ },
+ "command": "PYTHONPATH=src /home/user/pcg3-venv/bin/python scripts/phased/d2a_dev_run.py --manifest /mnt/project-files/v07-phase-d/d2a-dev-run/manifest.json --out /mnt/project-files/v07-phase-d/d2a-dev-run/out --workers 4",
+ "env": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "rules": "run once; no retuning, replacement wells or reruns; archive everything including failures",
+ "full_suite": "1313 passed, 10 skipped (local, before commit; tree identical)"
+}

@@ -1,0 +1,268 @@
+{
+ "seed": 20261228,
+ "bands": {
+  "sd_ratio": [
+   0.95,
+   1.05
+  ],
+  "coverage": [
+   0.93,
+   0.97
+  ],
+  "bias_sd": 0.25
+ },
+ "settings": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   0.0001,
+   0.0001
+  ],
+  [
+   0.0003,
+   0.0001
+  ],
+  [
+   0.0005,
+   0.0001
+  ]
+ ],
+ "target_day": 365,
+ "min_op_readings": 7,
+ "summary": {
+  "r0_noise0": {
+   "old-mean": {
+    "sd_ratio_pass": 21,
+    "bias_pass": 23,
+    "coverage_pass": 23,
+    "bias_over_sd_range": [
+     -0.1861671894406786,
+     0.12034124743676827
+    ],
+    "coverage_range": [
+     0.941,
+     0.9655
+    ],
+    "points": 23
+   },
+   "c2-mean": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 23,
+    "coverage_pass": 23,
+    "bias_over_sd_range": [
+     -0.15008712744225616,
+     0.07976768215966042
+    ],
+    "coverage_range": [
+     0.939,
+     0.961
+    ],
+    "points": 23
+   },
+   "old-ll": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 23,
+    "coverage_pass": 23,
+    "bias_over_sd_range": [
+     -0.133382956745252,
+     0.07784793298769037
+    ],
+    "coverage_range": [
+     0.94,
+     0.9635
+    ],
+    "points": 23
+   },
+   "c2-ll": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 23,
+    "coverage_pass": 23,
+    "bias_over_sd_range": [
+     -0.13229571937076412,
+     0.0612959029910229
+    ],
+    "coverage_range": [
+     0.935,
+     0.96
+    ],
+    "points": 23
+   }
+  },
+  "r0.0001_noise0.0001": {
+   "old-mean": {
+    "sd_ratio_pass": 22,
+    "bias_pass": 0,
+    "coverage_pass": 0,
+    "bias_over_sd_range": [
+     -3.334469256858435,
+     -0.6340066951132405
+    ],
+    "coverage_range": [
+     0.096,
+     0.9055
+    ],
+    "points": 23
+   },
+   "c2-mean": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 2,
+    "coverage_pass": 4,
+    "bias_over_sd_range": [
+     -0.9959989912804916,
+     0.00933946875501202
+    ],
+    "coverage_range": [
+     0.823,
+     0.953
+    ],
+    "points": 23
+   },
+   "old-ll": {
+    "sd_ratio_pass": 22,
+    "bias_pass": 0,
+    "coverage_pass": 3,
+    "bias_over_sd_range": [
+     -1.1811259106424412,
+     -0.37585888116937444
+    ],
+    "coverage_range": [
+     0.7855,
+     0.9385
+    ],
+    "points": 23
+   },
+   "c2-ll": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 23,
+    "coverage_pass": 23,
+    "bias_over_sd_range": [
+     -0.09827012640702719,
+     0.08231753165284449
+    ],
+    "coverage_range": [
+     0.9335,
+     0.959
+    ],
+    "points": 23
+   }
+  },
+  "r0.0003_noise0.0001": {
+   "old-mean": {
+    "sd_ratio_pass": 20,
+    "bias_pass": 0,
+    "coverage_pass": 0,
+    "bias_over_sd_range": [
+     -8.93853221739803,
+     -1.7810016898936145
+    ],
+    "coverage_range": [
+     0.0,
+     0.5805
+    ],
+    "points": 23
+   },
+   "c2-mean": {
+    "sd_ratio_pass": 22,
+    "bias_pass": 2,
+    "coverage_pass": 2,
+    "bias_over_sd_range": [
+     -2.589094829888918,
+     -0.017158620458446273
+    ],
+    "coverage_range": [
+     0.2715,
+     0.9535
+    ],
+    "points": 23
+   },
+   "old-ll": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 0,
+    "coverage_pass": 0,
+    "bias_over_sd_range": [
+     -3.1190203464551396,
+     -1.0503189962538297
+    ],
+    "coverage_range": [
+     0.1315,
+     0.817
+    ],
+    "points": 23
+   },
+   "c2-ll": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 22,
+    "coverage_pass": 23,
+    "bias_over_sd_range": [
+     -0.255863734618723,
+     0.057911954249081424
+    ],
+    "coverage_range": [
+     0.9365,
+     0.958
+    ],
+    "points": 23
+   }
+  },
+  "r0.0005_noise0.0001": {
+   "old-mean": {
+    "sd_ratio_pass": 21,
+    "bias_pass": 0,
+    "coverage_pass": 0,
+    "bias_over_sd_range": [
+     -14.490368620690479,
+     -2.925303449471802
+    ],
+    "coverage_range": [
+     0.0,
+     0.168
+    ],
+    "points": 23
+   },
+   "c2-mean": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 2,
+    "coverage_pass": 2,
+    "bias_over_sd_range": [
+     -4.078965943899303,
+     -0.0020909150903008164
+    ],
+    "coverage_range": [
+     0.0155,
+     0.954
+    ],
+    "points": 23
+   },
+   "old-ll": {
+    "sd_ratio_pass": 22,
+    "bias_pass": 0,
+    "coverage_pass": 0,
+    "bias_over_sd_range": [
+     -5.511426080535533,
+     -1.7940360737429193
+    ],
+    "coverage_range": [
+     0.0,
+     0.558
+    ],
+    "points": 23
+   },
+   "c2-ll": {
+    "sd_ratio_pass": 23,
+    "bias_pass": 20,
+    "coverage_pass": 22,
+    "bias_over_sd_range": [
+     -0.4770968331555303,
+     0.03726939244044686
+    ],
+    "coverage_range": [
+     0.9205,
+     0.956
+    ],
+    "points": 23
+   }
+  }
+ }
+}

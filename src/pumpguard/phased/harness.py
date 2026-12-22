@@ -10,6 +10,18 @@ Kalman benchmark is not evaluated in Phase D. With ``option=None`` every PHDE fi
   (identity test).
 * ``option="D2"`` (arm D2-C): the wear estimate and SD come from the D2 layer (:mod:`.d2`),
   and the frozen :class:`WearAlertRule` uses them. The advisor is unchanged (identity test).
+* ``option="D2A"`` (D2-a, development only): on days where the curve-space estimator
+  (:mod:`.d2a`) identifies wear, its estimate and SD replace the engine's level and SD for
+  the frozen alert rule; on every other day (commissioning, IC-1 to IC-5 failures) BASE's
+  level and SD are used unchanged (exact fallback, tested). ``speeds`` gives the commanded
+  drive speed per day (default: the site speed every day, so a constant-speed stream falls
+  back on every day by IC-1).
+
+Reference-speed preprocessing (P-2(a), owner item 3): when ``speeds`` is given, every arm's
+PHDE receives :func:`reference_speed_measurement` of each day's reading (affinity
+normalisation to the site speed; the identity on days at the site speed, so a constant-speed
+stream is unchanged byte for byte). The D2-a layer receives the original reading and the
+commanded speed, so nothing is normalised twice.
 
 Nothing here reads synthetic truth: the input is the measurement sequence only.
 """
@@ -17,6 +29,7 @@ Nothing here reads synthetic truth: the input is the measurement sequence only.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import Any, Literal
 
 import numpy as np
@@ -29,8 +42,9 @@ from ..twin.plant import EspSite, FleetPrior, Measurement, production_table, vib
 from ..twin.validation import WearAlertRule
 from .d1 import FROZEN_VARIANT, D1Advisor, D1Recorder, D1Variant
 from .d2 import D2Layer
+from .d2a import D2aLayer
 
-__all__ = ["NUMERICAL_ERRORS", "OPTIONS", "Option", "run_phase_d"]
+__all__ = ["NUMERICAL_ERRORS", "OPTIONS", "Option", "reference_speed_measurement", "run_phase_d"]
 
 #: A candidate-specific numerical failure (registration §8.1): the option's outputs are
 #: missing from that day on; BASE is unaffected.
@@ -42,8 +56,23 @@ NUMERICAL_ERRORS = (
     np.linalg.LinAlgError,
 )
 
-Option = Literal["D1", "D2"]
-OPTIONS = ("D1", "D2")
+Option = Literal["D1", "D2", "D2A"]
+OPTIONS = ("D1", "D2", "D2A")
+
+
+def reference_speed_measurement(m: Measurement, speed_rpm: float, n_ref: float) -> Measurement:
+    """Affinity-normalise one reading taken at commanded speed ``speed_rpm`` to ``n_ref``:
+    flow x (n_ref / N), pump differential pressure x (n_ref / N)^2 (discharge rebuilt from
+    the unchanged intake reading). Vibration is passed through unchanged. Returns ``m``
+    itself when the speed equals ``n_ref`` or the pump is not running."""
+    if speed_rpm == n_ref or not m.running:
+        return m
+    k = n_ref / speed_rpm
+    return replace(
+        m,
+        flow_bpd=m.flow_bpd * k,
+        discharge_bar=m.intake_bar + (m.discharge_bar - m.intake_bar) * k * k,
+    )
 
 
 def run_phase_d(
@@ -59,6 +88,7 @@ def run_phase_d(
     export_draws: bool = False,
     particles: bool = False,
     d1_variant: D1Variant = FROZEN_VARIANT,
+    speeds: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """PHDE and the advisor on one well's measurements, with an optional Phase D option.
 
@@ -93,6 +123,9 @@ def run_phase_d(
     credible_days: list[bool] = []
     rule = WearAlertRule()
     d2 = D2Layer() if option == "D2" else None
+    d2a = D2aLayer() if option == "D2A" else None
+    if speeds is not None and len(speeds) < len(measurements):
+        raise ValueError("speeds must give one commanded speed per measurement day")
     rec = D1Recorder(d1_variant) if option == "D1" else None
     last = measurements[-1].day if measurements and last_day is None else (last_day or 0)
     origins = set(_origins(first_origin, assess_every, last))
@@ -104,7 +137,8 @@ def run_phase_d(
     for expected, m in enumerate(measurements, start=1):
         if m.day != expected:
             raise ValueError("measurements must be consecutive days from 1")
-        a = ph.step(m)
+        speed = float(speeds[m.day - 1]) if speeds is not None else float(site.speed_rpm)
+        a = ph.step(reference_speed_measurement(m, speed, float(site.speed_rpm)))
         h = a.hydraulic
         level, sd = h.trend_deficit, h.trend_deficit_sd
         if d2 is not None and failure is None:
@@ -117,6 +151,20 @@ def run_phase_d(
                 diag_days.append([m.day, est.applied, _f(est.pi), _f(est.v0), _f(est.v1)])
         if d2 is not None and failure is not None:
             level = sd = None  # missing from the failure day on: no estimate, no alert
+        if d2a is not None and failure is None:
+            try:
+                res = d2a.update(
+                    m.day, m.flow_bpd, m.intake_bar, m.discharge_bar,
+                    bool(m.running and h.valid_today), speed,
+                )  # fmt: skip
+            except NUMERICAL_ERRORS as exc:
+                failure, res = {"day": m.day, "error": repr(exc)}, None
+            if res is not None:
+                if res.identified:
+                    level, sd = res.w, res.sd
+                diag_days.append([m.day, res.identified, res.reason, _f(res.w), _f(res.sd)])
+        if d2a is not None and failure is not None:
+            level = sd = None  # missing from the failure day on, as D2
         if rec is not None and failure is None:
             rec.update(ph, m.day)
         credible = not a.flagged and a.check.in_band
