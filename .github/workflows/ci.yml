@@ -25,8 +25,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
       - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev,ml]"
+      - run: pip install -e ".[dev,ml]" -c constraints.txt
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
@@ -48,8 +51,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
       - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev,ml]"
+      - run: pip install -e ".[dev,ml]" -c constraints.txt
       - run: pytest --cov --cov-report=term --cov-report=xml
       - name: Example script runs
         run: python examples/compare_conditions.py --machines 2 --segments 2 --out outputs/ci_example.png
@@ -87,8 +93,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
       - run: python -m pip install --upgrade pip
-      - run: pip install -e .
+      - run: pip install -e . -c constraints.txt
       - name: Fresh timelines from the CLI
         run: |
           pumpguard twin run --scenario wear --days 200 --out outputs/e2e/wear --no-plot
@@ -109,6 +118,21 @@ jobs:
           name: viewer-e2e-screenshots
           path: outputs/e2e/shots/
 
+  # Lowest version of every direct dependency that pyproject.toml allows.
+  minimum-versions:
+    name: Tests with the minimum dependency versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - run: python -m pip install --upgrade pip uv
+      - run: uv pip install --system --resolution lowest-direct -e ".[dev,ml]"
+      - run: pytest -q
+
+  # Not pinned by constraints.txt on purpose: this job and the wheel job install the newest
+  # releases, so an upstream break shows up here and not in every other job.
   core-only:
     name: Tests without the [ml] extra
     runs-on: ubuntu-latest
@@ -118,6 +142,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
       - run: python -m pip install --upgrade pip
       - run: pip install -e ".[dev]"
       - name: scikit-learn must be absent
@@ -140,6 +167,11 @@ jobs:
         run: |
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install dist/*.whl
+          /tmp/smoke/bin/python - <<'PY'
+          from importlib.metadata import distribution
+          shipped = {p.name for p in distribution("pumpguard-ai").files if "licenses" in p.parts}
+          assert {"LICENSE", "NOTICE"} <= shipped, shipped
+          PY
           cd /tmp
           /tmp/smoke/bin/pumpguard --version
           /tmp/smoke/bin/pumpguard demo --condition bearing_outer --out smoke_out
