@@ -7,6 +7,7 @@ denominators (item 7). Fixture wells are development wells already used by the P
 from __future__ import annotations
 
 import math
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -117,6 +118,11 @@ def test_mixed_sequence_level_sd_and_alerts(dev_r0, monkeypatch) -> None:
         return res
 
     monkeypatch.setattr(d2a.D2aLayer, "update", mixed)
+    # IC-2's gradient criterion (1e-6) sits at the solver's numerical floor for this fit:
+    # 1e-13 relative perturbations of the readings move the gradient norm from ~1e-12 to
+    # ~1.2e-6, so whether this fixture identifies depends on the platform. This test is
+    # about the mixing mechanics, so IC-2 is disabled here (see the D-63 record).
+    monkeypatch.setattr(d2a, "IC2_GRAD_MAX", math.inf)
     r, speeds, _ = records.generate_d4_well(development_streams(102), "R0", CFG)
     prior = arm_prior("A-def")
     base = run_phase_d(r.measurements, prior, speeds=speeds)
@@ -134,7 +140,8 @@ def test_mixed_sequence_level_sd_and_alerts(dev_r0, monkeypatch) -> None:
                 ref["phde_wear"],
                 ref["phde_wear_sd"],
             )
-    assert kinds["identified"] > 50
+    reasons = Counter(row[2] for row in diag.values())
+    assert kinds["identified"] > 50, reasons
     assert kinds["forced"] > 50
     alerts = recompute_alerts(
         [x["phde_wear"] for x in out["days"]],

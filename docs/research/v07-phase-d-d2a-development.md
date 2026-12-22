@@ -139,6 +139,19 @@ Summary: [`../results/phase-d/d2a-dev-run/e1w_summary.json`](../results/phase-d/
 | Missing estimates in either arm | 0.8 % | 0.9 % |
 
 - On every fallback day, D2A's level and SD equalled BASE's exactly.
+- **IC-2 is numerically knife-edge (found after the run, from a CI failure on PR 66).**
+  - The IC-2 gradient criterion (≤ 1e-6 in scaled parameters) sits at the solver's numerical
+    floor for the 4-parameter C-2 fit.
+  - On fixture well 102 (R0), relative perturbations of 1e-13 in the readings move the
+    gradient norm between about 1e-12 and 1.2e-6 (30 trials).
+  - So whether a well passes IC-2 can depend on the platform's floating-point path. One CI
+    platform found the whole fixture well falling back on IC-2, while the others identified
+    it.
+  - The run's IC-2 fallbacks (1,520 R0 well-days; none in P2) may therefore be partly
+    numerical, and the run is not bit-reproducible across machines. The archived records
+    are the record.
+  - This does not change the S-4 stop or the D-63 decision. The mixed-sequence test now
+    disables IC-2, because it tests fallback mechanics.
 - Coverage on identified days only: P2 0.953, R0 0.949.
 
 **Descriptive only, and unreliable**
