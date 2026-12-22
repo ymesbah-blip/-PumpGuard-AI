@@ -24,12 +24,23 @@ w. Its variance is the sum of the operational-noise term and g' Sigma_theta g, w
 the gradient of w_hat with respect to theta_hat; the shared-theta covariance is therefore
 included, never assumed zero. Checks IC-4 (precision) and IC-5 (range support) are daily.
 
+Correction C-1 (owner decision 2026-12-22 17:35Z, after E1 run 1 failed the bias check):
+``eiv_correction=True`` subtracts the second-order errors-in-variables bias of each stage,
+computed from the registered flow noise (1.5 % relative; nothing tuned). For an estimating
+equation Psi(theta) = sum_i v_i J_i (h_i - H_i) with the flow reading q_i = q_true (1 + d_i),
+d_i ~ N(0, s^2), the O(s^2) expectation at the truth is
+E[Psi] = -sum_i (s q_i)^2 [ v_i J_i H_qq,i / 2 + (v_i J_i)_q H_q,i ],
+and the bias is A^-1 E[Psi] with A the information. It is evaluated at the estimate and the
+measured flows (plug-in). Stage 1 corrects theta_hat; stage 2 corrects w_hat given the
+corrected theta_hat. Variances are unchanged.
+
 On any failed check the caller must use BASE's output unchanged (fallback); this module only
 reports the reason. Clearance leakage is not modelled (misspecification stress, v2.1 §3.7).
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -172,6 +183,31 @@ def correlation_cond(info: np.ndarray) -> float:
     return float(np.linalg.cond(info / np.outer(d, d)))
 
 
+def _eiv_bias(
+    head_fn: Callable[[np.ndarray], np.ndarray],
+    jac_fn: Callable[[np.ndarray], np.ndarray],
+    sd_fn: Callable[[np.ndarray], np.ndarray],
+    q: np.ndarray,
+    info: np.ndarray,
+) -> np.ndarray:
+    """Second-order flow errors-in-variables bias of a weighted least-squares estimate
+    (correction C-1; see the module docstring). Derivatives in q by central differences."""
+    eta2 = (FLOW_REL_SD * q) ** 2
+    dq = 1e-4 * q
+    hp, h0, hm = head_fn(q + dq), head_fn(q), head_fn(q - dq)
+    h_q = (hp - hm) / (2 * dq)
+    h_qq = (hp - 2 * h0 + hm) / (dq * dq)
+    j0 = jac_fn(q)
+    j_q = (jac_fn(q + dq) - jac_fn(q - dq)) / (2 * dq)[:, None]
+    v = 1.0 / sd_fn(q) ** 2
+    v_q = (1.0 / sd_fn(q + dq) ** 2 - 1.0 / sd_fn(q - dq) ** 2) / (2 * dq)
+    term = 0.5 * v * h_qq
+    e_psi = -(
+        eta2[:, None] * (j0 * term[:, None] + (v[:, None] * j_q + v_q[:, None] * j0) * h_q[:, None])
+    ).sum(axis=0)
+    return np.asarray(np.linalg.solve(info, e_psi), dtype=float)
+
+
 @dataclass
 class CommissioningFit:
     theta: np.ndarray
@@ -185,6 +221,7 @@ class CommissioningFit:
     ic2: bool
     ic3: bool
     reasons: list[str] = field(default_factory=list)
+    eiv_bias: np.ndarray | None = None
 
     @property
     def identified(self) -> bool:
@@ -201,9 +238,10 @@ def fit_commissioning(
     h: np.ndarray,
     model: CurveModel | None = None,
     prior_sd: np.ndarray | None = PRIOR_SD_2X,
+    eiv_correction: bool = False,
 ) -> CommissioningFit:
     """Stage 1 on commissioning readings (w = 0). ``prior_sd=None`` fits free nuisances
-    (E1-PRIOR sensitivity only)."""
+    (E1-PRIOR sensitivity only); ``eiv_correction`` applies correction C-1."""
     model = model or CurveModel.phase_c()
     n, q, h = (np.asarray(a, dtype=float) for a in (n, q, h))
     xs = x_ref(q, n)
@@ -242,6 +280,17 @@ def fit_commissioning(
         cov = np.linalg.inv(info)
     except np.linalg.LinAlgError:
         cov = np.full((3, 3), np.nan)
+    bias = None
+    if eiv_correction and bool(np.all(np.isfinite(cov))):
+        th = theta.copy()
+        bias = _eiv_bias(
+            lambda qq: model.head(th, qq, n),
+            lambda qq: model.jac_theta(th, qq, n),
+            lambda qq: model.reading_sd(th, qq, n),
+            q,
+            info,
+        )
+        theta = theta - bias
     ic1 = ic1_excitation(n)
     within = prior is None or bool(np.all(np.abs(theta) <= IC2_PRIOR_SD_MAX * prior))
     ic2 = ok and grad_norm <= IC2_GRAD_MAX and within and bool(np.all(np.isfinite(cov)))
@@ -260,6 +309,7 @@ def fit_commissioning(
         ic2=ic2,
         ic3=ic3,
         reasons=reasons,
+        eiv_bias=bias,
     )
 
 
@@ -273,6 +323,7 @@ class WearEstimate:
     ic4: bool
     ic5: bool
     reasons: tuple[str, ...]
+    eiv_bias: float = 0.0
 
     @property
     def identified(self) -> bool:
@@ -300,8 +351,10 @@ def estimate_wear(
     q: np.ndarray,
     h: np.ndarray,
     model: CurveModel | None = None,
+    eiv_correction: bool = False,
 ) -> WearEstimate:
-    """Stage 2 on operational readings (a causal window chosen by the caller)."""
+    """Stage 2 on operational readings (a causal window chosen by the caller);
+    ``eiv_correction`` applies correction C-1 to w_hat."""
     model = model or CurveModel.phase_c()
     n, q, h = (np.atleast_1d(np.asarray(a, dtype=float)) for a in (n, q, h))
     w = 0.0
@@ -317,6 +370,20 @@ def estimate_wear(
             _w_hat(fit.theta + e, n, q, h, sd, model)[0]
             - _w_hat(fit.theta - e, n, q, h, sd, model)[0]
         ) / (2 * step)
+    bias_w = 0.0
+    if eiv_correction:
+        th, w0 = fit.theta, w
+        info_w = np.array([[float(np.sum(model.base(th, q, n) ** 2 / sd**2))]])
+        bias_w = float(
+            _eiv_bias(
+                lambda qq: model.head(th, qq, n, w0),
+                lambda qq: -model.base(th, qq, n)[:, None],
+                lambda qq: model.reading_sd(th, qq, n, w0),
+                q,
+                info_w,
+            )[0]
+        )
+        w = w - bias_w
     var_theta = float(grad @ fit.cov @ grad)
     sd_tot = float(np.sqrt(sd_noise**2 + max(var_theta, 0.0)))
     xm = float(np.mean(x_ref(q, n)))
@@ -325,5 +392,5 @@ def estimate_wear(
     ic5 = lo <= xm <= hi
     reasons = tuple(name for name, flag in (("IC-4", ic4), ("IC-5", ic5)) if not flag)
     return WearEstimate(
-        w, sd_tot, sd_noise, float(np.sqrt(max(var_theta, 0.0))), xm, ic4, ic5, reasons
+        w, sd_tot, sd_noise, float(np.sqrt(max(var_theta, 0.0))), xm, ic4, ic5, reasons, bias_w
     )

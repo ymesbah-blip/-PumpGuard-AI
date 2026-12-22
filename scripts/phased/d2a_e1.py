@@ -14,9 +14,14 @@ Checks per point (2x prior, decision setting):
 Report-only: E1-PRIOR (1x prior, free nuisances) and E1-SENS (load-dependent slip and random
 speed error; the estimator uses the drive speed).
 
-RNG: ``numpy.random.default_rng([20261222, point_index, variant_index, setting_index])``.
+RNG: ``numpy.random.default_rng([seed, point_index, variant_index, setting_index])`` with seed
+20261222 for run 1 (no correction; archived as failed) and 20261226 for run 2 (correction
+C-1). Run 1's speed-error sensitivity rows used an invalid simulation (the error was put on
+the speed seen by IC-1); from run 2 the error is on the actual speed and the estimator uses
+the commanded speed.
 
-Usage: python scripts/phased/d2a_e1.py OUT.json [--reps 4000] [--sens-reps 1000] [--workers 4]
+Usage: python scripts/phased/d2a_e1.py OUT.json --run 2 [--reps 4000] [--sens-reps 1000]
+[--workers 4] [--points 0,1,...]
 """
 
 from __future__ import annotations
@@ -35,7 +40,8 @@ from pumpguard.phasec.identifiability import _map, analysis_points  # noqa: E402
 from pumpguard.phasec.model import N_REF_RPM  # noqa: E402
 from pumpguard.phased import d2a  # noqa: E402
 
-SEED = 20261222
+SEED_RUN1 = 20261222  # E1 run 1 (no correction), archived as failed
+SEED_RUN2 = 20261226  # E1 run 2 (correction C-1)
 DESIGN = ((0.90, 9), (1.00, 10), (1.10, 9))
 N_OP = 90
 DAY = 86400.0 / 0.158987294928  # m^3/s -> bbl/d
@@ -46,21 +52,31 @@ BANDS = {"sd_ratio": (0.95, 1.05), "coverage": (0.93, 0.97), "bias_sd": 0.25}
 
 def _truth(theta: dict, nrel_list: list[float], w: float, slip0: float, p_rated: float):
     """Noise-free delivered flow (with b_flow) and gauge pressures at actual speed; the drive
-    speed is nrel * N_ref; actual speed N = N_drive (1 - slip0 P / P_rated)."""
+    speed is nrel * N_ref; actual speed N = N_drive (1 - slip0 P / P_rated). Columns:
+    n_drive, n_act, q, p_in, p_dis, then dq/dN, dp_in/dN, dp_dis/dN at the actual speed
+    (central differences, used to apply a small random actual-speed error, E1-SENS)."""
     m = _map()
     th = dict(theta)
     th["w"] = w
     rows = []
+    cache: dict[float, tuple] = {}
     for nrel in nrel_list:
-        n_drive = nrel * N_REF_RPM
-        n_act = n_drive
-        for _ in range(3 if slip0 > 0 else 1):  # fixed point: slip depends on power at actual speed
-            q = m.solve(th, n_act)
-            power = float(m.parts(q, th, n_act)["power"])
-            n_act = n_drive * (1.0 - slip0 * power / p_rated)
-        q = m.solve(th, n_act)
-        y = m.readings(q, th, n_act)
-        rows.append((n_drive, n_act, float(y[0]) / DAY, float(y[1]), float(y[2])))
+        if nrel not in cache:
+            n_drive = nrel * N_REF_RPM
+            n_act = n_drive
+            for _ in range(3 if slip0 > 0 else 1):  # slip depends on power at actual speed
+                q = m.solve(th, n_act)
+                power = float(m.parts(q, th, n_act)["power"])
+                n_act = n_drive * (1.0 - slip0 * power / p_rated)
+
+            def read(nn: float) -> np.ndarray:
+                y = m.readings(m.solve(th, nn), th, nn)
+                return np.array([float(y[0]) / DAY, float(y[1]), float(y[2])])
+
+            dn = 1e-3 * n_act
+            dy = (read(n_act + dn) - read(n_act - dn)) / (2 * dn)
+            cache[nrel] = (n_drive, n_act, *read(n_act), *dy)
+        rows.append(cache[nrel])
     return np.array(rows)
 
 
@@ -72,21 +88,22 @@ def _p_rated() -> float:
 
 
 def _noisy(rows: np.ndarray, rng: np.random.Generator, sigma_n: float):
+    """Registered sensor noise; with sigma_n > 0 the actual speed of each reading deviates
+    randomly from its (slip-shifted) value by a relative N(0, sigma_n^2) error, applied to the
+    true readings to first order. The estimator always uses the commanded drive speed."""
     z = rng.standard_normal((len(rows), 3))
-    q = rows[:, 2] * (1.0 + d2a.FLOW_REL_SD * z[:, 0])
-    p_in = rows[:, 3] + d2a.GAUGE_SD_BAR * z[:, 1]
-    p_dis = rows[:, 4] + d2a.GAUGE_SD_BAR * z[:, 2]
-    # the estimator uses the drive speed; random speed error perturbs that value
-    n_used = (
-        rows[:, 0]
-        if sigma_n == 0
-        else rows[:, 0] * (1.0 + sigma_n * rng.standard_normal(len(rows)))
-    )
-    return n_used, q, p_in, p_dis
+    base = rows[:, 2:5].copy()
+    if sigma_n > 0:
+        dn = rows[:, 1] * sigma_n * rng.standard_normal(len(rows))
+        base = base + rows[:, 5:8] * dn[:, None]
+    q = base[:, 0] * (1.0 + d2a.FLOW_REL_SD * z[:, 0])
+    p_in = base[:, 1] + d2a.GAUGE_SD_BAR * z[:, 1]
+    p_dis = base[:, 2] + d2a.GAUGE_SD_BAR * z[:, 2]
+    return rows[:, 0], q, p_in, p_dis
 
 
 def run_point(args: tuple) -> dict:
-    idx, reps, sens_reps = args
+    idx, reps, sens_reps, seed, eiv = args
     model = d2a.CurveModel.phase_c()
     p = analysis_points()[idx]
     t = p["theta"]
@@ -101,10 +118,12 @@ def run_point(args: tuple) -> dict:
         for _ in range(reps_):
             n, q, pi, pd = _noisy(rc, rng, sigma_n)
             fit = d2a.fit_commissioning(
-                n, q, d2a.measured_head(pi, pd, model), model, prior_sd=prior
+                n, q, d2a.measured_head(pi, pd, model), model, prior_sd=prior, eiv_correction=eiv
             )
             n2, q2, pi2, pd2 = _noisy(ro, rng, sigma_n)
-            est = d2a.estimate_wear(fit, n2, q2, d2a.measured_head(pi2, pd2, model), model)
+            est = d2a.estimate_wear(
+                fit, n2, q2, d2a.measured_head(pi2, pd2, model), model, eiv_correction=eiv
+            )
             for r in list(fit.reasons) + list(est.reasons):
                 fails[r] = fails.get(r, 0) + 1
             w_hat.append(est.w)
@@ -133,11 +152,11 @@ def run_point(args: tuple) -> dict:
         }
 
     for vi, (name, prior) in enumerate(VARIANTS.items()):
-        out["variants"][name] = mc(prior, np.random.default_rng([SEED, idx, vi, 0]), reps, 0.0, 0.0)
+        out["variants"][name] = mc(prior, np.random.default_rng([seed, idx, vi, 0]), reps, 0.0, 0.0)
     for si, (s0, sn) in enumerate(SENS):
         if s0 == 0 and sn == 0:
             continue
-        rng = np.random.default_rng([SEED, idx, 0, si + 1])
+        rng = np.random.default_rng([seed, idx, 0, si + 1])
         out["sens"][f"slip{s0}_sn{sn}"] = mc(d2a.PRIOR_SD_2X, rng, sens_reps, s0, sn)
     return out
 
@@ -149,10 +168,12 @@ def main() -> int:
     ap.add_argument("--sens-reps", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--points", type=str, default="")
+    ap.add_argument("--run", type=int, choices=(1, 2), default=2)
     a = ap.parse_args()
     idx = [int(i) for i in a.points.split(",")] if a.points else list(range(len(analysis_points())))
+    seed, eiv = (SEED_RUN1, False) if a.run == 1 else (SEED_RUN2, True)
     with ProcessPoolExecutor(a.workers) as ex:
-        res = list(ex.map(run_point, [(i, a.reps, a.sens_reps) for i in idx]))
+        res = list(ex.map(run_point, [(i, a.reps, a.sens_reps, seed, eiv) for i in idx]))
     v = [r["variants"]["prior2x"] for r in res]
     lo, hi = BANDS["sd_ratio"]
     clo, chi = BANDS["coverage"]
@@ -166,7 +187,9 @@ def main() -> int:
         json.dumps(
             {
                 "schema": "pumpguard.phased.d2a_e1/1",
-                "seed": SEED,
+                "seed": seed,
+                "eiv_correction": eiv,
+                "run": a.run,
                 "bands": BANDS,
                 "summary": summary,
                 "points": res,

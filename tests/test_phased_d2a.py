@@ -131,3 +131,46 @@ def test_stage_two_uses_only_given_readings() -> None:
     h2[5:] += 100.0
     b = d2a.estimate_wear(fit, n[:5], q[:5], h2[:5], MODEL)
     assert a == b
+
+
+def test_eiv_correction_matches_flow_free_limit_and_is_off_by_default() -> None:
+    """C-1 is applied exactly as a subtraction of its reported plug-in term, is off by
+    default, and leaves the propagated variance unchanged."""
+    t = dict(analysis_points()[2]["theta"])
+    t["kappa"] = 0.0
+    data = _readings(t, D4, 0.0)
+    plain = d2a.fit_commissioning(*data, MODEL)
+    assert plain.eiv_bias is None
+    corr = d2a.fit_commissioning(*data, MODEL, eiv_correction=True)
+    assert corr.eiv_bias is not None
+    np.testing.assert_allclose(corr.theta, plain.theta - corr.eiv_bias, rtol=0, atol=1e-15)
+    assert np.all(np.isfinite(corr.eiv_bias))
+    op = _readings(t, [1.0] * 30, t["w"])
+    w_plain = d2a.estimate_wear(plain, *op, MODEL)
+    w_corr = d2a.estimate_wear(plain, *op, MODEL, eiv_correction=True)
+    assert w_plain.eiv_bias == 0.0
+    assert w_corr.w == pytest.approx(w_plain.w - w_corr.eiv_bias, abs=1e-15)
+    assert w_corr.sd == w_plain.sd
+
+
+def test_eiv_bias_formula_on_quadratic_model() -> None:
+    """For H = a q^2 with exact y = a q_true^2 and q_meas = q_true (1 + d), the plug-in
+    second-order bias of a_hat equals the analytic value from the estimating equation."""
+    q = np.full(50, 2.0)
+    a = 3.0
+
+    def head(qq: np.ndarray) -> np.ndarray:
+        return a * qq**2
+
+    def jac(qq: np.ndarray) -> np.ndarray:
+        return (qq**2)[:, None]
+
+    def sd(qq: np.ndarray) -> np.ndarray:
+        return np.ones_like(qq)
+
+    info = np.array([[float(np.sum(q**4))]])
+    bias = d2a._eiv_bias(head, jac, sd, q, info)[0]
+    s2 = d2a.FLOW_REL_SD**2
+    # E[Psi] = -sum (s q)^2 [ J H_qq / 2 + J_q H_q ] = -sum s^2 q^2 [q^2 a + 2 q * 2 a q]
+    expected = -np.sum(s2 * q**2 * (q**2 * a + 4 * a * q**2)) / np.sum(q**4)
+    assert bias == pytest.approx(expected, rel=1e-6)
