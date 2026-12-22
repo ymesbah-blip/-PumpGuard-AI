@@ -17,12 +17,19 @@ Kalman benchmark is not evaluated in Phase D. With ``option=None`` every PHDE fi
   drive speed per day (default: the site speed every day, so a constant-speed stream falls
   back on every day by IC-1).
 
+Reference-speed preprocessing (P-2(a), owner item 3): when ``speeds`` is given, every arm's
+PHDE receives :func:`reference_speed_measurement` of each day's reading (affinity
+normalisation to the site speed; the identity on days at the site speed, so a constant-speed
+stream is unchanged byte for byte). The D2-a layer receives the original reading and the
+commanded speed, so nothing is normalised twice.
+
 Nothing here reads synthetic truth: the input is the measurement sequence only.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import Any, Literal
 
 import numpy as np
@@ -37,7 +44,7 @@ from .d1 import FROZEN_VARIANT, D1Advisor, D1Recorder, D1Variant
 from .d2 import D2Layer
 from .d2a import D2aLayer
 
-__all__ = ["NUMERICAL_ERRORS", "OPTIONS", "Option", "run_phase_d"]
+__all__ = ["NUMERICAL_ERRORS", "OPTIONS", "Option", "reference_speed_measurement", "run_phase_d"]
 
 #: A candidate-specific numerical failure (registration §8.1): the option's outputs are
 #: missing from that day on; BASE is unaffected.
@@ -51,6 +58,21 @@ NUMERICAL_ERRORS = (
 
 Option = Literal["D1", "D2", "D2A"]
 OPTIONS = ("D1", "D2", "D2A")
+
+
+def reference_speed_measurement(m: Measurement, speed_rpm: float, n_ref: float) -> Measurement:
+    """Affinity-normalise one reading taken at commanded speed ``speed_rpm`` to ``n_ref``:
+    flow x (n_ref / N), pump differential pressure x (n_ref / N)^2 (discharge rebuilt from
+    the unchanged intake reading). Vibration is passed through unchanged. Returns ``m``
+    itself when the speed equals ``n_ref`` or the pump is not running."""
+    if speed_rpm == n_ref or not m.running:
+        return m
+    k = n_ref / speed_rpm
+    return replace(
+        m,
+        flow_bpd=m.flow_bpd * k,
+        discharge_bar=m.intake_bar + (m.discharge_bar - m.intake_bar) * k * k,
+    )
 
 
 def run_phase_d(
@@ -115,7 +137,8 @@ def run_phase_d(
     for expected, m in enumerate(measurements, start=1):
         if m.day != expected:
             raise ValueError("measurements must be consecutive days from 1")
-        a = ph.step(m)
+        speed = float(speeds[m.day - 1]) if speeds is not None else float(site.speed_rpm)
+        a = ph.step(reference_speed_measurement(m, speed, float(site.speed_rpm)))
         h = a.hydraulic
         level, sd = h.trend_deficit, h.trend_deficit_sd
         if d2 is not None and failure is None:
@@ -129,7 +152,6 @@ def run_phase_d(
         if d2 is not None and failure is not None:
             level = sd = None  # missing from the failure day on: no estimate, no alert
         if d2a is not None and failure is None:
-            speed = float(speeds[m.day - 1]) if speeds is not None else float(site.speed_rpm)
             try:
                 res = d2a.update(
                     m.day, m.flow_bpd, m.intake_bar, m.discharge_bar,

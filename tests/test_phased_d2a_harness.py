@@ -38,14 +38,6 @@ def _same(a: dict, b: dict) -> bool:
     return canonical_bytes({k: a[k] for k in KEYS}) == canonical_bytes({k: b[k] for k in KEYS})
 
 
-def _d4_speeds(n_days: int) -> list[float]:
-    """Commanded D4 schedule (days 2-29 cycling 0.90/1.00/1.10 N_ref), N_ref otherwise."""
-    cyc = (0.90, 1.00, 1.10)
-    return [
-        cyc[(d - 2) % 3] * N_REF_RPM if 2 <= d <= 29 else N_REF_RPM for d in range(1, n_days + 1)
-    ]
-
-
 @pytest.fixture(scope="module")
 def d4(wells) -> dict:
     """The R0 fixture well with its commissioning readings (days 2-29) replaced by
@@ -55,7 +47,7 @@ def d4(wells) -> dict:
     m = _map()
     t = dict(analysis_points()[0]["theta"])
     r = wells[(102, "R0")]
-    speeds = _d4_speeds(len(r.measurements))
+    speeds = d2a.d4_speeds(len(r.measurements), N_REF_RPM)
     meas = list(r.measurements)
     for i, mm in enumerate(meas):
         if 2 <= mm.day <= 29 and mm.running:
@@ -64,7 +56,8 @@ def d4(wells) -> dict:
             meas[i] = dataclasses.replace(
                 mm, flow_bpd=float(y[0]), intake_bar=float(y[1]), discharge_bar=float(y[2])
             )
-    return {"meas": meas, "speeds": speeds, "base": run_phase_d(meas, arm_prior("A-def"))}
+    base = run_phase_d(meas, arm_prior("A-def"), speeds=speeds)  # same preprocessing as D2A
+    return {"meas": meas, "speeds": speeds, "base": base}
 
 
 def test_constant_speed_stream_falls_back_every_day(wells, base) -> None:
@@ -93,7 +86,12 @@ def test_each_fallback_reason_is_exactly_base(d4, monkeypatch, patch, reason) ->
     out = run_phase_d(d4["meas"], arm_prior("A-def"), option="D2A", speeds=d4["speeds"])
     diag = [row for row in out["phase_d"]["days"] if row[0] > d2a.COMMISSION_LAST_DAY]
     assert not any(row[1] for row in diag)
-    assert {row[2] for row in diag} == {reason}
+    first = d2a.COMMISSION_LAST_DAY + d2a.MIN_OP_READINGS
+    if reason in ("IC-2", "IC-3"):  # commissioning checks: every operational day
+        assert {row[2] for row in diag} == {reason}
+    else:  # daily checks start once the early-window rule is met
+        assert {row[2] for row in diag if row[0] < first} == {"window"}
+        assert {row[2] for row in diag if row[0] >= first} == {reason}
     assert _same(out, d4["base"])
 
 
