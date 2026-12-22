@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### v0.7 Phase D closure report (D-64, Proposed)
+
+- `docs/research/v07-phase-d-report.md`: Phase D synthesis and closure. PD-G0a v3.1 accepted,
+  PD-G0b not passed, no registered evaluation; D1 and D2 stopped (D-62, D-63); lessons L1–L8
+  (including L7b on numerical thresholds); owner-ordered next steps. Documentation only.
+
 ### v0.7 Phase D: D2-a developed and stopped by its single development run (D-63, Decided)
 
 - `pumpguard.phased.d2a` (opt-in harness arm `option="D2A"`): curve-space commissioning-baseline
