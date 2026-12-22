@@ -38,6 +38,7 @@ from pumpguard.phasec.harness import (
 from pumpguard.phasec.streams import development_streams
 from pumpguard.phasec.truthgen import WellRealisation, generate_well
 from pumpguard.twin.phde import PhdeConfig, PhdeEngine
+from pumpguard.twin.plant import FleetPrior
 
 #: run_engines(A-def) on development wells, measured to day 400, at frozen commit 289182f,
 #: computed in the PC-G3 execution environment. In that environment the hashes below match
@@ -256,3 +257,49 @@ def test_later_measurements_cannot_change_earlier_candidate_outputs(wells, name)
     b = run_engines(late, arm_prior("A-def"), candidate=CANDIDATES[name])
     assert canonical_bytes(a["days"][:cut]) == canonical_bytes(b["days"][:cut])
     assert canonical_bytes(a["days"][cut:]) != canonical_bytes(b["days"][cut:])
+
+
+# ------------------------------------------------------------------ settings and the offset fit
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"calib_start_day": 0}, "calib_start_day"),
+        ({"calib_start_day": 29, "calib_end_day": 29}, "calib_start_day"),
+        ({"accel_window_days": 2}, "acceleration"),
+        ({"accel_min_points": 2}, "acceleration"),
+        ({"accel_z": -1.0}, "acceleration"),
+        ({"accel_method": "spline"}, "accel_method"),
+    ],
+)
+def test_bad_candidate_settings_are_rejected(kwargs: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        CandidateConfig("X", **kwargs)
+
+
+def _fitted_offset(name: str, points: list[tuple[float, float]]) -> float | None:
+    layer = CandidateLayer(CANDIDATES[name], FleetPrior())
+    layer._calib = points
+    return layer._fit_offset()
+
+
+def _calibration(offset: float, rate: float, ripple: float) -> list[tuple[float, float]]:
+    """Head deficit over the commissioning days: a line plus an alternating +- ripple."""
+    return [(float(d), offset + rate * d + ripple * (-1) ** d) for d in range(2, 30)]
+
+
+@pytest.mark.parametrize("name", ["CAND-1", "CAND-2"])
+def test_offset_fit_recovers_a_clear_offset(name: str) -> None:
+    lo, hi = FleetPrior().wear_rate_range  # CAND-1 removes wear at the prior's mean rate
+    got = _fitted_offset(name, _calibration(0.04, 0.5 * (lo + hi), 0.002))
+    assert got == pytest.approx(0.04, abs=1e-3)
+
+
+@pytest.mark.parametrize("name", ["CAND-1", "CAND-2"])
+def test_offset_within_the_noise_keeps_the_engine_estimate(name: str) -> None:
+    assert _fitted_offset(name, _calibration(0.0005, 0.0003, 0.02)) is None
+
+
+def test_offset_needs_four_calibration_days() -> None:
+    assert _fitted_offset("CAND-2", _calibration(0.04, 0.0003, 0.0)[:3]) is None
