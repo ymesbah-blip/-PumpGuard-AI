@@ -1,7 +1,7 @@
 # v0.7 Phase D: closure report and synthesis
 
-> **Status: D-64 Proposed (2026-12-22), for the owner's final review.** Phase D closes without a
-> registered evaluation:
+> **Status: D-64 Decided (2026-12-23; owner accepted the scientific conclusions). Phase D is
+> closed** without a registered evaluation:
 > - the PD-G0a v3.1 registration was accepted (D-58);
 > - PD-G0b was **not passed** (D-60);
 > - **no registered evaluation took place**: no KEY-D was created and no reserved evaluation

@@ -31,7 +31,7 @@ All notable changes are documented here. The format follows
   results `docs/results/phase-d/r2-readiness/`; note `docs/research/v07-phase-d-harness-hardening.md`.
   No engine, evaluator, guard or default changed.
 
-### v0.7 Phase D closure report (D-64, Proposed)
+### v0.7 Phase D closure report (D-64, Decided)
 
 - `docs/research/v07-phase-d-report.md`: Phase D synthesis and closure. PD-G0a v3.1 accepted,
   PD-G0b not passed, no registered evaluation; D1 and D2 stopped (D-62, D-63); lessons L1–L8

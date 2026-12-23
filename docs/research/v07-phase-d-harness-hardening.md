@@ -1,7 +1,7 @@
 # v0.7 Phase D: harness hardening (R-2)
 
 > **Status: development tooling, 2026-12-22.** Roadmap item R-2 from the Phase D closure
-> ([`v07-phase-d-report.md`](v07-phase-d-report.md), D-64 Proposed). Existing development
+> ([`v07-phase-d-report.md`](v07-phase-d-report.md), D-64 Decided). Existing development
 > fixture wells only (IDs 102 R0 and 101 P2, already used by earlier Phase D tests and the
 > D-63 diagnosis). No new experiment, well, key, rerun, retuning or default change. Nothing in
 > any engine, option, evaluator, decision rule or registered guard changes.
