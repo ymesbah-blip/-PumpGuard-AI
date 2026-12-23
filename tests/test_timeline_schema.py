@@ -24,6 +24,9 @@ from pumpguard.twin.timeline_schema import (
     METADATA_LAYERS,
     NOT_APPLICABLE,
     TIMESTAMPS,
+    ValidationReport,
+    _main,
+    _parse,
     classify,
     leaf_paths,
     migrate,
@@ -282,3 +285,46 @@ def test_schema_doc_matches_rule_table():
         "docs/twin-timeline-schema.md is out of date: regenerate the table with "
         "`python -m pumpguard.twin.timeline_schema --markdown`"
     )
+
+
+def test_unknown_layer_is_rejected():
+    with pytest.raises(ValueError, match="unknown layer 'guess'"):
+        _parse("days/*/x | guess | - | somewhere")
+
+
+def test_validate_reports_header_errors():
+    rep = validate({"synthetic": False, "schema_version": 2})
+    assert not rep.ok
+    assert rep.errors == ("'synthetic' must be true", "schema_version must be 3, got 2")
+    assert ValidationReport(0, 0, (), (), ()).tagged_share == 1.0
+
+
+def test_command_line_passes_a_valid_file(capsys):
+    assert _main([str(ROOT / "web" / "data" / "case_wear.json")]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("PASS ")
+    assert "(100.0%), 0 truth paths outside the truth block" in out
+
+
+def test_command_line_fails_a_legacy_file_until_it_is_migrated(capsys):
+    old = str(LEGACY[1])
+    assert _main([old]) == 1
+    out = capsys.readouterr().out
+    assert out.startswith("FAIL ")
+    assert "  schema_version must be 3, got 2\n" in out
+    assert _main(["--migrate", old]) == 0
+    assert capsys.readouterr().out.startswith("PASS ")
+
+
+def test_command_line_exit_status_covers_every_file(capsys):
+    good = str(ROOT / "web" / "data" / "case_wear.json")
+    assert _main([str(LEGACY[1]), good]) == 1, "a later PASS must not hide an earlier FAIL"
+    assert [line[:4] for line in capsys.readouterr().out.splitlines() if line[0] != " "] == [
+        "FAIL",
+        "PASS",
+    ]
+
+
+def test_command_line_prints_the_rule_table(capsys):
+    assert _main(["--markdown"]) == 0
+    assert capsys.readouterr().out == rules_markdown()

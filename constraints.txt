@@ -1,0 +1,195 @@
+# Exact versions used by CI and recommended for development, for every supported Python.
+# Use:     pip install -e ".[dev,ml]" -c constraints.txt
+# Update:  see CONTRIBUTING.md, "Dependency versions". Regenerate with (keep this header):
+#   uv pip compile pyproject.toml --extra dev --extra ml --universal --python-version 3.10 \
+#     --no-header --upgrade-package <name> -o constraints.txt
+# Not for reproducing past results: each registered run archives its own environment.
+ast-serialize==0.13.1
+    # via mypy
+build==1.6.1
+    # via pumpguard-ai (pyproject.toml)
+cfgv==3.5.0
+    # via pre-commit
+cloudpickle==3.1.3
+    # via joblib
+colorama==0.4.6 ; os_name == 'nt' or sys_platform == 'win32'
+    # via
+    #   build
+    #   pytest
+contourpy==1.3.2 ; python_full_version < '3.11'
+    # via matplotlib
+contourpy==1.3.3 ; python_full_version == '3.11.*'
+    # via matplotlib
+contourpy==1.4.0 ; python_full_version >= '3.12'
+    # via matplotlib
+coverage==7.16.2 ; python_full_version < '3.11'
+    # via pytest-cov
+coverage==7.18.0 ; python_full_version >= '3.11'
+    # via pytest-cov
+cycler==0.12.1
+    # via matplotlib
+distlib==0.4.5
+    # via virtualenv
+exceptiongroup==1.3.2 ; python_full_version < '3.11'
+    # via pytest
+filelock==4.1.0 ; python_full_version < '3.11'
+    # via
+    #   python-discovery
+    #   virtualenv
+filelock==4.7.0 ; python_full_version >= '3.11'
+    # via
+    #   python-discovery
+    #   virtualenv
+fonttools==4.65.0 ; python_full_version < '3.11'
+    # via matplotlib
+fonttools==4.69.1 ; python_full_version >= '3.11'
+    # via matplotlib
+identify==2.6.20
+    # via pre-commit
+importlib-metadata==9.0.1 ; python_full_version < '3.10.2'
+    # via build
+iniconfig==2.3.1
+    # via pytest
+joblib==1.6.0
+    # via scikit-learn
+kiwisolver==1.5.1
+    # via matplotlib
+librt==0.17.0 ; platform_python_implementation != 'PyPy'
+    # via mypy
+matplotlib==3.10.9 ; python_full_version < '3.11'
+    # via pumpguard-ai (pyproject.toml)
+matplotlib==3.11.2 ; python_full_version >= '3.11'
+    # via pumpguard-ai (pyproject.toml)
+mpmath==1.4.1
+    # via pumpguard-ai (pyproject.toml)
+mypy==2.4.1
+    # via pumpguard-ai (pyproject.toml)
+mypy-extensions==1.2.0
+    # via
+    #   librt
+    #   mypy
+narwhals==2.31.0 ; python_full_version >= '3.11'
+    # via scikit-learn
+nodeenv==1.12.0
+    # via pre-commit
+numpy==2.2.6 ; python_full_version < '3.11'
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   contourpy
+    #   matplotlib
+    #   pandas
+    #   scikit-learn
+    #   scipy
+numpy==2.4.6 ; python_full_version == '3.11.*'
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   contourpy
+    #   matplotlib
+    #   pandas
+    #   scikit-learn
+    #   scipy
+numpy==2.5.5 ; python_full_version >= '3.12'
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   contourpy
+    #   matplotlib
+    #   pandas
+    #   scikit-learn
+    #   scipy
+packaging==26.4
+    # via
+    #   build
+    #   matplotlib
+    #   pytest
+    #   virtualenv
+pandas==2.3.3 ; python_full_version < '3.11'
+    # via pumpguard-ai (pyproject.toml)
+pandas==3.1.2 ; python_full_version >= '3.11'
+    # via pumpguard-ai (pyproject.toml)
+pathspec==1.1.1
+    # via mypy
+pillow==12.3.0 ; python_full_version < '3.11'
+    # via matplotlib
+pillow==13.0.0 ; python_full_version >= '3.11'
+    # via matplotlib
+platformdirs==4.12.4 ; python_full_version < '3.11'
+    # via virtualenv
+platformdirs==4.16.0 ; python_full_version >= '3.11'
+    # via virtualenv
+pluggy==1.7.0
+    # via
+    #   pytest
+    #   pytest-cov
+pre-commit==4.6.2 ; python_full_version < '3.11'
+    # via pumpguard-ai (pyproject.toml)
+pre-commit==4.7.0 ; python_full_version >= '3.11'
+    # via pumpguard-ai (pyproject.toml)
+pygments==2.21.1
+    # via pytest
+pyparsing==3.3.4
+    # via matplotlib
+pyproject-hooks==1.3.3
+    # via build
+pytest==9.2.0
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   pytest-cov
+pytest-cov==7.1.0
+    # via pumpguard-ai (pyproject.toml)
+python-dateutil==3.0.0 ; python_full_version < '3.11'
+    # via
+    #   matplotlib
+    #   pandas
+python-dateutil==4.0.0 ; python_full_version >= '3.11'
+    # via
+    #   matplotlib
+    #   pandas
+python-discovery==1.9.15
+    # via virtualenv
+pytz==2026.6 ; python_full_version < '3.11'
+    # via pandas
+pyyaml==6.0.5
+    # via pre-commit
+ruff==0.16.9
+    # via pumpguard-ai (pyproject.toml)
+scikit-learn==1.7.2 ; python_full_version < '3.11'
+    # via pumpguard-ai (pyproject.toml)
+scikit-learn==1.9.1 ; python_full_version == '3.11.*'
+    # via pumpguard-ai (pyproject.toml)
+scikit-learn==1.10.0 ; python_full_version >= '3.12'
+    # via pumpguard-ai (pyproject.toml)
+scipy==1.15.3 ; python_full_version < '3.11'
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   scikit-learn
+scipy==1.17.1 ; python_full_version == '3.11.*'
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   scikit-learn
+scipy==1.18.1 ; python_full_version >= '3.12'
+    # via
+    #   pumpguard-ai (pyproject.toml)
+    #   scikit-learn
+six==1.17.0 ; python_full_version < '3.11'
+    # via python-dateutil
+threadpoolctl==3.8.0
+    # via scikit-learn
+tomli==2.5.0 ; python_full_version < '3.11'
+    # via
+    #   build
+    #   coverage
+    #   mypy
+    #   pytest
+typing-extensions==4.16.0
+    # via
+    #   exceptiongroup
+    #   mypy
+    #   virtualenv
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
+virtualenv==21.19.0
+    # via pre-commit
+zipp==4.1.2 ; python_full_version < '3.10.2'
+    # via importlib-metadata
