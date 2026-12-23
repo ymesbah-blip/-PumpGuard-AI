@@ -22,6 +22,21 @@ All notable changes are documented here. The format follows
 - `SECURITY.md`: the latest published release is the supported one (the table still named 0.3.x).
 - No scientific code, default, registered file or result is changed.
 
+### v0.7 Phase D harness hardening (R-2)
+
+- `pumpguard.phased.readiness` (opt-in diagnostics): dry-run summaries, consumer-level run
+  comparison, BASE-invariance check, guard-informativeness labels (descriptive; registered
+  guard outcomes unchanged), path-consistent D-H1 fixture wear, numerical threshold-stability
+  check. Script `scripts/phased/readiness_dry_run.py` on existing fixture wells 101/102;
+  results `docs/results/phase-d/r2-readiness/`; note `docs/research/v07-phase-d-harness-hardening.md`.
+  No engine, evaluator, guard or default changed.
+
+### v0.7 Phase D closure report (D-64, Proposed)
+
+- `docs/research/v07-phase-d-report.md`: Phase D synthesis and closure. PD-G0a v3.1 accepted,
+  PD-G0b not passed, no registered evaluation; D1 and D2 stopped (D-62, D-63); lessons L1–L8
+  (including L7b on numerical thresholds); owner-ordered next steps. Documentation only.
+
 ### v0.7 Phase D: D2-a developed and stopped by its single development run (D-63, Decided)
 
 - `pumpguard.phased.d2a` (opt-in harness arm `option="D2A"`): curve-space commissioning-baseline
@@ -43,7 +58,8 @@ All notable changes are documented here. The format follows
   Scripts `scripts/phased/d1_candidate_records.py` and `scripts/phased/d1_select.py`; tests
   `tests/test_phased_d1_redesign.py`. No default changed.
 - No candidate passes the unchanged D1 guards on design wells 0–499; the owner stopped D1 there.
-  The development selection set (wells 500–999) was not opened. Report:
+  No D1 selection pass was run on the development selection set (wells 500–999; IDs 500–599
+  and 700–899 had earlier PC-G4 exposure). Report:
   `docs/research/v07-phase-d-d1-redesign.md`. Synthetic E1/E2 only.
 
 ### Reference pump: Baker Hughes Centrilift 538FLEXPump15

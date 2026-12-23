@@ -1,0 +1,302 @@
+{
+ "R0-102": {
+  "base_constant_speed": {
+   "days": 400,
+   "flag_days": 0,
+   "first_flag_day": null,
+   "credible_days": 400,
+   "credible_share": 1.0,
+   "credible_days_from_first_flag": null,
+   "alert_days": 248,
+   "first_alert_day": 153,
+   "missing_wear_days": 15,
+   "assessments": 27,
+   "assessments_available": 27
+  },
+  "base_invariance_d4_p2a": {
+   "all_identical": false,
+   "consumers": {
+    "phde_wear": {
+     "identical": false,
+     "n_diff": 385,
+     "first_diff_day": 16,
+     "max_abs_diff": 0.012337195485220899
+    },
+    "phde_wear_sd": {
+     "identical": false,
+     "n_diff": 271,
+     "first_diff_day": 16,
+     "max_abs_diff": 0.13413024269366816
+    },
+    "flag_phde": {
+     "identical": false,
+     "n_diff": 396,
+     "first_diff_day": 5
+    },
+    "alert_phde": {
+     "identical": false,
+     "n_diff": 248,
+     "first_diff_day": 153
+    },
+    "phde_bearing": {
+     "identical": true,
+     "n_diff": 0,
+     "first_diff_day": null,
+     "max_abs_diff": 0.0
+    },
+    "credible": {
+     "identical": false,
+     "n_diff": 398,
+     "first_diff_day": 3
+    },
+    "advisor.available": {
+     "identical": true,
+     "n_diff": 0,
+     "first_diff_day": null
+    },
+    "advisor.rul_low": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28,
+     "max_abs_diff": 99.39999999999992
+    },
+    "advisor.rul_high": {
+     "identical": true,
+     "n_diff": 0,
+     "first_diff_day": null
+    },
+    "advisor.median": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28
+    },
+    "advisor.p_horizon": {
+     "identical": false,
+     "n_diff": 2,
+     "first_diff_day": 28,
+     "max_abs_diff": 0.27666666666666667
+    },
+    "advisor.p30": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28,
+     "max_abs_diff": 0.06
+    },
+    "advisor.limiting_mode": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28
+    },
+    "all_identical": false
+   },
+   "transformed": {
+    "days": 400,
+    "flag_days": 396,
+    "first_flag_day": 5,
+    "credible_days": 2,
+    "credible_share": 0.005,
+    "credible_days_from_first_flag": 0,
+    "alert_days": 0,
+    "first_alert_day": null,
+    "missing_wear_days": 15,
+    "assessments": 27,
+    "assessments_available": 27
+   },
+   "reference": {
+    "days": 400,
+    "flag_days": 0,
+    "first_flag_day": null,
+    "credible_days": 400,
+    "credible_share": 1.0,
+    "credible_days_from_first_flag": null,
+    "alert_days": 248,
+    "first_alert_day": 153,
+    "missing_wear_days": 15,
+    "assessments": 27,
+    "assessments_available": 27
+   }
+  },
+  "d2a_d4": {
+   "days": 400,
+   "flag_days": 396,
+   "first_flag_day": 5,
+   "credible_days": 2,
+   "credible_share": 0.005,
+   "credible_days_from_first_flag": 0,
+   "alert_days": 0,
+   "first_alert_day": null,
+   "missing_wear_days": 15,
+   "assessments": 27,
+   "assessments_available": 27,
+   "option": "D2A",
+   "option_failure": null,
+   "identified_days": 365,
+   "fallback_reasons": {
+    "commissioning": 29,
+    "window": 6
+   }
+  },
+  "ic2_threshold_stability": {
+   "threshold": 1e-06,
+   "rel": 1e-13,
+   "evaluations": 31,
+   "errors": 0,
+   "min": 9.802782990877177e-13,
+   "median": 1.7639922905204299e-09,
+   "max": 1.1797376217990967e-06,
+   "unperturbed": 3.375165571780227e-09,
+   "n_pass": 29,
+   "knife_edge": true
+  }
+ },
+ "P2-101": {
+  "base_constant_speed": {
+   "days": 400,
+   "flag_days": 0,
+   "first_flag_day": null,
+   "credible_days": 400,
+   "credible_share": 1.0,
+   "credible_days_from_first_flag": null,
+   "alert_days": 338,
+   "first_alert_day": 63,
+   "missing_wear_days": 15,
+   "assessments": 27,
+   "assessments_available": 27
+  },
+  "base_invariance_d4_p2a": {
+   "all_identical": false,
+   "consumers": {
+    "phde_wear": {
+     "identical": false,
+     "n_diff": 385,
+     "first_diff_day": 16,
+     "max_abs_diff": 0.015042483693641251
+    },
+    "phde_wear_sd": {
+     "identical": false,
+     "n_diff": 277,
+     "first_diff_day": 16,
+     "max_abs_diff": 0.11660125622503816
+    },
+    "flag_phde": {
+     "identical": false,
+     "n_diff": 393,
+     "first_diff_day": 8
+    },
+    "alert_phde": {
+     "identical": false,
+     "n_diff": 338,
+     "first_diff_day": 63
+    },
+    "phde_bearing": {
+     "identical": true,
+     "n_diff": 0,
+     "first_diff_day": null,
+     "max_abs_diff": 0.0
+    },
+    "credible": {
+     "identical": false,
+     "n_diff": 396,
+     "first_diff_day": 3
+    },
+    "advisor.available": {
+     "identical": true,
+     "n_diff": 0,
+     "first_diff_day": null
+    },
+    "advisor.rul_low": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28,
+     "max_abs_diff": 98.39999999999992
+    },
+    "advisor.rul_high": {
+     "identical": true,
+     "n_diff": 0,
+     "first_diff_day": null
+    },
+    "advisor.median": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28
+    },
+    "advisor.p_horizon": {
+     "identical": false,
+     "n_diff": 2,
+     "first_diff_day": 28,
+     "max_abs_diff": 0.2933333333333333
+    },
+    "advisor.p30": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28,
+     "max_abs_diff": 0.056666666666666664
+    },
+    "advisor.limiting_mode": {
+     "identical": false,
+     "n_diff": 1,
+     "first_diff_day": 28
+    },
+    "all_identical": false
+   },
+   "transformed": {
+    "days": 400,
+    "flag_days": 393,
+    "first_flag_day": 8,
+    "credible_days": 4,
+    "credible_share": 0.01,
+    "credible_days_from_first_flag": 0,
+    "alert_days": 0,
+    "first_alert_day": null,
+    "missing_wear_days": 15,
+    "assessments": 27,
+    "assessments_available": 27
+   },
+   "reference": {
+    "days": 400,
+    "flag_days": 0,
+    "first_flag_day": null,
+    "credible_days": 400,
+    "credible_share": 1.0,
+    "credible_days_from_first_flag": null,
+    "alert_days": 338,
+    "first_alert_day": 63,
+    "missing_wear_days": 15,
+    "assessments": 27,
+    "assessments_available": 27
+   }
+  },
+  "d2a_d4": {
+   "days": 400,
+   "flag_days": 393,
+   "first_flag_day": 8,
+   "credible_days": 4,
+   "credible_share": 0.01,
+   "credible_days_from_first_flag": 0,
+   "alert_days": 0,
+   "first_alert_day": null,
+   "missing_wear_days": 15,
+   "assessments": 27,
+   "assessments_available": 27,
+   "option": "D2A",
+   "option_failure": null,
+   "identified_days": 365,
+   "fallback_reasons": {
+    "commissioning": 29,
+    "window": 6
+   }
+  },
+  "ic2_threshold_stability": {
+   "threshold": 1e-06,
+   "rel": 1e-13,
+   "evaluations": 31,
+   "errors": 0,
+   "min": 1.0158033342047347e-12,
+   "median": 5.219049483325469e-10,
+   "max": 8.186006319168587e-09,
+   "unperturbed": 6.096590271098901e-09,
+   "n_pass": 31,
+   "knife_edge": false
+  }
+ }
+}
