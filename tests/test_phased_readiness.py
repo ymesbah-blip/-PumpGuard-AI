@@ -54,6 +54,23 @@ def test_base_invariance_constant_speed_is_identity():
     assert res["transformed"] == res["reference"]
 
 
+@pytest.mark.parametrize(
+    "kwargs", [{"option": "D2A"}, {"option": "D1"}, {"option": None}, {"d1_variant": None}]
+)
+def test_base_invariance_rejects_non_base_runs(kwargs):
+    """Regression (owner review 2026-12-23): only BASE may be checked; an option such as
+    D2A must be refused before any run."""
+    plain, d4, speeds = _wells(102, "R0")
+    with pytest.raises(ValueError, match="BASE only"):
+        readiness.base_invariance(
+            d4.measurements,
+            arm_prior("A-def"),
+            speeds=speeds,
+            reference=plain.measurements,
+            **kwargs,
+        )
+
+
 @pytest.mark.parametrize(("wid", "cell"), [(102, "R0"), (101, "P2")])
 def test_base_invariance_detects_the_p2a_defect(wid, cell):
     """The D-63 setup defect: BASE on a D4 well with P-2(a) is not BASE on the same well at

@@ -17,9 +17,13 @@
 > **Defaults unchanged.** All Phase D code is opt-in. G6, A4, PC-G3 and PC-G4 are never rerun.
 > Linux and Windows are the mandatory CI platforms (macOS NOT VERIFIED, D-47).
 >
-> **Wells.** Development selection wells 500–999 stay unopened for D1 selection (D-62); some had
-> earlier exposure (PC-G4 inspected 500–599 and 700–899 in R0, B2 and other cells). Planning
-> wells 2000–2649 are used; planning wells 2650–2999 are unused.
+> **Wells.** Development wells 500–999 (the D1 development selection set) were not used for
+> any D1 selection pass, and the D1 model was never run on them (D-62). They are **not
+> unexposed**: under PC-G4, IDs 500–599 (candidate selection) and 700–899 (readiness dry runs)
+> were generated and inspected in R0, P2, W2, F2, N2, H3 and B2. No use of IDs 600–699 or
+> 900–999, or of cell B3, was found. Results on this set would be reported as development
+> selection, not as independent held-out validation. Planning wells 2000–2649 are used;
+> planning wells 2650–2999 are unused.
 
 Definition: Phase D definition v2.3 (D-58). Gate records:
 [`v07-phase-d-freeze1.md`](v07-phase-d-freeze1.md),
@@ -72,8 +76,8 @@ Each finding states its evidence level and scope.
    - Supported interpretation, not established: onset selection bias in the observed damage
      series. The B2 benefit was real (+0.55 finite coverage) but came with the reference-cell
      penalties.
-   - The redesign (C1–C3, design wells 0–499) found no eligible candidate. The selection set
-     500–999 was never opened.
+   - The redesign (C1–C3, design wells 0–499) found no eligible candidate. No D1 selection
+     pass was run on wells 500–999 (which had earlier PC-G4 exposure; see the header).
 2. **The Phase C D2 candidate (CAND-2 with propagated offset) failed its own E1 checks.** A
    plug-in AR(1) variance from 28 residuals was anti-conservative, and the pre-test gate was
    biased. No revision met every guard on development data.

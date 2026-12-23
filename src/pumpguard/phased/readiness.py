@@ -161,8 +161,11 @@ def base_invariance(
     given). The reference arm is BASE on ``reference`` (default: the same measurements without
     ``speeds``). A constant-speed stream must give ``all_identical``; anything else must be
     quantified and accepted before a freeze. Returns both dry-run summaries and the
-    consumer comparison.
+    consumer comparison. Only BASE is run: passing ``option`` (any value, including
+    ``None``) or ``d1_variant`` raises ``ValueError``.
     """
+    if "option" in run_kwargs or "d1_variant" in run_kwargs:
+        raise ValueError("base_invariance checks BASE only: option and d1_variant are not accepted")
     transformed = run_phase_d(measurements, prior, speeds=speeds, **run_kwargs)
     ref = run_phase_d(reference if reference is not None else measurements, prior, **run_kwargs)
     cmp = compare_consumers(transformed, ref)
