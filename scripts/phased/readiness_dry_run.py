@@ -13,6 +13,7 @@ the D-63 diagnosis already use (development IDs 102 R0 and 101 P2, T_mon 400):
 No new well ID, no planning or evaluation well; nothing is rerun and no result changes.
 
 Usage: python scripts/phased/readiness_dry_run.py OUT.json
+OUT.json must not exist: an archived result is never overwritten.
 """
 
 from __future__ import annotations
@@ -50,6 +51,9 @@ def _ic2(d4, speeds) -> dict:
 
 
 def main() -> int:
+    out = Path(sys.argv[1])
+    if out.exists():
+        raise SystemExit(f"{out} already exists; archived results are never overwritten")
     prior = arm_prior("A-def")
     res = {}
     for wid, cell in ((102, "R0"), (101, "P2")):
@@ -66,7 +70,13 @@ def main() -> int:
             "d2a_d4": readiness.dry_run_summary(d2a_out),
             "ic2_threshold_stability": _ic2(d4, speeds),
         }
-    Path(sys.argv[1]).write_text(json.dumps(res, indent=1) + "\n")
+    payload = json.dumps(res, indent=1, allow_nan=False) + "\n"
+    # Another process can create the destination while the diagnostics are running.
+    try:
+        with out.open("x", encoding="utf-8") as stream:
+            stream.write(payload)
+    except FileExistsError as exc:
+        raise SystemExit(f"{out} already exists; archived results are never overwritten") from exc
     for k, v in res.items():
         inv = v["base_invariance_d4_p2a"]
         print(k, "BASE invariant:", inv["all_identical"],
