@@ -1,6 +1,6 @@
 # v0.7 Phase D: closure report and synthesis
 
-> **Status: D-64 Proposed (2026-12-22), for the owner's final review.** Phase D closes without a
+> **Status: D-64 Decided (2026-12-23, accepted by the owner).** Phase D is closed without a
 > registered evaluation:
 > - the PD-G0a v3.1 registration was accepted (D-58);
 > - PD-G0b was **not passed** (D-60);
@@ -21,8 +21,13 @@
 > any D1 selection pass, and the D1 model was never run on them (D-62). They are **not
 > unexposed**: under PC-G4, IDs 500–599 (candidate selection) and 700–899 (readiness dry runs)
 > were generated and inspected in R0, P2, W2, F2, N2, H3 and B2. No use of IDs 600–699 or
-> 900–999, or of cell B3, was found. Results on this set would be reported as development
-> selection, not as independent held-out validation. Planning wells 2000–2649 are used;
+> 900–999, or of cell B3, was found, except that two unit tests (`tests/test_phasec_truthgen.py`,
+> since PC-G1) draw the well parameters of all IDs 0–999 in R0 and P2 to check their distribution;
+> they generate no readings, events or estimates. So 300 of the 500 IDs were inspected before, and
+> none is strictly unused. These wells must not be
+> described as independent, previously unseen validation data; results on them would be reported
+> as development selection. The exposure audit is section A1 of
+> [`v07-phase-d-d1-redesign.md`](v07-phase-d-d1-redesign.md). Planning wells 2000–2649 are used;
 > planning wells 2650–2999 are unused.
 
 Definition: Phase D definition v2.3 (D-58). Gate records:
@@ -53,7 +58,7 @@ frozen (PD-G0b).
 | 12-18 | Freeze 1 (`cce1a92`) | D2 E1 failed 13 of 21 tests (plug-in variance; pre-test bias). D1 E1 passed | — |
 | 12-18 | D2 revision analysis | No D2 variant met every requirement on development data | D2 back to definition |
 | 12-19 | Freeze 1b (`cf14bd1`), D1 planning study (wells 2000–2649) | D1 rejected in 1,000 of 1,000 replicates at every n_D1 (an empirical planning estimate) | D-60: PD-G0b not passed. D-61: quantile deviation |
-| 12-19 | D1 redesign on design wells 0–499 (C1–C3) | No candidate eligible | D-62: D1 stopped at the design stage; selection set unopened |
+| 12-19 | D1 redesign on design wells 0–499 (C1–C3) | No candidate eligible | D-62: D1 stopped at the design stage; no D1 selection pass run |
 | 12-19–22 | D2 redefinition: D2-a curve-space commissioning baseline | Identifiability v1 → v2 → v2.1; ±10 % commissioning excitation selected | Owner decisions 12-20 and 12-22 |
 | 12-22 | D2-a E1 run 1 | Failed (bias 13/23): flow errors-in-variables | One documented correction, C-1 |
 | 12-22 | D2-a E1 run 2 | Passed 23/23 | — |
@@ -174,11 +179,13 @@ numerical, and the run is not bit-reproducible across machines. S-4 and D-63 are
 *Practice:* check every numerical acceptance threshold against the solver's attainable
 precision (perturbation test) before freezing it.
 
-**L8. What worked.** Planning-stage power analysis found D1's failure cheaply. Frozen
-manifests, runner refusal guards and SHA-256 archives worked as intended. Pre-fixed stop rules
-prevented retuning. Post-hoc analyses were labelled as such. Owner review caught two design
-gaps before any well was generated (the w = 0 commissioning assumption and the 10/9/9
-schedule).
+**L8. What worked.** The empirical planning simulations showed cheaply, on development planning
+wells, that D1 as frozen would be rejected (1,000 of 1,000 replicates). They were not a completed
+power analysis: the power and type-I checks were unavailable (§3, item 1). Frozen manifests, runner
+refusal guards and SHA-256 archives worked as intended. Pre-fixed stop rules prevented retuning.
+Post-hoc analyses were labelled as such. Owner review caught two design gaps before any well was
+generated (the w = 0 commissioning assumption and a test fixture whose speed schedule did not have
+the planned 9/10/9 days at 0.90/1.00/1.10).
 
 ## 5. Next steps (owner priority, 2026-12-22)
 

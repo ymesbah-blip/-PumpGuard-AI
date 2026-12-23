@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Engineering review corrections (2026-12-23)
+
+- `pumpguard.phased.readiness`: `base_invariance` accepts an explicit `option=None`, passes it to
+  both arms and refuses every other option before running. NaN and infinite statistics are failed
+  evaluations in `threshold_stability` (new counts `attempts` and `nonfinite`). Checks with nothing
+  to check, invalid settings and yes/no values that are not True, False, 1 or 0 raise `ValueError`.
+  Inputs are not modified and summaries are valid JSON.
+- `scripts/phased/readiness_dry_run.py` never overwrites an existing file, even one that another
+  process creates while the diagnostics are running. The archived dry run is unchanged.
+- Phase D documents: "not opened" for development wells 500–999 means that no D1 selection pass was
+  run; 300 of the 500 IDs had earlier PC-G4 exposure. The planning simulations are no longer called
+  a power analysis. D-64 is Decided (accepted by the owner on 2026-12-23).
+- `CONTRIBUTING.md`: the registered-run rules say how publication works with confidential or
+  licensed data.
+- No engine, option, default, registered threshold, frozen file or archived result changes.
+
 ### Open-source quality: licences, contributing rules, coverage, dependency pins
 
 - `NOTICE` is now shipped in the Python package (before, only `LICENSE` was). It gains the bundled
@@ -31,7 +47,7 @@ All notable changes are documented here. The format follows
   results `docs/results/phase-d/r2-readiness/`; note `docs/research/v07-phase-d-harness-hardening.md`.
   No engine, evaluator, guard or default changed.
 
-### v0.7 Phase D closure report (D-64, Proposed)
+### v0.7 Phase D closure report (D-64, Decided)
 
 - `docs/research/v07-phase-d-report.md`: Phase D synthesis and closure. PD-G0a v3.1 accepted,
   PD-G0b not passed, no registered evaluation; D1 and D2 stopped (D-62, D-63); lessons L1–L8
