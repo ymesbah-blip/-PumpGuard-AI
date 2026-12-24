@@ -29,9 +29,9 @@ two fixture wells only (§6).
 
 D2-a is a curve-space commissioning-baseline wear estimator (module `pumpguard.phased.d2a`,
 opt-in harness arm `option="D2A"`):
-- **Stage 1, commissioning.** On days 2–29, ±10 % speed steps (D4 schedule, 9/10/9
-  interleaved) identify the as-installed curve and gauge-bias nuisances θ = (log α, log β,
-  b_Δ), with a 2× Phase C prior.
+- **Stage 1, commissioning.** On days 2–29, ±10 % speed steps (D4 schedule, 9/10/9 days
+  at 0.90/1.00/1.10, interleaved) identify the as-installed curve and gauge-bias
+  nuisances θ = (log α, log β, b_Δ), with a 2× Phase C prior.
 - **Stage 2, daily.** Wear is estimated from the trailing 30-day window, and θ's covariance is
   propagated.
 - **Checks.** IC-1 to IC-5 (excitation, fit, conditioning with correlation scaling,

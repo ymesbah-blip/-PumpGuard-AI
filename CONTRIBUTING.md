@@ -17,7 +17,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Development setup
 
 ```bash
-git clone https://github.com/ymesbah-blip/-PumpGuard-AI.git pumpguard-ai
+git clone https://github.com/ymesbah-blip/PumpGuard-AI.git pumpguard-ai
 cd pumpguard-ai
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
@@ -112,14 +112,16 @@ makes the results worth reading, so these rules apply to every contributor, main
 
 **Order of work.** Each step is a separate, reviewed change:
 
-1. **Definition and registration.** State the hypotheses, data or seeds, metrics, margins,
-   sample size, failure handling and decision rules. Examples:
+1. **Definition and registration.** Write down the research question and hypotheses, data or
+   seeds, metrics, statistical criteria, margins, sample size, failure handling and decision
+   rules. Examples:
    [amendment 2](docs/protocol/amendment-v0.5-demodulation-band-selection.md) (real bearing data),
    [Phase C](docs/research/v06-phase-c-registration.md) (synthetic twin).
 2. **Development** on development data only. Never generate, open or look at evaluation data or
    reserved seeds to choose a method, a threshold or a sample size.
 3. **Freeze and readiness.** Record the commit and the SHA-256 of the frozen files, and show on
    development data that the whole pipeline, including the independent recomputation, works.
+   Someone other than the author of the code, or an independent script, checks readiness.
 4. **Execution approval.** The project owner approves each registered run explicitly. Accepting
    the readiness step, or merging a pull request, is not approval to run.
 5. **One run**, from a clean checkout of the frozen commit, with its environment, manifest and
@@ -128,8 +130,8 @@ makes the results worth reading, so these rules apply to every contributor, main
 
 **What must not happen**
 
-- No rerun, retuning or loosened margin after an outcome is known. A failed or interrupted run
-  keeps all its files, and the owner decides what follows.
+- No rerun, retuning, loosened margin or replacement data after an outcome is known. A failed or
+  interrupted run keeps all its files, and the owner decides what follows.
 - No edit to a frozen registration, a freeze record or an archived result. Put corrections in a
   separate erratum (as in [`v06-phase-c-errata.md`](docs/research/v06-phase-c-errata.md)). To
   change a rule before a run, write an amendment; after a run, register a new experiment.
@@ -145,14 +147,24 @@ makes the results worth reading, so these rules apply to every contributor, main
   [decision register](docs/research/decision-register.md), deviations before the results merge.
 - Analyses that were not registered are labelled *post hoc* or *exploratory* and never replace
   the registered outcome.
-- Negative, inconclusive and stopped experiments are published like positive ones.
+- Negative, inconclusive and stopped experiments are published like positive ones. The direction
+  of a result is never a reason to hold it back.
+- Confidentiality and licences come first. Before a run on third-party or operator data, the
+  registration states what the data agreement allows to be published. If details cannot be
+  published, the decision register still records that the run took place and its outcome class
+  (supported, not supported, inconclusive or stopped), as far as the agreement allows, and says
+  that details are withheld and why. Never publish data, names, locations or results that the
+  project has no permission to publish. If the agreement does not allow even the outcome class,
+  settle this with the data owner before the run, and do not cite the run as evidence. Never put
+  confidential inputs, records or outputs in a public issue, pull request or repository.
 - Report each criterion as PASS, FAIL, BLOCKED or NOT VERIFIED. A check that did not run is not
   a pass.
 - Say what kind of evidence it is. A synthetic result, or a result on a bearing test rig, is not
   validation on a real pump.
 
-If you find an error in a registered result, open an issue with the evidence. Please do not
-correct the archived files in a pull request.
+If you find an error in a registered result, open an issue with evidence that may be made public.
+If the evidence is confidential, say only that an error exists and use the private channel named in
+the data agreement. Please do not correct the archived files in a pull request.
 
 ## Governance
 

@@ -5,6 +5,15 @@ Synthetic E1/E2, development wells only. The development selection set (wells 50
 **not opened**. No planning well, D-M4 realisation, KEY-D, reserved evaluation well or
 registered run was used. Defaults, registrations, frozen results and tags are unchanged.
 
+> **Clarification, 2026-12-23 (wording only; no result changes).** "Not opened" and "unopened" in
+> this record mean that no D1 selection pass was performed on development wells 500–999. They do
+> not mean that the wells were never seen: 300 of the 500 IDs (500–599 and 700–899) had been
+> generated and inspected under PC-G4, as section A1 documents. Section A1 also says that no use of
+> IDs 600–699 and 900–999 was found. It missed two unit tests (`tests/test_phasec_truthgen.py`,
+> since PC-G1) that draw the well parameters of all IDs 0–999 in R0 and P2 to check their
+> distribution, without readings, events or estimates. These wells must not be described as
+> independent, previously unseen validation data. The original wording is kept below.
+
 ## Outcome
 
 - The owner accepted a prospective D1 redesign after PD-G0b failed (D-60): development wells
