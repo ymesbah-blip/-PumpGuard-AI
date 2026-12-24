@@ -50,14 +50,14 @@ the classic signature of a defect rotating through the load zone.*
   [`web/`](web/) replays the year in 3D. Details: [docs/digital-twin.md](docs/digital-twin.md).
 - **Provenance:** every synthetic file gets a JSON sidecar with `"synthetic": true` and the full
   generator configuration.
-- **Engineering hygiene:** 280 tests (analytic checks, not just smoke tests), CI on
+- **Engineering hygiene:** automated tests (analytic checks, not just smoke tests), CI on
   Linux and Windows for Python 3.10–3.13 (macOS NOT VERIFIED for the current version; D-47), ruff, strict mypy, pre-commit.
 
 ## Quick start
 
 ```bash
-git clone https://github.com/ymesbah-blip/-PumpGuard-AI.git pumpguard-ai
-cd pumpguard-ai   # the repository name starts with "-", which `cd` would read as an option
+git clone https://github.com/ymesbah-blip/PumpGuard-AI.git pumpguard-ai
+cd pumpguard-ai
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -e .            # core; add ".[ml]" for the learned models (scikit-learn)
@@ -305,6 +305,15 @@ issues are in [ROADMAP.md](ROADMAP.md).
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 include reproducible examples and tests, state your engineering assumptions, and make no claim
 of real-world accuracy without validation.
+
+## How this project is built
+
+AI assistants wrote much of the code, tests and documentation, working under the project owner's
+direction. Claude (Anthropic) did most of this work. Codex (OpenAI) reviewed the Phase D readiness
+diagnostics and wrote some of their fixes and tests. The owner sets the goals, takes the decisions
+in the [decision register](docs/research/decision-register.md) and approves what is merged.
+AI-assisted commits normally carry a `Co-Authored-By` line. Some merges on `main`, for example pull
+requests 66, 67 and 68, do not show it, so a missing line does not mean that no AI was used.
 
 ## Citation
 
